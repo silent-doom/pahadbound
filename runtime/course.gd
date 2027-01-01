@@ -8,6 +8,7 @@ const HikerVisual = preload("res://hiker_visual.gd")
 const ShrubScatter = preload("res://shrub_scatter.gd")
 const GrassScatter = preload("res://grass_scatter.gd")
 const TrailSteps = preload("res://trail_steps.gd")
+const TrailProps = preload("res://trail_props.gd")
 const StepClimb = preload("res://step_climb.gd")
 const TreeScatter = preload("res://tree_scatter.gd")
 const RockScatter = preload("res://rock_scatter.gd")
@@ -19,6 +20,8 @@ var camera: Camera3D
 var hud: Label
 var fatigue := 0.0
 var load_kg := 8.0
+var use_poles := false
+var slipping := false
 var elapsed := 0.0
 var distance := 0.0
 var ascent := 0.0
@@ -37,6 +40,7 @@ var grass: Node3D
 var rocks: Node3D
 var trees: Node3D
 var steps: Node3D
+var props: Node3D
 
 func _ready() -> void:
 	var backdrop := Backdrop.instantiate()
@@ -83,10 +87,12 @@ func _ready() -> void:
 	add_child(trees)
 	steps = TrailSteps.new()
 	add_child(steps)
+	props = TrailProps.new()
+	add_child(props)
 
 	player = CharacterBody3D.new()
 	player.floor_snap_length = 0.3
-	player.floor_max_angle = deg_to_rad(45)
+	player.floor_max_angle = deg_to_rad(43.0)
 	add_child(player)
 	player.position = Vector3(0, 2, 0)
 	var capsule_shape := CapsuleShape3D.new()
@@ -151,12 +157,36 @@ func _physics_process(dt: float) -> void:
 	).normalized()
 	direction = direction.rotated(Vector3.UP, camera_yaw)
 	last_grade = 0.0
-	if player.is_on_floor() and direction.length_squared() > 0:
-		var normal := player.get_floor_normal()
-		last_grade = -normal.dot(direction) / maxf(normal.y, 0.001)
-	var target_speed := effort.speed(last_grade, load_kg, 75.0, fatigue)
+	slipping = false
+	var floor_normal := Vector3.UP
+	if player.is_on_floor():
+		floor_normal = player.get_floor_normal()
+		if direction.length_squared() > 0:
+			last_grade = -floor_normal.dot(direction) / maxf(floor_normal.y, 0.001)
+
+	# Trekking poles widen stable mountain climbing limit and stabilize braking/inertia.
+	player.floor_max_angle = deg_to_rad(48.0 if use_poles else 43.0)
+	var body_kg := 75.0
+	var mass_ratio := (body_kg + maxf(load_kg, 0.0)) / body_kg
+	var accel_rate := 3.2 / mass_ratio
+	if use_poles and (direction.length_squared() == 0.0 or last_grade < -0.05):
+		accel_rate *= 1.35
+
+	var target_speed := effort.speed(last_grade, load_kg, body_kg, fatigue)
+	var target_vel := direction * target_speed
+
+	# Steep loose-slope footing slip (> 26 deg), worsened by heavy pack and cut 55% by poles.
+	if player.is_on_floor() and floor_normal.y < cos(deg_to_rad(26.0)):
+		var slope_angle := acos(clampf(floor_normal.y, 0.0, 1.0))
+		var excess := clampf((slope_angle - deg_to_rad(26.0)) / deg_to_rad(18.0), 0.0, 1.0)
+		var downhill := Vector3(floor_normal.x, 0.0, floor_normal.z).normalized()
+		var pole_grip := 0.45 if use_poles else 1.0
+		var slip_speed := 0.85 * excess * (1.0 + 0.5 * (load_kg / body_kg)) * pole_grip
+		target_vel += downhill * slip_speed
+		slipping = slip_speed > 0.08
+
 	var horizontal := Vector3(player.velocity.x, 0, player.velocity.z)
-	horizontal = horizontal.move_toward(direction * target_speed, 3.0 * dt)
+	horizontal = horizontal.move_toward(target_vel, accel_rate * dt)
 	player.velocity.x = horizontal.x
 	player.velocity.z = horizontal.z
 	if player.is_on_floor():
@@ -164,17 +194,20 @@ func _physics_process(dt: float) -> void:
 	else:
 		player.velocity.y -= 9.81 * dt
 	var before := player.global_position
-	StepClimb.try_step(player, horizontal * dt)
+	var step_rise := StepClimb.try_step(player, horizontal * dt)
 	player.move_and_slide()
 	var delta_pos := player.global_position - before
 	var horizontal_distance := Vector2(delta_pos.x, delta_pos.z).length()
 	var actual_velocity := Vector3(delta_pos.x, 0, delta_pos.z) / maxf(dt, 0.000001)
-	hiker.set_motion(actual_velocity, actual_velocity.length(), dt, last_grade, load_kg)
+	fatigue = effort.next_fatigue(fatigue, dt, horizontal_distance > 0.0001, last_grade, load_kg, body_kg, use_poles)
+	if step_rise > 0.02:
+		fatigue = clampf(fatigue + effort.step_fatigue_pulse(step_rise, load_kg, body_kg, use_poles), 0.0, 1.0)
+	hiker.set_motion(actual_velocity, actual_velocity.length(), dt, last_grade, load_kg, fatigue, use_poles)
 	distance += horizontal_distance
 	ascent += maxf(delta_pos.y, 0.0)
 	descent += maxf(-delta_pos.y, 0.0)
 	elapsed += dt
-	fatigue = effort.next_fatigue(fatigue, dt, horizontal_distance > 0.0001, last_grade, load_kg)
+
 	var focus := player.global_position + Vector3.UP
 	var offset := Vector3(0, sin(camera_pitch), cos(camera_pitch)) * camera_distance
 	offset = offset.rotated(Vector3.UP, camera_yaw)
@@ -187,7 +220,9 @@ func _physics_process(dt: float) -> void:
 		desired = hit_position + (focus - hit_position).normalized() * 0.15
 	camera.global_position = desired
 	camera.look_at(focus)
-	hud.text = "Triund | WASD move | RMB orbit | Wheel zoom | R reset\n1 / 2 / 3 load | G guide | T terrain detail | V shrubs | B grass | N rocks | J trees | K steps\nDistance %.1f m   Time %.0f s   Load %.0f kg\nUp %.1f m   Down %.1f m   Fatigue %.0f%%   Grade %.1f%%" % [distance, elapsed, load_kg, ascent, descent, fatigue * 100, last_grade * 100]
+	var pole_label := "ON (-%.0f%% effort)" % ((1.0 - effort.pole_fatigue_factor(last_grade, true)) * 100.0) if use_poles else "OFF"
+	var slip_label := "   [SLIP]" if slipping else ""
+	hud.text = "Triund | WASD move | RMB orbit | Wheel zoom | P poles | R reset\n1 / 2 / 3 load | G guide | T detail | V shrubs | B grass | N rocks | J trees | K steps | L landmarks\nDistance %.1f m   Time %.0f s   Load %.0f kg   Poles %s%s\nUp %.1f m   Down %.1f m   Fatigue %.0f%%   Grade %.1f%%" % [distance, elapsed, load_kg, pole_label, slip_label, ascent, descent, fatigue * 100, last_grade * 100]
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
@@ -203,6 +238,7 @@ func _input(event: InputEvent) -> void:
 			KEY_1: load_kg = 0
 			KEY_2: load_kg = 8
 			KEY_3: load_kg = 16
+			KEY_P: use_poles = not use_poles
 			KEY_G:
 				if is_instance_valid(trail_guide):
 					trail_guide.visible = not trail_guide.visible
@@ -233,6 +269,12 @@ func _input(event: InputEvent) -> void:
 					for child in steps.get_children():
 						if child is StaticBody3D:
 							child.collision_layer = 1 if steps.visible else 0
+			KEY_L:
+				if is_instance_valid(props):
+					props.visible = not props.visible
+					for child in props.get_children():
+						if child is StaticBody3D:
+							child.collision_layer = 1 if props.visible else 0
 			KEY_R:
 				if is_instance_valid(player):
 					player.position = Vector3(0, 2, 0)

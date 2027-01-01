@@ -1002,3 +1002,29 @@ Added authentic regional infrastructure and obstacle props (`assets/props/`, doc
   - `Triund_Prop_FallenLog_01` (`232` tris, `2.650 × 0.417 × 0.270 m` exposed, `-0.073 m` belly): tapered weathered deadfall obstacle (~`0.17 m` midspan height compatible with bounded `step_climb.gd` or detour).
 - **Verified in Full-Slice Preview & Animated Walkthrough:** Updated `assets/terrain/render_full_slice_check.py`, `assets/terrain/render_v3_demo.py`, and `research/provenance_and_acceptance.md`; re-rendered and visually inspected `triund_trail_props_closeup.png`, `triund_full_slice_v3_preview.png`, and `triund_v3_demo_storyboard.png` + `triund_v3_demo.mp4` (`408 KB`).
 - **Limitations:** Exact retaining wall heights, cairn frequencies, and signpost placement are regionally inferred rather than surveyed per-metre at `32.262° N`; `runtime/` integration awaits Codex.
+
+
+---
+
+## 31. 2027-01-01 21:35 IST — Trekking Poles Biomechanics, Heavier-Load Fatigue & Slope Physics
+
+Expanded `plan.md` and delivered end-to-end research, C++ core math, Blender prop export, and Godot runtime physics/animation per user request (`"work on physics and using a trekking pole ... fatigue increases if weight carried on bag is heavier ... poles lower fatigue by X%"`):
+
+- **Plan & Research (`plan.md`, `research/trekking_poles.md`):**
+  - Grounded bilateral trekking pole relief (`X%`) in **Schwameder et al. (1999)**, **Knight & Caldwell (2000)**, **Bohne & Abendroth-Smith (2007)**, and **Howatson et al. (2011)**: poles offload `12%–25%` of lower-limb knee/hip joint load & eccentric muscle damage (`~7–13 kg`/stride) and reduce climb RPE.
+  - Derived `pole_fatigue_factor(grade, use_poles)`: **`15%` flat (`0.85×`)**, ramping linearly to **`20%` uphill (`0.80×` at `>= +15%`)** and **`25%` downhill (`0.75×` at `<= -15%`)**.
+  - Updated heavier-pack scaling from linear `(1 + 1.5r)` to nonlinear `(1 + 1.8r + 2.2r²)` (`+21.7%` at `8 kg`, `+48.4%` at `16 kg`, `+80.1%` at `24 kg` on `75 kg` body mass).
+- **C++ Core, Adapters & Godot Fallback (`core/trek_effort.hpp`, `adapters/`, `runtime/effort_model.gd`):**
+  - Added `pole_fatigue_factor()`, `load_fatigue_multiplier()`, `use_poles` arg to `next_fatigue()`, and discrete `step_fatigue_pulse(rise_m, load_kg, body_kg, use_poles)` for rock/log climbing work.
+- **Blender Pole Prop (`assets/props/build_trekking_pole.py`):**
+  - Built `trekking_pole.glb` (`356` tris, `1.22 m` length, grip origin `(0, 0, 0)`, EVA handle, olive/dark aluminum tubes, flick locks, mud basket, tungsten carbide tip) + `trekking_pole_closeup.png`.
+- **Godot Runtime Sync & Physics (`runtime/`):**
+  - Synced `terrain_v3`, `collision_v3`, `trees_v2`, `triund_trail_props.glb` (`trail_props.gd`, `L` toggle), `hiker_character_v5_fatigued_gait.glb`, and `trekking_pole.glb`.
+  - Added `runtime/pole_modifier.gd` (`SkeletonModifier3D` elbow/shoulder bracing + alternating pole swing) and attached paired poles to `DEF-hand.L`/`DEF-hand.R` in `runtime/hiker_visual.gd` alongside `Walk_Fatigued`/`Idle_Fatigued` fatigue posture blending.
+  - Added pack-mass inertia scaling (`accel = 3.2 / mass_ratio`), steep loose-slope gravitational slip (`> 26°`, cut `55%` by poles), widened `floor_max_angle` (`43° -> 48°` with poles), discrete `StepClimb` fatigue pulse, and `P` key toggle in `runtime/course.gd`.
+- **Verification:**
+  - `c++ -std=c++17 -I core tests/effort_test.cpp`: passed.
+  - `godot --headless --path runtime --script res://tests/effort_test.gd`: `0` failures.
+  - `godot --headless --path runtime --script res://tests/step_climb_test.gd`: `Step climb passed: true`.
+  - `godot --headless --path runtime --script res://tests/course_smoke_test.gd`: `0` failures (`trunks: 14 | grass: 3077 | trail stones: 62 | props: 5`).
+  - Graphical captures `captures/latest.png` and `captures/poles_preview.png` inspected cleanly.

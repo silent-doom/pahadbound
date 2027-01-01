@@ -32,17 +32,34 @@ func run_checks() -> void:
 		if child is StaticBody3D:
 			step_count += 1
 	check(step_count > 0, "Trail stones should have collision bodies")
+	var prop_count := 0
+	for child in course.props.get_children():
+		if child is StaticBody3D:
+			prop_count += 1
+	check(prop_count > 0, "Trailside walls/cairn/signpost/log should have collision bodies")
 	check(course.hiker.tree != null and course.hiker.tree.active, "Hiker animation tree should be active")
-	# Prevent the course from overwriting the synthetic motion inputs below.
+	check(course.hiker.pole_left != null and course.hiker.pole_right != null, "Hiker should have bilateral trekking poles attached")
+	check(not course.hiker.pole_left.visible, "Trekking poles start stowed until toggled")
+
+	# Verify pole & fatigue runtime behavior cleanly.
 	course.set_physics_process(false)
 	for i in range(90):
-		course.hiker.set_motion(Vector3(0, 0, -0.8), 0.8, 1.0 / 60.0, 0.0, 8.0)
+		course.hiker.set_motion(Vector3(0, 0, -0.8), 0.8, 1.0 / 60.0, 0.0, 8.0, 0.0, false)
 		await physics_frame
 	check(absf(course.hiker.load_blend - 8.0 / 13.5) < 0.01, "Level walking should reflect pack load")
 	for i in range(90):
-		course.hiker.set_motion(Vector3(0, 0, -0.8), 0.8, 1.0 / 60.0, 0.2, 8.0)
+		course.hiker.set_motion(Vector3(0, 0, -0.8), 0.8, 1.0 / 60.0, 0.2, 8.0, 0.85, true)
 		await physics_frame
 	check(course.hiker.grade_blend > 0.19, "Uphill animation should follow grade")
 	check(course.hiker.load_blend < 0.01, "Level loaded clip should fade on steep grades")
-	print("Course smoke test failures: ", failures, " | trunks: ", trunks, " | grass: ", grass_instances, " | trail stones: ", step_count)
+	check(course.hiker.fatigue_blend > 0.8, "High fatigue should activate fatigued posture")
+	check(course.hiker.pole_blend > 0.9 and course.hiker.pole_left.visible and course.hiker.pole_right.visible, "Engaging poles should make both poles visible")
+
+	# Confirm pole toggle raises slope footing angle limit.
+	course.use_poles = true
+	course.set_physics_process(true)
+	await physics_frame
+	check(rad_to_deg(course.player.floor_max_angle) > 47.5, "Poles should widen walkable slope limit")
+
+	print("Course smoke test failures: ", failures, " | trunks: ", trunks, " | grass: ", grass_instances, " | trail stones: ", step_count, " | props: ", prop_count)
 	quit(1 if failures else 0)

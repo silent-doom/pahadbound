@@ -1,4 +1,4 @@
-"""Copy the canonical Blender exports into the Godot project."""
+"""Copy the latest canonical Blender exports into the Godot project."""
 from pathlib import Path
 import shutil
 import json
@@ -7,36 +7,33 @@ from build_trail_distance import build
 runtime = Path(__file__).resolve().parent
 source = runtime.parent / "assets" / "terrain"
 destination = runtime / "terrain"
-names = ("triund_ridge_terrain_v2.glb", "triund_ridge_collision.glb",
-         "detail_soil_rock_normal.png", "detail_soil_rock_roughness.png")
-for name in names:
-    if not (source / name).is_file():
-        raise FileNotFoundError(source / name)
+mapping = {
+    "triund_ridge_terrain_v3.glb": "triund_ridge_terrain.glb",
+    "triund_ridge_collision_v3.glb": "triund_ridge_collision.glb",
+    "detail_soil_rock_normal.png": "detail_soil_rock_normal.png",
+    "detail_soil_rock_roughness.png": "detail_soil_rock_roughness.png",
+}
+for src_name in mapping:
+    if not (source / src_name).is_file():
+        raise FileNotFoundError(source / src_name)
 destination.mkdir(parents=True, exist_ok=True)
-for name in names:
-    shutil.copy2(source / name, destination / ("triund_ridge_terrain.glb" if name == "triund_ridge_terrain_v2.glb" else name))
-    print(f"Copied {name}")
+for src_name, dst_name in mapping.items():
+    shutil.copy2(source / src_name, destination / dst_name)
+    print(f"Copied {src_name} -> {dst_name}")
 
-for name in ("triund_shrub.glb", "triund_grass_tuft.glb", "triund_ridge_trees.glb"):
-    vegetation = runtime.parent / "assets" / "vegetation" / name
-    if vegetation.is_file():
-        shutil.copy2(vegetation, destination / name)
-        print(f"Copied {name}")
-
-rock = runtime.parent / "assets" / "rocks" / "triund_slate_rocks.glb"
-if rock.is_file():
-    shutil.copy2(rock, destination / rock.name)
-    print(f"Copied {rock.name}")
-
-steps = runtime.parent / "assets" / "rocks" / "triund_trail_steps.glb"
-if steps.is_file():
-    shutil.copy2(steps, destination / steps.name)
-    print(f"Copied {steps.name}")
-
-backdrop = runtime.parent / "assets" / "backdrop" / "triund_dhauladhar_backdrop_v2.glb"
-if backdrop.is_file():
-    shutil.copy2(backdrop, destination / backdrop.name)
-    print(f"Copied {backdrop.name}")
+for src_rel, dst_name in [
+    ("assets/vegetation/triund_shrub.glb", "triund_shrub.glb"),
+    ("assets/vegetation/triund_grass_tuft.glb", "triund_grass_tuft.glb"),
+    ("assets/vegetation/triund_ridge_trees_v2.glb", "triund_ridge_trees.glb"),
+    ("assets/rocks/triund_slate_rocks.glb", "triund_slate_rocks.glb"),
+    ("assets/rocks/triund_trail_steps.glb", "triund_trail_steps.glb"),
+    ("assets/props/triund_trail_props.glb", "triund_trail_props.glb"),
+    ("assets/backdrop/triund_dhauladhar_backdrop_v2.glb", "triund_dhauladhar_backdrop_v2.glb"),
+]:
+    src = runtime.parent / src_rel
+    if src.is_file():
+        shutil.copy2(src, destination / dst_name)
+        print(f"Copied {src.name} -> {dst_name}")
 
 surface_dir = runtime.parent / "assets" / "surfaces"
 if surface_dir.is_dir():
@@ -46,8 +43,9 @@ if surface_dir.is_dir():
             name = f"{surface}_{channel}.png"
             shutil.copy2(surface_dir / name, destination / "surfaces" / name)
 
-data = json.loads((source / "triund_mesh_data.json").read_text())
+mesh_data_path = source / "triund_mesh_data_v3.json"
+data = json.loads(mesh_data_path.read_text())
 points = [[p["x"], -p["y"]] for p in data["centerline"]]
 (destination / "trail_points.json").write_text(json.dumps(points))
 
-build(source / "triund_mesh_data.json", destination / "trail_distance.png")
+build(mesh_data_path, destination / "trail_distance.png")

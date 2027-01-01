@@ -1,8 +1,11 @@
 extends Node3D
 
 const Model = preload("res://characters/hiker_character.glb")
+const PoleScene = preload("res://characters/trekking_pole.glb")
 const TerrainFeet = preload("res://foot_terrain_modifier.gd")
+const PoleModifier = preload("res://pole_modifier.gd")
 const CYCLE_SECONDS := 1.3333
+
 var model: Node3D
 var animation: AnimationPlayer
 var tree: AnimationTree
@@ -10,8 +13,13 @@ var heading := 0.0
 var grade_blend := 0.0
 var walk_blend := 0.0
 var load_blend := 0.0
+var fatigue_blend := 0.0
+var pole_blend := 0.0
 var gait_phase := 0.0
 var feet: TerrainFeet
+var pole_mod: PoleModifier
+var pole_left: Node3D
+var pole_right: Node3D
 var excluded_body := RID()
 
 func _ready() -> void:
@@ -22,6 +30,12 @@ func _ready() -> void:
 	if not skeletons.is_empty():
 		var skeleton := skeletons[0] as Skeleton3D
 		skeleton.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_PHYSICS
+		pole_mod = PoleModifier.new()
+		skeleton.add_child(pole_mod)
+		pole_left = attach_pole(skeleton, "DEF-hand.L", 1.0)
+		pole_right = attach_pole(skeleton, "DEF-hand.R", -1.0)
+		pole_mod.pole_left = pole_left
+		pole_mod.pole_right = pole_right
 		feet = TerrainFeet.new()
 		feet.excluded_body = excluded_body
 		skeleton.add_child(feet)
@@ -30,7 +44,7 @@ func _ready() -> void:
 		push_warning("Hiker asset has no AnimationPlayer")
 		return
 	animation = players[0] as AnimationPlayer
-	for clip in ["Idle", "Walk", "Walk_Uphill", "Walk_Downhill", "Walk_Loaded"]:
+	for clip in ["Idle", "Idle_Fatigued", "Walk", "Walk_Uphill", "Walk_Downhill", "Walk_Loaded", "Walk_Fatigued"]:
 		if not animation.has_animation(clip):
 			push_warning("Missing hiker animation: " + clip)
 			return
@@ -50,23 +64,41 @@ func _ready() -> void:
 	loaded.animation = "Walk_Loaded"
 	var load_mix := AnimationNodeBlend2.new()
 	load_mix.sync = true
+	var fatigued_walk := AnimationNodeAnimation.new()
+	fatigued_walk.animation = "Walk_Fatigued"
+	var fatigue_walk_mix := AnimationNodeBlend2.new()
+	fatigue_walk_mix.sync = true
 	var idle := AnimationNodeAnimation.new()
 	idle.animation = "Idle"
+	var fatigued_idle := AnimationNodeAnimation.new()
+	fatigued_idle.animation = "Idle_Fatigued"
+	var fatigue_idle_mix := AnimationNodeBlend2.new()
+	fatigue_idle_mix.sync = true
 	var blend := AnimationNodeBlend2.new()
 	blend.sync = true
+
 	var graph := AnimationNodeBlendTree.new()
 	graph.add_node("Walk", walk)
 	graph.add_node("Loaded", loaded)
 	graph.add_node("LoadMix", load_mix)
+	graph.add_node("FatiguedWalk", fatigued_walk)
+	graph.add_node("FatigueWalkMix", fatigue_walk_mix)
 	graph.add_node("Pace", AnimationNodeTimeScale.new())
 	graph.add_node("Idle", idle)
+	graph.add_node("FatiguedIdle", fatigued_idle)
+	graph.add_node("FatigueIdleMix", fatigue_idle_mix)
 	graph.add_node("Mix", blend)
 	graph.connect_node("LoadMix", 0, "Walk")
 	graph.connect_node("LoadMix", 1, "Loaded")
-	graph.connect_node("Pace", 0, "LoadMix")
-	graph.connect_node("Mix", 0, "Idle")
+	graph.connect_node("FatigueWalkMix", 0, "LoadMix")
+	graph.connect_node("FatigueWalkMix", 1, "FatiguedWalk")
+	graph.connect_node("Pace", 0, "FatigueWalkMix")
+	graph.connect_node("FatigueIdleMix", 0, "Idle")
+	graph.connect_node("FatigueIdleMix", 1, "FatiguedIdle")
+	graph.connect_node("Mix", 0, "FatigueIdleMix")
 	graph.connect_node("Mix", 1, "Pace")
 	graph.connect_node("output", 0, "Mix")
+
 	tree = AnimationTree.new()
 	add_child(tree)
 	tree.anim_player = tree.get_path_to(animation)
@@ -74,9 +106,23 @@ func _ready() -> void:
 	tree.tree_root = graph
 	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 	tree.active = true
-	set_motion(Vector3.ZERO, 0.0, 0.0, 0.0, 0.0)
+	set_motion(Vector3.ZERO, 0.0, 0.0, 0.0, 0.0, 0.0, false)
 
-func set_motion(velocity: Vector3, speed: float, dt: float, grade: float, load_kg: float) -> void:
+func attach_pole(skeleton: Skeleton3D, bone_name: String, side_sign: float) -> Node3D:
+	if skeleton.find_bone(bone_name) < 0:
+		return null
+	var attachment := BoneAttachment3D.new()
+	attachment.bone_name = bone_name
+	skeleton.add_child(attachment)
+	var pole := PoleScene.instantiate() as Node3D
+	pole.position = Vector3(0.0, 0.025, 0.0)
+	# Align grip -Y pole shaft downward-forward from the bent forearm hand orientation.
+	pole.rotation_degrees = Vector3(-118.0, 0.0, 4.0 * side_sign)
+	pole.visible = false
+	attachment.add_child(pole)
+	return pole
+
+func set_motion(velocity: Vector3, speed: float, dt: float, grade: float, load_kg: float, fatigue: float = 0.0, use_poles: bool = false) -> void:
 	if velocity.length_squared() > 0.0025:
 		var target := atan2(-velocity.x, -velocity.z)
 		heading = lerp_angle(heading, target, 1.0 - exp(-10.0 * dt))
@@ -86,18 +132,28 @@ func set_motion(velocity: Vector3, speed: float, dt: float, grade: float, load_k
 	var smoothing := 1.0 - exp(-5.0 * dt)
 	grade_blend = lerpf(grade_blend, clampf(grade, -0.2, 0.2), smoothing)
 	walk_blend = move_toward(walk_blend, 1.0 if speed > 0.1 else 0.0, dt * 5.0)
+	fatigue_blend = lerpf(fatigue_blend, smoothstep(0.35, 0.90, clampf(fatigue, 0.0, 1.0)), smoothing)
+	pole_blend = move_toward(pole_blend, 1.0 if use_poles else 0.0, dt * 6.0 if dt > 0.0 else 1.0)
 	# The loaded clip is level-ground only. Fade its contribution on steeper grades.
 	var target_load := clampf(load_kg / 13.5, 0.0, 1.0) * (1.0 - absf(grade_blend) / 0.2)
 	load_blend = lerpf(load_blend, target_load, smoothing)
 	var effective_grade := clampf(grade_blend / maxf(1.0 - load_blend, 0.001), -0.2, 0.2)
 	var nominal := lerpf(0.9764, 0.733 if effective_grade < 0.0 else 0.8021, absf(effective_grade) / 0.2)
 	nominal = lerpf(nominal, 0.8867, load_blend)
+	nominal = lerpf(nominal, 0.8075, fatigue_blend)
 	var pace := clampf(speed / nominal, 0.25, 2.0) if speed > 0.1 else 1.0
 	tree.set("parameters/Walk/blend_position", effective_grade)
 	tree.set("parameters/LoadMix/blend_amount", load_blend)
+	tree.set("parameters/FatigueWalkMix/blend_amount", fatigue_blend)
+	tree.set("parameters/FatigueIdleMix/blend_amount", fatigue_blend)
 	tree.set("parameters/Pace/scale", pace)
 	tree.set("parameters/Mix/blend_amount", walk_blend)
 	gait_phase = fposmod(gait_phase + dt * pace / CYCLE_SECONDS, 1.0)
+	if pole_mod != null:
+		pole_mod.pole_blend = pole_blend
+		pole_mod.grade = grade_blend
+		pole_mod.phase = gait_phase
+		pole_mod.walking = walk_blend > 0.5
 	if feet != null:
 		feet.walking = walk_blend > 0.5
 		feet.phase = gait_phase
