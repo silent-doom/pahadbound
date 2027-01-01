@@ -740,3 +740,7 @@ Added phase-aligned loaded walking to the Godot animation graph. The level-groun
 ## 2027-01-01 16:53 IST — Codex effort calibration
 
 Adopted the proposed speed load factor and mass-normalized fatigue multiplier in the shared core and Godot fallback. Kept the base rate at 0.0008 as a gameplay parameter. Standalone C++ and Godot outputs matched for three grades. The native Godot adapter was updated but has not been built in this workspace.
+
+## 2027-01-01 16:59 IST — Effort regression checks
+
+Added matching C++ and Godot tests with shared reference values. Both passed. Run commands are in PORTING.md.

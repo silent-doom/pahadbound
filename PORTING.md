@@ -30,3 +30,15 @@ Keep Blender source files, original elevation data, provenance and export settin
 ## Current limits
 
 Only the effort equations have a shared C++ implementation. The native adapter and Unreal example have not been built in their target engines. The Godot fallback is available until the native adapter is built. Physics contacts and animation will require engine specific integration.
+
+## Effort regression tests
+
+From the project root, run the shared C++ checks and the Godot checks.
+
+```bash
+c++ -std=c++17 -I core tests/effort_test.cpp -o /tmp/trek-effort-test
+/tmp/trek-effort-test
+godot --headless --path runtime --script res://tests/effort_test.gd
+```
+
+Both suites check the same reference values for three grades. They also cover rest, time clamping and mass scaling. Update the reference values in both suites when deliberately changing the model.

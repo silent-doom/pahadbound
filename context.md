@@ -69,3 +69,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 16:53 IST
 - Applied the proposed load-speed adjustment and body-mass-normalized fatigue multiplier in C++ and GDScript. Kept the base fatigue rate as a tuning choice. C++ and Godot outputs matched on three grades; refreshed the game preview.
+
+## 2027-01-01 16:59 IST
+- Added repeatable C++ and Godot effort regression tests for grade, load, rest, clamping and body mass. Both suites passed.
