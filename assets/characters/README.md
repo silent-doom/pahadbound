@@ -24,8 +24,17 @@ From the repository root:
 # Build versioned v4 character (v3 outfit/backpack + MakeHuman CC0 head, eyes & fitted hair)
 /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/build_hiker_character.py -- --variant v4
 
-# Extract reproducible gait contact phases and sole offsets
+# Build versioned v5 character (hiker gear + fitted rucksack refinements)
+/Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/build_hiker_character.py -- --variant v5
+
+# Add incline, loaded, and fatigued gait / tired-idle locomotion clips atop v5
+/Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/build_incline_gait_study.py
+/Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/build_loaded_gait_study.py
+/Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/build_fatigue_gait_study.py
+
+# Extract reproducible gait contact phases and sole offsets (baseline v1 or full v5 Hiker_Boots set)
 /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/extract_gait_contacts.py
+/Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/extract_gait_contacts.py -- --variant v5
 ```
 
 This imports [AnimationLibrary_Godot_Standard.gltf](source/AnimationLibrary_Godot_Standard.gltf), prunes unrelated combat/emote actions, uniformly scales the skeleton and animations (`0.956965×`) to `1.75 m` rest height (`scale = (1, 1, 1)`), attaches and skins `Hiker_Backpack`, saves [hiker_character.blend](hiker_character.blend) / [hiker_character_v2.blend](hiker_character_v2.blend), exports [hiker_character.glb](hiker_character.glb) (`756 KB`) / [hiker_character_v2.glb](hiker_character_v2.glb) (`757 KB`), writes manifests + [hiker_gait_contacts.json](hiker_gait_contacts.json), and renders verification strips ([hiker_review_views.png](hiker_review_views.png), [hiker_review_views_v2.png](hiker_review_views_v2.png), [hiker_walk_cycle_strip_v2.png](hiker_walk_cycle_strip_v2.png)).

@@ -913,3 +913,75 @@ Added a repeatable headless course check and refreshed runtime documentation. Gr
 ## 2027-01-01 18:06 IST — Codex trail steps
 
 Placed embedded steps, shoulder curbs and wash cobbles using local grade and slope. K toggles their visibility and collision. The controller checks clearance and landing before stepping up to 0.26 m. Headless step and course tests passed. Graphical review passed.
+
+---
+
+## 25. 2027-01-01 18:12 IST — Trail Profile Review & Heightfield `v3` Exports
+
+**Task from `ANTIGRAVITY_HANDOFF.md`:** Audit the trail heightfield for visible angular transitions, distinguish measured OSM / Copernicus DEM values from constructed benching artifacts, and prepare matched versioned visual + collision exports (`v3`) if supported.
+
+### Root Cause Analysis (`research/trail_profile.md`)
+1. **Voronoi nearest-segment switchback cliff (`|d2z| max = 3.195 m` in `1 m`):** Along the lower switchback (`X = 2..3 m, Y = -1..10 m`) where legs pass `4–5 m` apart, `v1` `prepare_terrain_data.py` projected each `1 m` cell onto the **single nearest polyline segment** (`argmin`) over a `5.2 m` bench blend radius, creating `193` cells with discontinuous elevation jumps (`0.25 m -> 3.70 m` across `1 m`), visible as jagged triangular sawtooth notches in `captures/latest.png`.
+2. **Polygonal OSM vertex kinks & bench-shoulder facets (`|d2z| = 0.50–0.55 m`):** Sparse OSM chords (e.g., `44.25 m` chord into `+111.0°` vertex at `s = 200.8 m`, `47.8° / -43.4° / +45.4°` bends at `s = 272–288 m`, and `1.1–1.2 m` `-86.2°` GPS cluster at `s = 13.4 m`) plus `sigma_xy = 1.2 m` left `90.4°` turn kinks, diagonal shoulder staircasing (`(56, -57)` / `(63, -61)`), and an artificial `-1.5%` dip near `s = 76 m`. Neither Copernicus GLO-30 (`~30 m` posting) nor trail photos (`Triund trek route (8680899352).jpg`) justify `3 m` vertical polygonal cuts.
+
+### `v3` Correction & Matched Exports (Preserving `v1` / `v2`)
+- **Repeatable script:** `assets/terrain/prepare_terrain_data_v3.py` -> `assets/terrain/triund_mesh_data_v3.json` + `assets/terrain/triund_trail_profile_v1_vs_v3.png`:
+  - Replaced Voronoi `argmin` with a **distance-weighted soft-kernel blend (`sigma_k = 1.85 m`)** across nearby segments (`0.90 -> 4.8 m` taper) + `sigma = 1.1 m` shoulder-bevel relaxation (`0.90 < dist < 5.4 m`).
+  - Applied **bounded XY arc rounding (`sigma_xy = 3.0 m`, max shift `= 1.82 m`, clamped `<= 2.2 m` inside `±3–10 m` OSM accuracy)** + `sigma_z = 11.0 m` (`fixed endpoints`) and re-grounded all `8` boulder anchors (`-0.18 * radii[2]` burial depth).
+  - **Verified improvements:** `1 m` grid max `|d2z|` dropped **`3.195 m -> 0.755 m`** (`4.2×` reduction); cells with `|d2z| > 0.35 m` dropped **`417 -> 195` (`-53%`)**; max `2 m` turn dropped **`90.4° -> 62.6°`**; trail grade became monotonic **`+0.3%` to `+27.1%`** (`max |dgrade|`: `4.85% -> 3.87%/step`).
+- **Matched macro albedo `v3`:** `generate_macro_albedo_v2.py --mesh-in ..._v3.json` -> `assets/terrain/triund_terrain_albedo_v3.png` (`2048×2048`, `off_trail_warm_soil_leak = 0.0`, `soil = 0.0138`, `turf = 0.2629`, `slate_and_humus = 0.7232`).
+- **Matched Blender GLBs (`build_blender_scene.py --variant v3`):**
+  - `assets/terrain/triund_ridge_terrain_v3.blend`, `assets/terrain/triund_ridge_terrain_v3.glb` (`3,668 KB`), `assets/terrain/triund_ridge_collision_v3.glb` (verified `1:1` matching `40,401` terrain verts and bounds `[-40, -76.4017, -70]` to `[160, 52.1599, 130]`), `assets/terrain/triund_ridge_terrain_v3.manifest.json`, `assets/terrain/triund_viewport_overview_v3.png`, `assets/terrain/triund_viewport_trail_v3.png`, and `assets/terrain/triund_terrain_profile_v1_vs_v3_render.png`.
+
+### Integration Notes for Codex & Limitations
+- **Pair `v3` files together:** Because `v3` gently shifts switchback XY (up to `1.82 m`) and smooths bench elevations, sync `triund_ridge_terrain_v3.glb`, `triund_ridge_collision_v3.glb`, and regenerate `trail_points.json` / `trail_distance.png` from `triund_mesh_data_v3.json` together before verifying step & vegetation grounding in Godot.
+- **Limitations:** Underlying macro topography remains `~30 m` Copernicus GLO-30 (`< 4 m` LE90 vertical spec); removing heightfield discontinuities cannot synthesize unmeasured sub-metre topography.
+
+---
+
+## 26. 2027-01-01 19:50 IST — Hiker Fatigued Gait & Exhaustion Idle Study
+
+**Need (`plan.md` First Playable Slice):** *"Show exhaustion through pace and posture where supported by animation."* Previously `hiker_character_v5` included `Idle`, `Walk`, `Walk_Uphill`, `Walk_Downhill`, and `Walk_Loaded`, with no posture-driven fatigue clip.
+
+### Biomechanical Basis (`research/fatigue_gait.md`)
+- Peer-reviewed walking/exertion studies (`Appl Ergon 2025 / PubMed 41135191`, `Sci Rep 2026 / PMC13490393`, `J Biomech 2004 / PubMed 15331201`, `Gait Posture 2021 / PubMed 33197861`, `J Biomech 2020 / PubMed 31839359`) establish four primary fatigue kinematics: increased forward trunk flexion (`~+4°–8°`), shorter stride length with softer knee cushioning, damped arm swing amplitude, and slightly slumped recovery posture with heavier chest breathing during rest stops.
+
+### Deliverables (`assets/characters/hiker_character_v5_fatigued_gait.glb`)
+- **Script & source:** `assets/characters/build_fatigue_gait_study.py` loads `hiker_character_v5_loaded_gait.blend`, preserves all existing clips (`Idle_Loop`, `Walk_Loop`, `Walk_Uphill_Loop`, `Walk_Downhill_Loop`, `Walk_Loaded_Loop`, `A_TPose`), and exports `assets/characters/hiker_character_v5_fatigued_gait.blend`, `assets/characters/hiker_character_v5_fatigued_gait.glb`, `assets/characters/hiker_character_v5_fatigued_gait.manifest.json`, and `assets/characters/hiker_fatigue_gait_comparison.png`.
+- **Measured metrics vs. rested baselines:**
+  - `Walk_Fatigued_Loop` (`32` frames @ `24 fps`, `1.3333 s`, phase-locked to `Walk_Loop`): trunk pitch `10.37° -> 13.89°` (`+3.52°` forward slump), stride `1.3019 m -> 1.0766 m` (`-17.3%`, nominal speed `0.8075 m/s`), left-hand Y sweep `0.3473 m -> 0.2581 m` (`-25.7%` damped swing), sole floor envelope `[-0.0228, +0.0156] m` (within `1.8 mm` of `Walk_Loop`).
+  - `Idle_Fatigued_Loop` (`60` frames @ `24 fps`, `2.5000 s`): trunk pitch `6.63° -> 10.66°` (`+4.03°` recovery slump), zero horizontal drift (`0.0004 m`), `2` thoracic chest/shoulder respiratory cycles per `2.5 s` (`48 breaths/min`).
+
+### Integration Guidance for Codex & Limitations
+- Cross-blend `Walk_Fatigued` by `smoothstep(0.35, 0.90, fatigue)` in `runtime/hiker_visual.gd` and transition stopped recovery from `Idle` -> `Idle_Fatigued` at elevated fatigue (`> 0.35`), keeping `Pace` scaled from `effort_model.gd` speed reduction.
+- **Limitations:** Lab studies span flat treadmills/outdoor tracks rather than `2,800 m` steep mountain switchbacks; postural shifts are restrained, perceptual cues rather than clinical exhaustion models.
+
+---
+
+## 27. 2027-01-01 19:52 IST — Himalayan Fir Treeline Variant (`v2`)
+
+**Follow-up to Section 23:** Primary geotagged site photos (`File:Cloud toching THe Mountains.jpg` at `local (+122.2, -4.8) m`, `File:Triund trek route (8679784957).jpg` at `(-102.1, -18.8) m`, and `File:Triund (22357041548).jpg`) show tall spire-crowned Dhauladhar conifers alongside Kharsu oaks and blooming rhododendrons on the steep wooded flanks.
+
+- **Updated script (`--variant v2`):** `assets/vegetation/build_triund_ridge_trees.py` preserves `triund_ridge_trees.glb` (`v1`) untouched and exports `assets/vegetation/triund_ridge_trees_v2.blend`, `assets/vegetation/triund_ridge_trees_v2.glb` (`1,962` tris / `1,178` verts total across 4 variants, `+Y up`), `assets/vegetation/triund_ridge_trees_v2.manifest.json`, and `assets/vegetation/triund_ridge_trees_v2_closeup.png`.
+- **New variant added:** `Triund_Tree_Fir_01` (*Abies pindrow* / Western Himalayan Silver Fir — `10.735 m` tall above `Y=0`, `-0.853 m` buried root skirt, `764` tris, overlapping dark evergreen bough whorls and spire tip).
+- **Updated docs & placement:** Updated `research/treeline.md`; recommend placing `Triund_Tree_Fir_01` upright (`<= 6°` lean) slightly further off-trail (`>= 10 m` from centerline) on lower/mid steep flank shoulders (`Z_world < +22 m`) framing distant ridges while keeping the upper crest tree-free.
+
+---
+
+## 28. 2027-01-01 19:52 IST — Asset Provenance & Acceptance Matrix (`Codex Pause Readiness`)
+
+- Created `research/provenance_and_acceptance.md` consolidating licenses (`ODbL 1.0`, `Copernicus Data Policy`, `CC BY-SA 2.0/4.0`, `CC BY 2.0/4.0`, `CC0 1.0`, project-original), epistemic status (**Measured** vs. **Regional inference** vs. **Constructed approximation**), and a crisp 4-item **Codex Pending Integration Queue** (`terrain_v3` + `collision_v3`, `ridge_trees_v2`, `hiker_v5_fatigued_gait`, and full-course `plan.md` graphical traversal review) ready whenever Codex resumes.
+
+---
+
+## 29. 2027-01-01 20:08 IST — `v5` Gait Contact Verification, Docs Sync & Full-Slice Assembly Check
+
+- **Multi-clip `Hiker_Boots` gait contact extraction:** Updated `assets/characters/extract_gait_contacts.py` (`--variant v5`, preserving baseline `v1`) to generate `assets/characters/hiker_gait_contacts_v5.json` directly from `hiker_character_v5_fatigued_gait.blend` (`Hiker_Boots` mesh across all 5 locomotion clips):
+  - Verified `tpose_foot_bone_head_char_space_m.z = 0.0992 m`, `tpose_sole_min_z = 0.0004 m` (`sole_below_foot_bone = 0.0988 m`, matching `runtime/foot_terrain_modifier.gd`'s `0.099 m` within `0.2 mm`).
+  - Documented exact stride lengths & speeds across all 5 walk actions: `Walk_Loop` (`1.3019 m`, `0.9764 m/s`), `Walk_Uphill_Loop` (`1.0695 m`, `0.8021 m/s`), `Walk_Downhill_Loop` (`0.9773 m`, `0.7330 m/s`), `Walk_Loaded_Loop` (`1.1823 m`, `0.8867 m/s`), and `Walk_Fatigued_Loop` (`1.0766 m`, `0.8075 m/s`).
+- **Updated reproduction docs:** Refreshed `assets/characters/README.md` (`v4 -> v5` + incline/loaded/fatigued + `--variant v5` contacts) and `assets/terrain/README.md` (`v1 -> v3` heightfield/albedo/collision regeneration steps).
+- **Combined Blender full-slice verification (`render_full_slice_check.py`):** Non-mutating assembly preview `assets/terrain/triund_full_slice_v3_preview.png` importing `triund_dhauladhar_backdrop_v2.glb`, `triund_ridge_terrain_v3.glb`, `triund_ridge_trees_v2.glb` (`12` sparse instances obeying `treeline.md`), `triund_shrub.glb`, `triund_trail_steps.glb`, and `hiker_character_v5_fatigued_gait.glb` (`Idle_Loop`) confirmed scale harmony, grounded upright trunks (`Fir_01` + `Rhododendron_01`), embedded trail steps, zero Voronoi switchback cliff, and zero horizon gap.
+
+
+
+

@@ -116,3 +116,26 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 18:06 IST
 - Integrated 65 trail stones and a clearance-checked step climb. Headless tests passed for a 0.2 m step and blocking a 0.4 m obstacle. Graphical capture passed; exact stone locations are inferred.
+
+## 2027-01-01 18:12 IST
+- Completed trail profile review (`research/trail_profile.md`) and versioned `v3` visual + matching collision terrain exports (`assets/terrain/prepare_terrain_data_v3.py`, `triund_mesh_data_v3.json`, `triund_terrain_albedo_v3.png`, `triund_ridge_terrain_v3.glb`, `triund_ridge_collision_v3.glb`, `triund_trail_profile_v1_vs_v3.png`, `triund_terrain_profile_v1_vs_v3_render.png`), preserving all `v1`/`v2` exports.
+- Identified `v1` angular transitions as benching artifacts (`3.195 m` Voronoi nearest-segment discontinuity between nearby switchbacks + sharp `90.4°`/`111°` OSM chord kinks); `v3` replaces Voronoi `argmin` with a `1.85 m` soft distance kernel, shoulder-bevel smoothing, and bounded XY rounding (`<= 1.82 m` shift), cutting `max |d2z|` to `0.755 m` (`4.2×` lower) and `|d2z| > 0.35 m` cells by `53%`.
+- Recorded integration note to sync `v3` visual, collision, and `triund_mesh_data_v3.json` together for Codex runtime verification. Limitation: underlying macro relief remains `~30 m` Copernicus GLO-30.
+
+## 2027-01-01 19:50 IST
+- Cancelled the 5-minute handoff polling timer per user pause request while Codex hits its rate limit, and continued incremental Antigravity deliverables (`plan.md` acceptance items).
+- Added biomechanical fatigue gait study (`research/fatigue_gait.md`) and `assets/characters/build_fatigue_gait_study.py` -> `hiker_character_v5_fatigued_gait.glb` (preserving all 6 prior clips and adding phase-locked `Walk_Fatigued_Loop` + `Idle_Fatigued_Loop`).
+- Verified metrics & comparison strip (`hiker_fatigue_gait_comparison.png`): `Walk_Fatigued_Loop` shows `+3.52°` forward slump (`13.89°`), `-17.3%` stride (`1.0766 m`), `-25.7%` hand sweep (`0.2581 m`), and `-0.0228 m` sole envelope; `Idle_Fatigued_Loop` shows `+4.03°` recovery slump with `2` breaths/`2.5 s`. Limitation: restrained perceptual gait cues calibrated from lab literature rather than site motion capture.
+
+## 2027-01-01 19:52 IST
+- Expanded ridge treeline assets with *Abies pindrow* (Western Himalayan Silver Fir) via `assets/vegetation/build_triund_ridge_trees.py --variant v2` -> `triund_ridge_trees_v2.glb` (`10.74 m` tall spire, `764` tris, `-0.853 m` collar, `1,962` tris total across 4 variants, preserving `v1`), backed by geotagged flank photos (`treeline.md`).
+- Audited all repository assets, licenses (`CC0`, `ODbL`, `Copernicus`, `CC BY / BY-SA`), uncertainties, and pending Codex integrations in `research/provenance_and_acceptance.md` and `HANDOFF_STATUS.md` Sections 27–28. All Antigravity deliverables are ready and verified; awaiting user signal to restart timer or resume Codex integration.
+
+## 2027-01-01 20:08 IST
+- Extracted full `v5` boot-sole gait contacts (`assets/characters/extract_gait_contacts.py --variant v5` -> `hiker_gait_contacts_v5.json`) across all 5 locomotion clips (`Walk`, `Walk_Uphill`, `Walk_Downhill`, `Walk_Loaded`, `Walk_Fatigued`), confirming `0.0988 m` ankle-to-sole offset matching `foot_terrain_modifier.gd` (`0.099 m`).
+- Synced `assets/characters/README.md` and `assets/terrain/README.md` with current `v5`/`v3` reproduction steps, and rendered combined Blender full-slice verification `assets/terrain/triund_full_slice_v3_preview.png` (`render_full_slice_check.py`) confirming backdrop `v2`, terrain `v3`, trees `v2`, shrubs, trail steps, and hiker `v5` scale/grounding alignment. Logged Section 29 in `HANDOFF_STATUS.md`; timer remains stopped per user request.
+
+
+## 2027-01-01 20:16 IST (Antigravity)
+- Added non-mutating animated slice demo script [render_v3_demo.py](assets/terrain/render_v3_demo.py) and rendered a 5-second (`120` frames @ `24 fps`, `1024×576` H264) walkthrough [triund_v3_demo.mp4](assets/terrain/triund_v3_demo.mp4) (`371 KB`) plus 2×2 keyframe storyboard [triund_v3_demo_storyboard.png](assets/terrain/triund_v3_demo_storyboard.png) (`1.9 MB`, `1920×1080`) of `hiker_character_v5_fatigued_gait.glb` (`Walk_Uphill_Loop` at `0.8021 m/s`) climbing the smoothed `v3` trail past `Slab_01`/`Curb_03`, `Triund_Tree_Fir_01` (`trees_v2`), shrubs, grass tufts, boulders, and `backdrop_v2`.
+- Limitation: offline Blender walkthrough preview; `runtime/` Godot sync for `terrain_v3`, `trees_v2`, and fatigued gait clips remains pending Codex (`runtime/` currently launches Section 24 integration).

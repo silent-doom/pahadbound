@@ -11,11 +11,19 @@
 From the repository root:
 
 ```bash
-# 1. Generate the 1.0 m benched heightfield, smoothed centerline, rock anchors, and albedo PNG
+# 1. Generate the 1.0 m benched heightfield, smoothed centerline, rock anchors, and albedo PNG (v1 baseline)
 uv run --with numpy --with pillow python3 assets/terrain/prepare_terrain_data.py
 
 # 2. Build the Blender scene, save .blend, export visual + collision GLBs, and render previews
 /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/terrain/build_blender_scene.py
+
+# 3. Latest v3 profile-smoothed visual + collision pair & v2/v3 macro hillside albedo refinement (preserves v1)
+python3 assets/terrain/prepare_terrain_data_v3.py
+python3 assets/terrain/generate_macro_albedo_v2.py --mesh-in assets/terrain/triund_mesh_data_v3.json --out-albedo assets/terrain/triund_terrain_albedo_v3.png --out-stats assets/terrain/triund_terrain_albedo_v3.stats.json
+/Applications/Blender.app/Contents/MacOS/Blender --background --python assets/terrain/build_blender_scene.py -- --variant v3
+
+# 4. Optional full-slice visual verification render combining backdrop v2, terrain v3, trees v2, shrubs, steps & hiker v5
+/Applications/Blender.app/Contents/MacOS/Blender --background --python assets/terrain/render_full_slice_check.py
 ```
 
 ## Textures & Licenses

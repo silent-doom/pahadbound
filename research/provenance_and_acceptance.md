@@ -1,0 +1,34 @@
+# Triund First-Playable-Slice Asset Provenance, Licenses & Acceptance Matrix
+
+Consolidated audit of all Antigravity-produced research, data, Blender sources, and exports against `plan.md` acceptance requirements (*"Keep data provenance and licenses alongside assets. Label approximations explicitly."*).
+
+---
+
+## 1. Asset Provenance & License Registry
+
+| Deliverable Family | Latest Recommended Export | Preserved Baseline(s) | Source Data & Rights | Epistemic Classification |
+| :--- | :--- | :--- | :--- | :--- |
+| **Playable Terrain + Collision** | `assets/terrain/triund_ridge_terrain_v3.glb` + `triund_ridge_collision_v3.glb` + `triund_mesh_data_v3.json` | `triund_ridge_terrain.glb`, `_v2.glb`, `triund_ridge_collision.glb`, `triund_mesh_data.json` | **Copernicus DEM GLO-30** (`N32_E076`, Copernicus Data Policy); **OpenStreetMap `way/56688112` + `way/537044551`** (ODbL 1.0); macro albedo procedural (project-original) | Macro relief & route **Measured** (`30 m` DSM / GPS); `1.0 m` benched path, soft switchback bank & `2048 px` albedo **Constructed / Regional** |
+| **Distant Dhauladhar Backdrop** | `assets/backdrop/triund_dhauladhar_backdrop_v2.glb` | `triund_dhauladhar_backdrop.glb` (`v1`) | **Copernicus DEM GLO-30** (`±25 km`, Copernicus Data Policy); baked albedo (project-original) | Elevation **Measured (`30 m` / `60 m` DEM)**; snowline/vegetation/haze coloring **Constructed approximation** |
+| **Close-Up Ground PBR** | `assets/surfaces/{soil,turf,slate}_{albedo,normal,roughness}.png` | — | Project-original procedural `512 × 512` textures (`research/surfaces.md`, `research/geology.md` IUGS Himachal Slate) | Surface patina & gravel sizing **Constructed / Regional** |
+| **Geology & Trail Steps** | `assets/rocks/triund_slate_rocks.glb` + `assets/rocks/triund_trail_steps.glb` | — | Geotagged site photos (`CC BY-SA 2.0` / `CC BY 2.0` / `CC BY 4.0` per `research/trail_erosion.md`); Kangra Slate lithology (`research/geology.md`); meshes project-original | Presence of embedded stone steps/curbs/wash ribs **Site-observed**; exact mesh placements **Constructed / Inferred** |
+| **Flora & Treeline** | `assets/vegetation/triund_shrub.glb`, `triund_grass_tuft.glb`, `triund_ridge_trees_v2.glb` | `triund_ridge_trees.glb` (`v1`) | Geotagged site photos (`CC BY-SA 2.0` / `CC BY 4.0` per `research/treeline.md`); botanical zone refs (`research/vegetation.md`, `ground_cover.md`); meshes project-original | Presence of sparse *Q. semecarpifolia*, *R. arboreum*, *Abies pindrow* & open meadow crest **Site-observed**; stem counts & micro-species **Regional inference / Geometric abstraction** |
+| **Hiker Character & Locomotion** | `assets/characters/hiker_character_v5_fatigued_gait.glb` + `hiker_gait_contacts_v5.json` | `hiker_character.glb` .. `_v5.glb`, `_incline_gait.glb`, `_loaded_gait.glb`, `hiker_gait_contacts.json` | Quaternius Universal Animation Library (`CC0 1.0`, `source/LICENSE_CC0.txt`); MakeHuman/MPFB2 head & eyes (`CC0 1.0`, `source/LICENSE_ASSETS_MPFB2_CC0.md`); outfit/pack/gait mods project-original (`research/movement.md`, `incline_gait.md`, `load_carriage.md`, `fatigue_gait.md`) | Base rig & head **CC0 Public Domain**; incline/load/fatigue postures **Biomechanics-informed perceptual approximations** |
+| **Effort Model Check** | `research/validate_effort_model.py` + `research/effort_validation_plots.png` | — | Pandolf (1977), Minetti et al. (2002), Tobler (1993), `core/src/effort_model.cpp` (`research/effort_validation.md`) | Cross-checked against published empirical metabolic/walking laws |
+
+---
+
+## 2. Reproducibility & Hygiene Verification
+
+- Every binary GLB and PNG texture has an adjacent deterministic generator script (`prepare_*.py`, `build_*.py`, `generate_*.py`), editable `.blend` source (where geometry/rigs exist), `.manifest.json` / `.stats.json`, and visual verification render (`*_preview.png`, `*_closeup.png`, `*_comparison.png`, `triund_trail_profile_v1_vs_v3.png`).
+- Zero third-party paid or restrictive-license assets are used in the repository.
+- All Antigravity work strictly preserves `runtime/`, `core/`, `adapters/`, and prior baseline `v1`/`v2` exports untouched.
+
+---
+
+## 3. Handoff Queue Ready for Codex Integration (When Resumed)
+
+1. **`v3` Terrain Profile & Collision Pair:** Switch `runtime/sync_terrain.py` / `runtime/course.gd` to pair `triund_ridge_terrain_v3.glb` + `triund_ridge_collision_v3.glb` + `triund_mesh_data_v3.json` (eliminates `3.195 m` lower-switchback Voronoi cliff and smooths OSM corner kinks; re-run vegetation/step placement against `v3` surface).
+2. **`v2` Ridge Trees (`Abies pindrow` addition):** Sync `assets/vegetation/triund_ridge_trees_v2.glb` (`4` variants including `Triund_Tree_Fir_01` at `10.74 m`) placing conifer spires `>= 10 m` off-trail on lower/mid flank shoulders (`Z_world < +22 m`).
+3. **`v5` Fatigued Gait & Exhaustion Idle Clips:** Sync `assets/characters/hiker_character_v5_fatigued_gait.glb` and blend `Walk_Fatigued` / `Idle_Fatigued` in `runtime/hiker_visual.gd` driven by `effort.fatigue` (`smoothstep(0.35, 0.90, fatigue)`).
+4. **Full Course Acceptance Run (`plan.md`):** After integrating (1)–(3), run graphical + traversal capture (`captures/latest.png`) covering start, switchbacks, loaded/unloaded fatigue buildup, step climbing, and rest pause.
