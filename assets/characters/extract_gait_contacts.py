@@ -5,16 +5,23 @@ Run from repo root:
   /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/extract_gait_contacts.py
 """
 
+import argparse
 import json
 import math
+import sys
 from pathlib import Path
 
 import bpy
 from mathutils import Vector
 
 CHAR_DIR = Path("/Users/faizanchoudhary/Documents/the_trekking_game/assets/characters")
-BLEND_IN = CHAR_DIR / "hiker_character.blend"
-OUT_JSON = CHAR_DIR / "hiker_gait_contacts.json"
+
+
+def parse_args() -> argparse.Namespace:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description="Extract gait contact metadata from hiker character .blend.")
+    parser.add_argument("--variant", choices=("v1", "v5"), default="v1")
+    return parser.parse_args(argv)
 
 
 def get_group_vertex_indices(mesh_obj, group_names: list) -> list:
@@ -30,10 +37,24 @@ def get_group_vertex_indices(mesh_obj, group_names: list) -> list:
 
 
 def main() -> None:
-    bpy.ops.wm.open_mainfile(filepath=str(BLEND_IN))
+    args = parse_args()
+    if args.variant == "v1":
+        blend_in = CHAR_DIR / "hiker_character.blend"
+        out_json = CHAR_DIR / "hiker_gait_contacts.json"
+        mesh_name = "Mannequin"
+        clip_names = ["Walk_Loop"]
+        asset_name = "assets/characters/hiker_character.glb"
+    else:
+        blend_in = CHAR_DIR / "hiker_character_v5_fatigued_gait.blend"
+        out_json = CHAR_DIR / "hiker_gait_contacts_v5.json"
+        mesh_name = "Hiker_Boots"
+        clip_names = ["Walk_Loop", "Walk_Uphill_Loop", "Walk_Downhill_Loop", "Walk_Loaded_Loop", "Walk_Fatigued_Loop"]
+        asset_name = "assets/characters/hiker_character_v5_fatigued_gait.glb"
+
+    bpy.ops.wm.open_mainfile(filepath=str(blend_in))
     scene = bpy.context.scene
     rig = bpy.data.objects["Rig"]
-    mesh = bpy.data.objects["Mannequin"]
+    mesh = bpy.data.objects[mesh_name]
 
     # Measure foot sole offset in bone space and character space in A_TPose (frame 0)
     rig.animation_data.action = bpy.data.actions["A_TPose"]
@@ -92,7 +113,65 @@ def main() -> None:
             "toe_y_char_space_m": round(sum(p.y for p in toe_pts) / len(toe_pts), 4),
         }
 
-    # Analyze Walk_Loop (frames 0..32 at 24 fps)
+    if args.variant == "v5":
+        clips_report = {}
+        for clip in clip_names:
+            act_w = bpy.data.actions[clip]
+            rig.animation_data.action = act_w
+            fs = int(round(act_w.frame_range[0]))
+            fe = int(round(act_w.frame_range[1]))
+            nf = fe - fs
+            fps = float(scene.render.fps)
+            dur = nf / fps
+            samp = []
+            l_ys, r_ys = [], []
+            for f in range(fs, fe + 1):
+                scene.frame_set(f)
+                deps = bpy.context.evaluated_depsgraph_get()
+                me_w = mesh.evaluated_get(deps).data
+                row = {"frame": f, "phase": round((f - fs) / float(nf), 4)}
+                for side, spec in foot_specs.items():
+                    pts = [mesh.matrix_world @ me_w.vertices[i].co for i in spec["vert_ids"]]
+                    fh = rig.matrix_world @ rig.pose.bones[spec["foot_bone"]].head
+                    row[side] = {"sole_min_z_m": round(min(p.z for p in pts), 4), "y_m": fh.y}
+                l_ys.append(row["left"]["y_m"])
+                r_ys.append(row["right"]["y_m"])
+                samp.append(row)
+            stride_m = (max(l_ys) - min(l_ys)) + (max(r_ys) - min(r_ys))
+            nom_v = stride_m / dur
+            clip_phases = {}
+            for side in ("left", "right"):
+                in_c = [s[side]["sole_min_z_m"] <= 0.015 for s in samp[:-1]]
+                st_f = next((i for i in range(nf) if in_c[i] and not in_c[(i - 1) % nf]), 0)
+                ord_c = [(st_f + k) % nf for k in range(nf) if in_c[(st_f + k) % nf]]
+                en_f = ord_c[-1] if ord_c else 0
+                min_z = min(s[side]["sole_min_z_m"] for s in samp)
+                clip_phases[side] = {
+                    "heel_strike_frame": st_f,
+                    "heel_strike_phase": round(st_f / nf, 5),
+                    "toe_off_frame": en_f,
+                    "toe_off_phase": round(en_f / nf, 5),
+                    "duty_factor": round(len(ord_c) / float(nf), 4),
+                    "sole_min_z_m": round(min_z, 4),
+                }
+            clips_report[clip] = {
+                "duration_s": round(dur, 4),
+                "nominal_stride_length_m": round(stride_m, 4),
+                "nominal_speed_mps": round(nom_v, 4),
+                "contact_phases": clip_phases,
+            }
+        v5_payload = {
+            "asset": asset_name,
+            "blender_source": str(blend_in.relative_to(CHAR_DIR.parent.parent)),
+            "measured_mesh": mesh_name,
+            "foot_sole_offsets": sole_offsets,
+            "clips": clips_report,
+        }
+        out_json.write_text(json.dumps(v5_payload, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(v5_payload, indent=2))
+        return
+
+    # Analyze Walk_Loop (frames 0..32 at 24 fps) for baseline v1
     act_walk = bpy.data.actions["Walk_Loop"]
     rig.animation_data.action = act_walk
     f_start = int(round(act_walk.frame_range[0]))
@@ -255,12 +334,12 @@ def main() -> None:
         "per_frame_samples": samples,
     }
 
-    with open(OUT_JSON, "w", encoding="utf-8") as f:
+    with open(out_json, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
 
     print("Gait summary:", json.dumps(gait_summary, indent=2))
     print("Sole offsets:", json.dumps(sole_offsets, indent=2))
-    print(f"Saved {OUT_JSON}")
+    print(f"Saved {out_json}")
 
 
 if __name__ == "__main__":

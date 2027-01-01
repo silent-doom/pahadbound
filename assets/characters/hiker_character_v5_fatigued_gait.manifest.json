@@ -1,0 +1,104 @@
+{
+  "asset_name": "Triund Hiker v5 - Fatigued Gait & Exhaustion Idle Study",
+  "source_blend": "assets/characters/hiker_character_v5_loaded_gait.blend",
+  "blender_source": "assets/characters/hiker_character_v5_fatigued_gait.blend",
+  "glb_export": "assets/characters/hiker_character_v5_fatigued_gait.glb",
+  "preview_comparison": "assets/characters/hiker_fatigue_gait_comparison.png",
+  "fps": 24,
+  "exported_clips": [
+    "A_TPose",
+    "Idle_Fatigued_Loop",
+    "Idle_Loop",
+    "Walk_Downhill_Loop",
+    "Walk_Fatigued_Loop",
+    "Walk_Loaded_Loop",
+    "Walk_Loop",
+    "Walk_Uphill_Loop"
+  ],
+  "new_clips": [
+    "Walk_Fatigued_Loop",
+    "Idle_Fatigued_Loop"
+  ],
+  "measured_clip_metrics": {
+    "Walk_Loop": {
+      "action_name": "Walk_Loop",
+      "frames": [
+        0,
+        32
+      ],
+      "duration_s": 1.3333,
+      "mean_trunk_forward_pitch_deg": 10.37,
+      "hip_height_range_m": [
+        0.829,
+        0.878
+      ],
+      "sole_min_z_range_m": [
+        -0.021,
+        0.0021
+      ],
+      "nominal_stride_length_m": 1.3019,
+      "nominal_speed_mps": 0.9764,
+      "left_hand_y_sweep_m": 0.3473
+    },
+    "Walk_Fatigued_Loop": {
+      "action_name": "Walk_Fatigued_Loop",
+      "frames": [
+        0,
+        32
+      ],
+      "duration_s": 1.3333,
+      "mean_trunk_forward_pitch_deg": 13.89,
+      "hip_height_range_m": [
+        0.834,
+        0.886
+      ],
+      "sole_min_z_range_m": [
+        -0.0228,
+        0.0156
+      ],
+      "nominal_stride_length_m": 1.0766,
+      "nominal_speed_mps": 0.8075,
+      "left_hand_y_sweep_m": 0.2581
+    },
+    "Idle_Loop": {
+      "action_name": "Idle_Loop",
+      "frames": [
+        0,
+        60
+      ],
+      "duration_s": 2.5,
+      "mean_trunk_forward_pitch_deg": 6.63,
+      "hip_height_range_m": [
+        0.831,
+        0.839
+      ],
+      "sole_min_z_range_m": [
+        -0.0001,
+        -0.0001
+      ],
+      "nominal_stride_length_m": 0.0,
+      "nominal_speed_mps": 0.0,
+      "left_hand_y_sweep_m": 0.0299
+    },
+    "Idle_Fatigued_Loop": {
+      "action_name": "Idle_Fatigued_Loop",
+      "frames": [
+        0,
+        60
+      ],
+      "duration_s": 2.5,
+      "mean_trunk_forward_pitch_deg": 10.66,
+      "hip_height_range_m": [
+        0.831,
+        0.839
+      ],
+      "sole_min_z_range_m": [
+        -0.0095,
+        -0.0094
+      ],
+      "nominal_stride_length_m": 0.0004,
+      "nominal_speed_mps": 0.0002,
+      "left_hand_y_sweep_m": 0.0343
+    }
+  }
+}

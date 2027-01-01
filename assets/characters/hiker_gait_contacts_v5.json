@@ -1,0 +1,178 @@
+{
+  "asset": "assets/characters/hiker_character_v5_fatigued_gait.glb",
+  "blender_source": "assets/characters/hiker_character_v5_fatigued_gait.blend",
+  "measured_mesh": "Hiker_Boots",
+  "foot_sole_offsets": {
+    "left": {
+      "foot_bone": "DEF-foot.L",
+      "toe_bone": "DEF-toe.L",
+      "tpose_foot_bone_head_char_space_m": [
+        0.0852,
+        0.0343,
+        0.0992
+      ],
+      "tpose_toe_bone_head_char_space_m": [
+        0.0852,
+        -0.1083,
+        0.0145
+      ],
+      "tpose_sole_min_z_char_space_m": 0.0004,
+      "sole_below_foot_bone_char_space_m": [
+        -0.0002,
+        -0.0951,
+        -0.0988
+      ],
+      "sole_point_in_foot_bone_space_m": [
+        -0.0001,
+        0.1322,
+        0.0364
+      ],
+      "heel_y_char_space_m": 0.082,
+      "toe_y_char_space_m": -0.184
+    },
+    "right": {
+      "foot_bone": "DEF-foot.R",
+      "toe_bone": "DEF-toe.R",
+      "tpose_foot_bone_head_char_space_m": [
+        -0.0852,
+        0.0343,
+        0.0992
+      ],
+      "tpose_toe_bone_head_char_space_m": [
+        -0.0852,
+        -0.1083,
+        0.0145
+      ],
+      "tpose_sole_min_z_char_space_m": 0.0004,
+      "sole_below_foot_bone_char_space_m": [
+        0.0002,
+        -0.0951,
+        -0.0988
+      ],
+      "sole_point_in_foot_bone_space_m": [
+        0.0002,
+        0.1322,
+        0.0364
+      ],
+      "heel_y_char_space_m": 0.082,
+      "toe_y_char_space_m": -0.184
+    }
+  },
+  "clips": {
+    "Walk_Loop": {
+      "duration_s": 1.3333,
+      "nominal_stride_length_m": 1.3019,
+      "nominal_speed_mps": 0.9764,
+      "contact_phases": {
+        "left": {
+          "heel_strike_frame": 31,
+          "heel_strike_phase": 0.96875,
+          "toe_off_frame": 20,
+          "toe_off_phase": 0.625,
+          "duty_factor": 0.6875,
+          "sole_min_z_m": -0.021
+        },
+        "right": {
+          "heel_strike_frame": 15,
+          "heel_strike_phase": 0.46875,
+          "toe_off_frame": 4,
+          "toe_off_phase": 0.125,
+          "duty_factor": 0.6875,
+          "sole_min_z_m": -0.0108
+        }
+      }
+    },
+    "Walk_Uphill_Loop": {
+      "duration_s": 1.3333,
+      "nominal_stride_length_m": 1.0695,
+      "nominal_speed_mps": 0.8021,
+      "contact_phases": {
+        "left": {
+          "heel_strike_frame": 31,
+          "heel_strike_phase": 0.96875,
+          "toe_off_frame": 20,
+          "toe_off_phase": 0.625,
+          "duty_factor": 0.6875,
+          "sole_min_z_m": -0.0212
+        },
+        "right": {
+          "heel_strike_frame": 15,
+          "heel_strike_phase": 0.46875,
+          "toe_off_frame": 3,
+          "toe_off_phase": 0.09375,
+          "duty_factor": 0.6562,
+          "sole_min_z_m": -0.0184
+        }
+      }
+    },
+    "Walk_Downhill_Loop": {
+      "duration_s": 1.3333,
+      "nominal_stride_length_m": 0.9773,
+      "nominal_speed_mps": 0.733,
+      "contact_phases": {
+        "left": {
+          "heel_strike_frame": 0,
+          "heel_strike_phase": 0.0,
+          "toe_off_frame": 21,
+          "toe_off_phase": 0.65625,
+          "duty_factor": 0.3438,
+          "sole_min_z_m": -0.0331
+        },
+        "right": {
+          "heel_strike_frame": 16,
+          "heel_strike_phase": 0.5,
+          "toe_off_frame": 4,
+          "toe_off_phase": 0.125,
+          "duty_factor": 0.375,
+          "sole_min_z_m": -0.0321
+        }
+      }
+    },
+    "Walk_Loaded_Loop": {
+      "duration_s": 1.3333,
+      "nominal_stride_length_m": 1.1823,
+      "nominal_speed_mps": 0.8867,
+      "contact_phases": {
+        "left": {
+          "heel_strike_frame": 31,
+          "heel_strike_phase": 0.96875,
+          "toe_off_frame": 20,
+          "toe_off_phase": 0.625,
+          "duty_factor": 0.6875,
+          "sole_min_z_m": -0.0279
+        },
+        "right": {
+          "heel_strike_frame": 15,
+          "heel_strike_phase": 0.46875,
+          "toe_off_frame": 4,
+          "toe_off_phase": 0.125,
+          "duty_factor": 0.6875,
+          "sole_min_z_m": -0.0292
+        }
+      }
+    },
+    "Walk_Fatigued_Loop": {
+      "duration_s": 1.3333,
+      "nominal_stride_length_m": 1.0766,
+      "nominal_speed_mps": 0.8075,
+      "contact_phases": {
+        "left": {
+          "heel_strike_frame": 15,
+          "heel_strike_phase": 0.46875,
+          "toe_off_frame": 12,
+          "toe_off_phase": 0.375,
+          "duty_factor": 0.625,
+          "sole_min_z_m": -0.0208
+        },
+        "right": {
+          "heel_strike_frame": 15,
+          "heel_strike_phase": 0.46875,
+          "toe_off_frame": 3,
+          "toe_off_phase": 0.09375,
+          "duty_factor": 0.6562,
+          "sole_min_z_m": -0.0228
+        }
+      }
+    }
+  }
+}
