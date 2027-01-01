@@ -98,3 +98,11 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 17:34 IST
 - Integrated the v2 macro terrain albedo, preserving the collision mesh. Godot import and graphical capture passed. The hillside now shows more varied turf and slate tones.
+
+## 2027-01-01 17:43 IST
+- Completed Triund ridge vegetation & local treeline study (`research/treeline.md`) and lightweight Blender/GLB tree set (`assets/vegetation/build_triund_ridge_trees.py` -> `triund_ridge_trees.glb`, `.blend`, `.manifest.json`, `triund_ridge_trees_closeup.png`), preserving all prior exports.
+- Geotagged patch/adjacent photos (`d = 70 m`, `84 m`, `127 m`, `186 m`) + OSM `way/56688966` confirm sparse *Quercus semecarpifolia* and *Rhododendron arboreum* on the lower/mid flanks (`~2,795–2,820 m`), transitioning into a local topographic/grazed meadow clearing at Triund Top (`~2,825–2,850 m`), while the true climatic timberline lies higher (`~3,150–3,350 m` ASL).
+- Built 3 upright `+Y` tree variants (`KharsuOak_01` `8.41 m`, `KharsuOak_02` `6.00 m`, `Rhododendron_01` `4.06 m`, `1,198` tris total, `0.70–0.86 m` buried root skirts) with sparse placement rules for Codex. Limitation: no site LiDAR stem inventory; bloom coloration is April seasonal.
+
+## 2027-01-01 17:49 IST
+- Integrated sparse ridge trees with elevation, slope and trail clearance filters. Added trunk collision and J toggle. Godot placed 14 trees in the headless check; graphical rendering passed. Locations remain inferred.

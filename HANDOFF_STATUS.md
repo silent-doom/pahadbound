@@ -846,3 +846,34 @@ Switched the runtime and sync script to the corrected v2 backdrop. Removed the t
 ## 2027-01-01 17:34 IST — Codex hillside albedo integration
 
 Synced the v2 visual terrain export to Godot and kept the existing collision mesh. Headless startup and graphical rendering passed. The starting view shows more varied hillside tones; close-up material quality remains approximate.
+
+---
+
+## 23. 2027-01-01 17:43 IST — Ridge Vegetation Study & Treeline Asset Variants
+
+**Task from `ANTIGRAVITY_HANDOFF.md`:** Determine whether sparse trees are empirically supported at our Triund segment (`2,795.52–2,841.26 m` ASL) and where the local treeline lies; if supported, produce lightweight Blender/GLB tree variants with placement guidance while preserving existing exports.
+
+### Research Findings (`research/treeline.md`)
+- **Verdict — Sparse trees ARE supported on the lower-to-mid segment & flanking slopes:**
+  - **Primary patch observation:** `File:Triund trek route (8680899352).jpg` (Kiran Jonnalagadda, `2013-04-22 16:38`, **CC BY-SA 2.0**, `32.261786° N, 76.353447° E` = `local (+26.0, -52.7) m` inside our `200 × 200 m` patch) directly shows sparse wind-sculpted *Quercus semecarpifolia* (`~8–12 m`) and crooked blooming *Rhododendron arboreum* (`~3–4.5 m`) off-trail along the lower/middle bench flank.
+  - **Immediate east flank & lower approach (`60–150 m`):** `File:Cloud toching THe Mountains.jpg` (Harminder Singh Saini, `2015-05-26`, **CC BY-SA 4.0**, `local (+122.2, -4.8) m`) shows dark conifer/oak cover clothing the steep ridge flank; `File:Triund trek route (8679784957).jpg` & `(8680897302).jpg` (`local (-102.1, -18.8)` & `(-86.3, +2.8) m`, `CC BY-SA 2.0`) show *Q. semecarpifolia* and *R. arboreum* immediately below the segment start.
+- **Local treeline distinction:**
+  - **Topographic / grazing meadow boundary (`~2,825–2,850 m` ASL):** `File:Triund (22357041548).jpg` (Ashish Gupta, `2015-10-24`, **CC BY 2.0**, `32.263955° N, 76.354316° E`) and OSM `way/56688966` (`landuse=meadow`, `"Former Pastureland now converted to the campsite"`) show that the exposed flat/convex Triund crest itself is an open grazed meadow clearing, while forest persists immediately off the sheltered/steep north-northeast flanks.
+  - **True climatic upper timberline (regional inference):** Regional Dhauladhar studies and `Climbing up from Triund (8680905196).jpg` place the true climatic *Q. semecarpifolia* / *Abies pindrow* / *Betula utilis* treeline higher at **`~3,150–3,350 m` ASL**.
+
+### Blender & Export Deliverables (`assets/vegetation/triund_ridge_trees.glb`)
+- **Script & source:** `assets/vegetation/build_triund_ridge_trees.py`, editable source `assets/vegetation/triund_ridge_trees.blend`, manifest `assets/vegetation/triund_ridge_trees.manifest.json`, closeup scale preview `assets/vegetation/triund_ridge_trees_closeup.png`.
+- **GLB (`+Y up`, metres, `1,198` tris / `722` verts total across 3 variants, no alpha cards, all previous exports untouched):**
+  - `Triund_Tree_KharsuOak_01` (*Quercus semecarpifolia*, mature): `8.412 m` tall above `Y=0`, `-0.864 m` buried root skirt, `489` tris (`5.60 × 4.46 m` crown).
+  - `Triund_Tree_KharsuOak_02` (*Quercus semecarpifolia*, gnarled dual-stem): `6.002 m` tall, `-0.850 m` root skirt, `300` tris (`4.69 × 3.25 m` crown).
+  - `Triund_Tree_Rhododendron_01` (*Rhododendron arboreum*, multi-stem with sparse muted crimson spring blooms): `4.064 m` tall, `-0.700 m` root skirt, `409` tris (`3.33 × 2.88 m` crown).
+
+### Placement Guidance for Codex & Limitations
+- **Where to scatter:** Lower-to-mid flanks & downslope hollows (`Z_world < +22 m` / `< ~2,817 m` ASL), **`>= 5.5 m` from trail centerline** (prefer `7–38 m`), `normal.y >= 0.72` (`<= 44°`), **`>= 9.0 m` inter-tree spacing** (~`8–14` sparse trees total across patch). Keep the convex upper Triund crest (`Z_world >= +26 m` / `> ~2,821 m` ASL) clear of trees (`grass`/`Cotoneaster` only).
+- **Orientation:** Keep trunks **vertically upright (`+Y` world up, `<= 6°` wind lean)**—NOT aligned to steep slope normals—sinking `~0.15 m` into ground (`-0.70` to `-0.86 m` root skirts prevent slope floating).
+- **Limitations:** Specific stem coordinates inside our `200 × 200 m` patch are probabilistic inferences from site photography (`no LiDAR canopy survey`); April spring rhododendron blooms (`2013-04-22`) reflect seasonal flowering rather than year-round state.
+
+
+## 2027-01-01 17:49 IST — Codex ridge trees
+
+Added upright tree placement below the upper crest, with minimum spacing and trunk collision. J toggles trees and collision. Godot placed 14 trunks in the deterministic check. Graphical rendering passed; exact tree locations are inferred.

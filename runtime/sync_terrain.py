@@ -17,7 +17,7 @@ for name in names:
     shutil.copy2(source / name, destination / ("triund_ridge_terrain.glb" if name == "triund_ridge_terrain_v2.glb" else name))
     print(f"Copied {name}")
 
-for name in ("triund_shrub.glb", "triund_grass_tuft.glb"):
+for name in ("triund_shrub.glb", "triund_grass_tuft.glb", "triund_ridge_trees.glb"):
     vegetation = runtime.parent / "assets" / "vegetation" / name
     if vegetation.is_file():
         shutil.copy2(vegetation, destination / name)
