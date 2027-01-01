@@ -90,3 +90,11 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 17:20 IST
 - Integrated backdrop v2 with corrected winding and overlap. Removed the temporary runtime skirt. The blue seam disappeared in the reviewed starting view; Godot startup passed.
+
+## 2027-01-01 17:27 IST
+- Added versioned near-hillside macro albedo `v2` (`assets/terrain/generate_macro_albedo_v2.py` -> `triund_terrain_albedo_v2.png`, `triund_terrain_albedo_v2.stats.json`) and `build_blender_scene.py --variant v2` (`triund_ridge_terrain_v2.glb`, `.blend`, `.manifest.json`, `triund_terrain_albedo_v1_vs_v2.png`).
+- Preserved `v1` exports, collision GLB, `1:1` terrain geometry (`40,401` verts), and `terrain_detail.gdshader` linear RGB encoding (`off_trail_warm_soil_leak = 0.0`, full patch `turf = 0.2623`, `slate_and_humus = 0.7236`). Replaced the harsh `slope > 0.42` grey cutoff and neon trail-edge strip with curvature/strike-modulated Kangra slate outcrops, humus pockets, and muted olive-straw turf.
+- Limitation: regional pattern calibration is inferred from Triund trail photos (`visual_audit.md`) rather than local orthophotos; live Godot shader capture awaits Codex integration.
+
+## 2027-01-01 17:34 IST
+- Integrated the v2 macro terrain albedo, preserving the collision mesh. Godot import and graphical capture passed. The hillside now shows more varied turf and slate tones.

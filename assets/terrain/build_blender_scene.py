@@ -5,23 +5,50 @@ Can be executed inside Blender (e.g. via blender-mcp execute_blender_code or `bl
 Reads assets/terrain/triund_mesh_data.json and assets/terrain/triund_terrain_albedo.png.
 """
 
+import argparse
 import json
 import math
 import random
+import sys
 from pathlib import Path
 
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+import numpy as np
 
 TERRAIN_DIR = Path("/Users/faizanchoudhary/Documents/the_trekking_game/assets/terrain")
 MESH_DATA_PATH = TERRAIN_DIR / "triund_mesh_data.json"
-ALBEDO_PATH = TERRAIN_DIR / "triund_terrain_albedo.png"
-BLEND_OUT = TERRAIN_DIR / "triund_ridge_terrain.blend"
-GLB_VISUAL_OUT = TERRAIN_DIR / "triund_ridge_terrain.glb"
-GLB_COLLISION_OUT = TERRAIN_DIR / "triund_ridge_collision.glb"
-PREVIEW_OVERVIEW_OUT = TERRAIN_DIR / "triund_viewport_overview.png"
-PREVIEW_TRAIL_OUT = TERRAIN_DIR / "triund_viewport_trail.png"
+COMPARISON_OUT = TERRAIN_DIR / "triund_terrain_albedo_v1_vs_v2.png"
+
+
+def parse_args() -> argparse.Namespace:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description="Build Triund Ridge terrain Blender scene.")
+    parser.add_argument("--variant", choices=("v1", "v2"), default="v1")
+    return parser.parse_args(argv)
+
+
+def variant_paths(variant: str) -> dict:
+    if variant == "v1":
+        return {
+            "albedo": TERRAIN_DIR / "triund_terrain_albedo.png",
+            "blend": TERRAIN_DIR / "triund_ridge_terrain.blend",
+            "glb_visual": TERRAIN_DIR / "triund_ridge_terrain.glb",
+            "glb_collision": TERRAIN_DIR / "triund_ridge_collision.glb",
+            "preview_overview": TERRAIN_DIR / "triund_viewport_overview.png",
+            "preview_trail": TERRAIN_DIR / "triund_viewport_trail.png",
+            "manifest": None,
+        }
+    return {
+        "albedo": TERRAIN_DIR / "triund_terrain_albedo_v2.png",
+        "blend": TERRAIN_DIR / "triund_ridge_terrain_v2.blend",
+        "glb_visual": TERRAIN_DIR / "triund_ridge_terrain_v2.glb",
+        "glb_collision": None,
+        "preview_overview": TERRAIN_DIR / "triund_viewport_overview_v2.png",
+        "preview_trail": TERRAIN_DIR / "triund_viewport_trail_v2.png",
+        "manifest": TERRAIN_DIR / "triund_ridge_terrain_v2.manifest.json",
+    }
 
 
 def clear_scene() -> None:
@@ -357,7 +384,61 @@ def export_selected_glb(objects: list, out_path: Path, export_materials: str = "
     )
 
 
+def render_v1_vs_v2_comparison(terrain_obj, mat_v2, col_lights) -> None:
+    """Render side-by-side trail-start camera matching Godot runtime view: v1 (top) vs v2 (bottom)."""
+    scene = bpy.context.scene
+    cam_data = bpy.data.cameras.new("Camera_GameMatch")
+    cam_data.lens = 28.0
+    cam_data.clip_end = 500.0
+    cam_cmp = bpy.data.objects.new("Camera_GameMatch", cam_data)
+    link_only_to_collection(cam_cmp, col_lights)
+    # Match runtime/course.gd starting chase view behind hiker at (0,0,0) looking +Y uphill
+    cam_cmp.location = (0.0, -5.2, 2.3)
+    direction = Vector((0.0, 12.0, 0.8)) - cam_cmp.location
+    cam_cmp.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    scene.camera = cam_cmp
+    scene.render.resolution_x = 1280
+    scene.render.resolution_y = 440
+
+    tmp_v2 = TERRAIN_DIR / "_tmp_albedo_v2.png"
+    tmp_v1 = TERRAIN_DIR / "_tmp_albedo_v1.png"
+
+    scene.render.filepath = str(tmp_v2)
+    bpy.ops.render.render(write_still=True)
+
+    mat_v1 = build_terrain_material(TERRAIN_DIR / "triund_terrain_albedo.png")
+    terrain_obj.data.materials[0] = mat_v1
+    scene.render.filepath = str(tmp_v1)
+    bpy.ops.render.render(write_still=True)
+    terrain_obj.data.materials[0] = mat_v2
+
+    img_v1 = bpy.data.images.load(str(tmp_v1))
+    img_v2 = bpy.data.images.load(str(tmp_v2))
+    w, h = img_v1.size[0], img_v1.size[1]
+    arr_v1 = np.array(img_v1.pixels[:], dtype=np.float32).reshape((h, w, 4))
+    arr_v2 = np.array(img_v2.pixels[:], dtype=np.float32).reshape((h, w, 4))
+    divider = np.ones((4, w, 4), dtype=np.float32) * 0.90
+    divider[:, :, 3] = 1.0
+    combined = np.concatenate([arr_v2, divider, arr_v1], axis=0)
+
+    out_img = bpy.data.images.new(name="Terrain_Albedo_V1_vs_V2", width=w, height=h * 2 + 4, alpha=True)
+    out_img.pixels[:] = combined.ravel().tolist()
+    out_img.filepath_raw = str(COMPARISON_OUT)
+    out_img.file_format = "PNG"
+    out_img.save()
+
+    bpy.data.images.remove(img_v1)
+    bpy.data.images.remove(img_v2)
+    bpy.data.images.remove(out_img)
+    tmp_v1.unlink(missing_ok=True)
+    tmp_v2.unlink(missing_ok=True)
+    scene.render.resolution_x = 1280
+    scene.render.resolution_y = 720
+
+
 def main() -> None:
+    args = parse_args()
+    paths = variant_paths(args.variant)
     clear_scene()
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
@@ -371,7 +452,7 @@ def main() -> None:
     col_ref = get_or_create_collection("Scale_Reference")
     col_lights = get_or_create_collection("Lighting_Cameras")
 
-    mat_terrain = build_terrain_material(ALBEDO_PATH)
+    mat_terrain = build_terrain_material(paths["albedo"])
     mat_rock = build_rock_material()
     mat_center = build_centerline_material()
     mat_ref = build_scale_ref_material()
@@ -393,32 +474,50 @@ def main() -> None:
     scene.render.image_settings.file_format = "PNG"
 
     # Save portable .blend
-    bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_OUT))
+    bpy.ops.wm.save_as_mainfile(filepath=str(paths["blend"]))
 
     # Export visual GLB (terrain + rocks + centerline ribbon + scale ref)
-    export_selected_glb([terrain_obj, *rock_objs, ribbon_obj, scale_obj], GLB_VISUAL_OUT, export_materials="EXPORT")
+    export_selected_glb([terrain_obj, *rock_objs, ribbon_obj, scale_obj], paths["glb_visual"], export_materials="EXPORT")
 
-    # Export collision GLB (walkable terrain + grounded rock obstacles only)
-    export_selected_glb([terrain_obj, *rock_objs], GLB_COLLISION_OUT, export_materials="NONE")
+    # Export collision GLB ONLY for baseline v1 (collision mesh is unchanged in v2)
+    if paths["glb_collision"] is not None:
+        export_selected_glb([terrain_obj, *rock_objs], paths["glb_collision"], export_materials="NONE")
 
     # Render camera previews for verification & handoff
     scene.camera = cam_overview
-    scene.render.filepath = str(PREVIEW_OVERVIEW_OUT)
+    scene.render.filepath = str(paths["preview_overview"])
     bpy.ops.render.render(write_still=True)
 
     scene.camera = cam_trail
-    scene.render.filepath = str(PREVIEW_TRAIL_OUT)
+    scene.render.filepath = str(paths["preview_trail"])
     bpy.ops.render.render(write_still=True)
+
+    if args.variant == "v2":
+        render_v1_vs_v2_comparison(terrain_obj, mat_terrain, col_lights)
+        manifest = {
+            "asset_name": "Triund Ridge Approach Playable Terrain (v2 macro albedo)",
+            "variant": "v2",
+            "geometry_preserved_from": "assets/terrain/triund_ridge_terrain.glb",
+            "collision_unchanged": "assets/terrain/triund_ridge_collision.glb",
+            "albedo_texture": str(paths["albedo"].relative_to(TERRAIN_DIR.parent.parent)),
+            "blend_file": str(paths["blend"].relative_to(TERRAIN_DIR.parent.parent)),
+            "glb_visual_file": str(paths["glb_visual"].relative_to(TERRAIN_DIR.parent.parent)),
+            "preview_overview": str(paths["preview_overview"].relative_to(TERRAIN_DIR.parent.parent)),
+            "preview_trail": str(paths["preview_trail"].relative_to(TERRAIN_DIR.parent.parent)),
+            "comparison_image": str(COMPARISON_OUT.relative_to(TERRAIN_DIR.parent.parent)),
+            "vertex_count": len(terrain_obj.data.vertices),
+            "polygon_count": len(terrain_obj.data.polygons),
+        }
+        paths["manifest"].write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     # Restore overview camera active
     scene.camera = cam_overview
-    bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_OUT))
+    bpy.ops.wm.save_as_mainfile(filepath=str(paths["blend"]))
 
     print(
-        f"Built Triund scene: terrain verts={len(terrain_obj.data.vertices)}, "
+        f"Built Triund scene ({args.variant}): terrain verts={len(terrain_obj.data.vertices)}, "
         f"polys={len(terrain_obj.data.polygons)}, rocks={len(rock_objs)}, "
-        f"blend={BLEND_OUT.name}, visual_glb={GLB_VISUAL_OUT.stat().st_size // 1024}KB, "
-        f"collision_glb={GLB_COLLISION_OUT.stat().st_size // 1024}KB"
+        f"blend={paths['blend'].name}, visual_glb={paths['glb_visual'].stat().st_size // 1024}KB"
     )
 
 

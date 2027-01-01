@@ -2,14 +2,14 @@
 
 Maintain this file for current tasks and HANDOFF_STATUS.md for completed work. Codex owns runtime, core and adapter files. Antigravity with Gemini owns Blender source assets and reference research.
 
-## Next assignment — Near hillside surface refinement
+## Next assignment — Ridge vegetation study
 
-Backdrop v2 sealed the visible seam. The near hillside still reads as smooth grey rock with a bright green strip at the trail.
+The v2 hillside albedo is integrated. Review whether sparse trees are appropriate at the selected Triund segment and where the local treeline is likely to fall.
 
-1. Review the visual audit and the current capture. Use the existing terrain data and regional references to distinguish exposed slate from turf.
-2. Prepare a versioned macro albedo refinement with less uniform slope transitions and restrained earth, turf and rock variation. Preserve terrain geometry, source exports and the existing palette encoding used by the runtime shader.
-3. Provide a repeatable generation script, preview and notes on scale, evidence and uncertainty.
-4. Record results in HANDOFF_STATUS.md. Codex will review and integrate the export in Godot.
+1. Record references with location, date, rights and uncertainty. Distinguish site observations from regional inference.
+2. If supported, prepare a small set of lightweight, realistically scaled tree variants in Blender, with placement guidance. Preserve existing exports.
+3. Include an editable source, repeatable script, Y-up GLB and preview. Document scale and polygon counts.
+4. Record results and limits in HANDOFF_STATUS.md. Codex will integrate only supported placements.
 
 ## Coordination
 

@@ -7,14 +7,14 @@ from build_trail_distance import build
 runtime = Path(__file__).resolve().parent
 source = runtime.parent / "assets" / "terrain"
 destination = runtime / "terrain"
-names = ("triund_ridge_terrain.glb", "triund_ridge_collision.glb",
+names = ("triund_ridge_terrain_v2.glb", "triund_ridge_collision.glb",
          "detail_soil_rock_normal.png", "detail_soil_rock_roughness.png")
 for name in names:
     if not (source / name).is_file():
         raise FileNotFoundError(source / name)
 destination.mkdir(parents=True, exist_ok=True)
 for name in names:
-    shutil.copy2(source / name, destination / name)
+    shutil.copy2(source / name, destination / ("triund_ridge_terrain.glb" if name == "triund_ridge_terrain_v2.glb" else name))
     print(f"Copied {name}")
 
 for name in ("triund_shrub.glb", "triund_grass_tuft.glb"):

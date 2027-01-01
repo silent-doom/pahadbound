@@ -1,0 +1,35 @@
+{
+  "output_texture": "assets/terrain/triund_terrain_albedo_v2.png",
+  "resolution": [
+    2048,
+    2048
+  ],
+  "texel_scale_cm": 9.77,
+  "source_mesh_data": "assets/terrain/triund_mesh_data.json",
+  "full_patch_class_fractions": {
+    "soil": 0.0141,
+    "turf": 0.2623,
+    "slate_and_humus": 0.7236,
+    "off_trail_warm_soil_leak": 0.0
+  },
+  "near_start_view_class_fractions": {
+    "bounds_xy_m": [
+      [
+        -30,
+        40
+      ],
+      [
+        -10,
+        60
+      ]
+    ],
+    "soil": 0.0139,
+    "turf": 0.1078,
+    "slate_and_humus": 0.8783
+  },
+  "srgb_mean_off_trail": [
+    0.213,
+    0.259,
+    0.168
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "asset_name": "Triund Ridge Approach Playable Terrain (v2 macro albedo)",
+  "variant": "v2",
+  "geometry_preserved_from": "assets/terrain/triund_ridge_terrain.glb",
+  "collision_unchanged": "assets/terrain/triund_ridge_collision.glb",
+  "albedo_texture": "assets/terrain/triund_terrain_albedo_v2.png",
+  "blend_file": "assets/terrain/triund_ridge_terrain_v2.blend",
+  "glb_visual_file": "assets/terrain/triund_ridge_terrain_v2.glb",
+  "preview_overview": "assets/terrain/triund_viewport_overview_v2.png",
+  "preview_trail": "assets/terrain/triund_viewport_trail_v2.png",
+  "comparison_image": "assets/terrain/triund_terrain_albedo_v1_vs_v2.png",
+  "vertex_count": 40401,
+  "polygon_count": 40000
+}

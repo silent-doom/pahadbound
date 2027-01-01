@@ -813,3 +813,36 @@ Generated a linear distance texture from the centerline and used it to narrow th
 ## 2027-01-01 17:20 IST — Codex backdrop v2 integration
 
 Switched the runtime and sync script to the corrected v2 backdrop. Removed the temporary skirt and restored backface culling for terrain. Graphical review showed no blue sliver in the starting view.
+
+---
+
+## 22. 2027-01-01 17:27 IST — Near Hillside Macro Albedo `v2` Refinement
+
+**Task from `ANTIGRAVITY_HANDOFF.md`:** Address the smooth uniform grey hillside and bright green trail-border strip visible in `captures/latest.png` via a versioned macro albedo refinement, preserving terrain geometry, source exports, and the runtime shader palette encoding.
+
+### Diagnosis vs. Visual Audit & Survey Data
+- Measuring `assets/terrain/triund_mesh_data.json` showed that **97.2%** of the near-start hillside (`X ∈ [-30, 40]`, `Y ∈ [-10, 60]`) exceeds `tan(slope) > 0.42` (`22.8°`, median `39.1°` / `0.812`).
+- In `v1` (`assets/terrain/prepare_terrain_data.py`), `rock_mask = smoothstep(0.42, 0.78, slope_hi + ...)` turned almost the entire off-bench hillside into uniform pale grey `[0.42, 0.41, 0.39]`, while `bench_w` flattened a `1.5–4.5 m` rim beside the trail below `0.42`, isolating `[0.25, 0.34, 0.17]` bright turf into a narrow green ribbon.
+- Ref. 4 (`File:Triund Hill Trek.jpg`, `32.26187° N, 76.34840° E`) and Ref. 5 (`File:Accident prone areas on Triund trail (22357534708).jpg`, `32.25862° N, 76.34417° E`) show olive turf tussocks and earth pockets persisting cleanly up `~35°–43°` rock pockets beside fractured, variably weathered grey-brown Kangra slate faces (`research/geology.md`, `research/surfaces.md`).
+
+### Repeatable `v2` Pipeline & Verification
+- **New generator script:** `assets/terrain/generate_macro_albedo_v2.py` (reads `assets/terrain/triund_mesh_data.json` read-only; writes `assets/terrain/triund_terrain_albedo_v2.png` and `assets/terrain/triund_terrain_albedo_v2.stats.json`).
+  - **Less uniform transitions:** Combines pre-bench macro slope (`sigma = 6.5 m`), ridge convexity/hollow curvature (`sigma = 16.0 m`), cutbank exposure (`1.0–5.5 m` edge), and WNW–ESE (`118°` strike) periodic anisotropic fBm rock ribs + steep-slope turf/humus pockets instead of a hard `slope > 0.42` threshold.
+  - **Restrained palette & exact `terrain_detail.gdshader` encoding preserved:**
+    - `soil` (`R_lin - G_lin ∈ [0.012, 0.065]`): confined strictly to the `~0.45–1.32 m` dirt trail (`[0.435, 0.335, 0.225]` -> `[0.345, 0.275, 0.195]` sRGB); **`off_trail_warm_soil_leak = 0.0`** so `terrain_detail.gdshader`'s `distance_to_trail` replacement never overwrites off-trail slate/humus variation.
+    - `turf` (`G_lin - R_lin ∈ [0.004, 0.045]`): shifted from bright green to restrained olive/moss/dry-straw tones (`[0.140, 0.218, 0.092]`, `[0.182, 0.268, 0.118]`, `[0.238, 0.265, 0.148]` sRGB) with natural earth/straw verge breakup.
+    - `slate` & organic crevices (`R_lin - G_lin <= 0.008`): stratified charcoal crevices (`[0.165, 0.172, 0.176]`), chlorite-grey (`[0.262, 0.268, 0.254]`), warm weathered slate (`[0.330, 0.322, 0.282]`), quartz/cleavage highlights (`[0.402, 0.395, 0.372]`), and dark humus pockets (`[0.228, 0.220, 0.166]`).
+  - **Verified linear shader stats (`triund_terrain_albedo_v2.stats.json`):** Full patch (`2048×2048`, `9.77 cm/px`): `soil = 0.0141`, `turf = 0.2623`, `slate_and_humus = 0.7236`; near-start view (`X ∈ [-30, 40]`, `Y ∈ [-10, 60]`): `soil = 0.0139`, `turf = 0.1078`, `slate_and_humus = 0.8783`, off-trail sRGB mean `[0.213, 0.259, 0.168]`.
+- **Versioned Blender export (`build_blender_scene.py --variant v2`):**
+  - Outputs `assets/terrain/triund_ridge_terrain_v2.blend`, `assets/terrain/triund_ridge_terrain_v2.glb` (`3,670 KB`), `assets/terrain/triund_ridge_terrain_v2.manifest.json`, `assets/terrain/triund_viewport_overview_v2.png`, `assets/terrain/triund_viewport_trail_v2.png`, and `assets/terrain/triund_terrain_albedo_v1_vs_v2.png`.
+  - Geometry check confirmed **1:1 match** with `triund_ridge_terrain.glb` (`40,401` terrain vertices, `40,000` quads, bounds `[-40.0, -76.4017, -70.0]` to `[160.0, 52.1599, 130.0]`); `triund_ridge_terrain.glb`, `triund_ridge_collision.glb`, `triund_terrain_albedo.png`, and `triund_mesh_data.json` remain untouched.
+
+### Scale, Evidence & Uncertainty Notes
+- **Scale:** `2048 × 2048` across `200 × 200 m` (`9.77 cm/texel`), supplying macro patch & bedding variation beneath `terrain_detail.gdshader`'s `2.0 m` (`100×` tiled) PBR detail maps.
+- **Uncertainty:** Without metre-scale aerial orthophotography at `32.262° N, 76.353° E`, exact outcrop rib coordinates, strike jitter, and seasonal green-to-straw balance represent regional Dhauladhar inferences grounded in `research/visual_audit.md` and `research/geology.md` rather than site-specific LiDAR/orthophoto ground truth.
+- **For Codex:** Test integrating `assets/terrain/triund_ridge_terrain_v2.glb` (or `triund_terrain_albedo_v2.png`) in `runtime/sync_terrain.py` / `runtime/course.gd`. Live Godot capture (`captures/latest.png`) with `terrain_detail.gdshader` still awaits Codex's runtime run.
+
+
+## 2027-01-01 17:34 IST — Codex hillside albedo integration
+
+Synced the v2 visual terrain export to Godot and kept the existing collision mesh. Headless startup and graphical rendering passed. The starting view shows more varied hillside tones; close-up material quality remains approximate.
