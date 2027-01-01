@@ -1,0 +1,57 @@
+{
+  "asset": "triund_trail_props.glb",
+  "coordinate_system": "Y_up_metres_1to1",
+  "total_triangles": 1084,
+  "props": {
+    "Triund_Prop_RetainingWall_01": {
+      "glb_size_m": {
+        "x_width": 2.441,
+        "y_height": 0.93,
+        "z_depth": 0.656
+      },
+      "exposed_height_m": 0.688,
+      "collar_below_ground_m": -0.242,
+      "triangles": 348
+    },
+    "Triund_Prop_RetainingWall_Curved_02": {
+      "glb_size_m": {
+        "x_width": 2.753,
+        "y_height": 0.929,
+        "z_depth": 0.751
+      },
+      "exposed_height_m": 0.686,
+      "collar_below_ground_m": -0.243,
+      "triangles": 348
+    },
+    "Triund_Prop_SlateCairn_01": {
+      "glb_size_m": {
+        "x_width": 0.734,
+        "y_height": 0.924,
+        "z_depth": 0.75
+      },
+      "exposed_height_m": 0.78,
+      "collar_below_ground_m": -0.144,
+      "triangles": 84
+    },
+    "Triund_Prop_TrailSignpost_01": {
+      "glb_size_m": {
+        "x_width": 0.837,
+        "y_height": 2.016,
+        "z_depth": 0.441
+      },
+      "exposed_height_m": 1.662,
+      "collar_below_ground_m": -0.354,
+      "triangles": 72
+    },
+    "Triund_Prop_FallenLog_01": {
+      "glb_size_m": {
+        "x_width": 2.65,
+        "y_height": 0.343,
+        "z_depth": 0.417
+      },
+      "exposed_height_m": 0.27,
+      "collar_below_ground_m": -0.073,
+      "triangles": 232
+    }
+  }
+}
