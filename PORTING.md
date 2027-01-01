@@ -4,7 +4,7 @@
 
 `core/trek_effort.hpp` is the engine independent source for walking speed and fatigue. It requires C++17 and uses metres, seconds and kilograms. Grade is signed elevation change divided by horizontal distance in the direction of travel. Fatigue is an index from 0 to 1.
 
-The speed baseline uses Tobler's hiking function with a 0.80 trail factor and a load penalty of `1 / (1 + 0.35r + 1.1r²)`, where r is load divided by body mass. Fatigue increases on climbs and on descents beyond a 10% grade, with a body-mass-normalized load multiplier of 1 + 1.5r. These adjustments are provisional gameplay parameters requiring calibration. They do not calculate metabolic energy expenditure.
+The speed baseline uses Tobler's hiking function with a 0.80 trail factor and a load penalty of `1 / (1 + 0.35r + 1.1r²)`, where r is load divided by body mass. Fatigue increases on climbs and on descents beyond a 10% grade, scales super-linearly with heavier packs (`1 + 1.8r + 2.2r²`), and decreases by 15% flat, 20% uphill, and 25% downhill when bilateral trekking poles are engaged. These adjustments are provisional gameplay parameters requiring calibration. They do not calculate metabolic energy expenditure.
 
 Godot can run with the GDScript fallback in `runtime/effort_model.gd`. Keep its equations aligned with the C++ header when changing rules. The native Godot adapter uses the shared header when built and loaded.
 

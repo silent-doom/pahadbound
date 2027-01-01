@@ -10,6 +10,8 @@ Build one short, credible walking experience on a real trail in India or Nepal. 
 - Third-person walking, camera orbit, stop, look and reset. One human character with a consistent scale and a modest backpack.
 - One terrain patch with surveyed or licensed elevation data, a trail centerline and manually checked surface detail. Include a slope transition and a few obstacles.
 - Walking speed responds to grade, load and fatigue. Implement simple energy and recovery estimates as tunable approximations. Show exhaustion through pace and posture where supported by animation. No medical or safety predictions.
+- **Load-weighted fatigue & trekking poles (`core/` + `runtime/`):** Fatigue buildup scales nonlinearly with carried pack ratio (`load_kg / body_kg`) so heavy packs (`16+ kg`) tax climbs noticeably faster than light daypacks. Toggleable paired **trekking poles** (`P`) redistribute lower-limb impact and propulsion to the upper body, reducing fatigue accumulation by an evidence-grounded **`15%–25%`** (`~20%` uphill, `~25%` downhill eccentric unloading, `~15%` level) while visibly equipping poles in the hiker's hands.
+- **Terrain traction, pack inertia & obstacle physics:** Prevent walking through terrain or climbing implausibly steep faces; model pack-mass inertia on acceleration/braking, downhill gravitational slip above loose slate steepness thresholds (`> ~30°`), and active trekking-pole ground stabilization + downhill braking assistance across embedded steps, dry-stone walls, and low deadfall obstacles.
 - Ground contact, slope limits, collision and step handling. Prevent walking through terrain or climbing implausibly steep faces.
 - Daylight and a single weather condition. No open world, multiplayer, wildlife or expedition systems in this slice.
 
