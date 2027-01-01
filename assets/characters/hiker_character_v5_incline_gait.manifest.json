@@ -1,0 +1,111 @@
+{
+  "asset_name": "Triund Hiker v5 \u2014 Incline Gait Animation Study",
+  "base_character": "assets/characters/hiker_character_v5.glb",
+  "blender_source": "assets/characters/hiker_character_v5_incline_gait.blend",
+  "glb_export": "assets/characters/hiker_character_v5_incline_gait.glb",
+  "preview_comparison": "assets/characters/hiker_incline_gait_comparison.png",
+  "fps": 24,
+  "preserved_clips": [
+    "Idle_Loop",
+    "Walk_Loop",
+    "A_TPose"
+  ],
+  "new_incline_clips": [
+    "Walk_Uphill_Loop",
+    "Walk_Downhill_Loop"
+  ],
+  "phase_contract": {
+    "cycle_frames": [
+      0,
+      32
+    ],
+    "left_heel_strike_frame": 0,
+    "right_swing_peak_frame": 8,
+    "right_heel_strike_frame": 16,
+    "left_swing_peak_frame": 24,
+    "note": "Identical 32-frame phase timing enables seamless BlendSpace1D / crossfade blending with Walk_Loop in Godot."
+  },
+  "measured_clip_metrics": {
+    "Walk_Loop": {
+      "action_name": "Walk_Loop",
+      "frames": [
+        0,
+        32
+      ],
+      "duration_s": 1.3333,
+      "mean_trunk_forward_pitch_deg": 10.37,
+      "hip_height_range_m": [
+        0.829,
+        0.878
+      ],
+      "sole_min_z_range_m": [
+        -0.021,
+        0.0021
+      ],
+      "left_ankle_z_range_m": [
+        0.099,
+        0.33
+      ],
+      "right_ankle_z_range_m": [
+        0.099,
+        0.325
+      ],
+      "nominal_stride_length_m": 1.3019,
+      "nominal_speed_mps": 0.9764
+    },
+    "Walk_Uphill_Loop": {
+      "action_name": "Walk_Uphill_Loop",
+      "frames": [
+        0,
+        32
+      ],
+      "duration_s": 1.3333,
+      "mean_trunk_forward_pitch_deg": 16.76,
+      "hip_height_range_m": [
+        0.824,
+        0.873
+      ],
+      "sole_min_z_range_m": [
+        -0.0212,
+        0.0129
+      ],
+      "left_ankle_z_range_m": [
+        0.094,
+        0.368
+      ],
+      "right_ankle_z_range_m": [
+        0.091,
+        0.363
+      ],
+      "nominal_stride_length_m": 1.0695,
+      "nominal_speed_mps": 0.8021
+    },
+    "Walk_Downhill_Loop": {
+      "action_name": "Walk_Downhill_Loop",
+      "frames": [
+        0,
+        32
+      ],
+      "duration_s": 1.3333,
+      "mean_trunk_forward_pitch_deg": 4.76,
+      "hip_height_range_m": [
+        0.828,
+        0.877
+      ],
+      "sole_min_z_range_m": [
+        -0.0331,
+        0.0347
+      ],
+      "left_ankle_z_range_m": [
+        0.119,
+        0.345
+      ],
+      "right_ankle_z_range_m": [
+        0.109,
+        0.339
+      ],
+      "nominal_stride_length_m": 0.9773,
+      "nominal_speed_mps": 0.733
+    }
+  }
+}

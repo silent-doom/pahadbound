@@ -626,3 +626,44 @@ All files live under `assets/characters/`:
 ## 2027-01-01 16:17 IST — Codex hiker v5 integration
 
 Updated the runtime character and sync script. Confirmed 53 joints and Godot Idle/Walk animation names; headless startup and graphical capture passed. Steep gait deformation remains to be reviewed.
+
+---
+
+## 17. Incline Gait Study — `Walk_Uphill_Loop` & `Walk_Downhill_Loop` (`v5` Rig Experiment)
+
+**Status:** Complete & Verified  
+**Target handoff:** [ANTIGRAVITY_HANDOFF.md](ANTIGRAVITY_HANDOFF.md) ("Next assignment — Incline gait study")  
+**Note:** Preserves `hiker_character.glb`..`hiker_character_v5.glb`, the `53`-bone `Rig`, `1.7606 m` scale, and all baseline clips (`Idle_Loop`, `Walk_Loop`, `A_TPose`). Adds phase-locked `Walk_Uphill_Loop` and `Walk_Downhill_Loop` in a separate versioned experiment export.
+
+### 17.1 Biomechanical Research & Contact-Phase Design
+- **Research & contact notes:** [research/incline_gait.md](research/incline_gait.md) (citing Leroux et al. 2002, Lay et al. 2006, McIntosh et al. 2006, `PMC3246037`, `PubMed 28757238`, `JEB 212/1/32`).
+- **Phase-locked timing (`24 fps`, `0–32` frames, `1.3333 s`, `in_place = true`):**
+  - Preserves exact contact-phase timing from [hiker_gait_contacts.json](assets/characters/hiker_gait_contacts.json): `f = 0` Left Heel Strike / Right Push-Off, `f = 8` Right Mid-Swing Peak, `f = 16` Right Heel Strike / Left Push-Off, `f = 24` Left Mid-Swing Peak.
+
+### 17.2 Exported Files & Measured Clip Comparison
+All files live under `assets/characters/`:
+- **Repeatable script:** [build_incline_gait_study.py](assets/characters/build_incline_gait_study.py)
+- **Editable Blender source:** [hiker_character_v5_incline_gait.blend](assets/characters/hiker_character_v5_incline_gait.blend)
+- **glTF binary (`+Y` up, metres, all 5 actions):** [hiker_character_v5_incline_gait.glb](assets/characters/hiker_character_v5_incline_gait.glb) (`1,069,996 bytes`, clips `['A_TPose', 'Idle_Loop', 'Walk_Downhill_Loop', 'Walk_Loop', 'Walk_Uphill_Loop']`)
+- **Manifest:** [hiker_character_v5_incline_gait.manifest.json](assets/characters/hiker_character_v5_incline_gait.manifest.json)
+- **3×4 Comparison preview (`f = 0, 8, 16, 24`):** [hiker_incline_gait_comparison.png](assets/characters/hiker_incline_gait_comparison.png)
+
+| Clip | Trunk Forward Pitch (`deg`) | Hip Height `Z (m)` | Sole `min_z (m)` | Ankle `Z` Sweep `(m)` | Nominal Stride `(m)` | Nominal Speed `(m/s)` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Walk_Loop`** (`0%` baseline) | `10.37°` | `0.829–0.878` | `-0.0210..+0.0021` | `0.099–0.330` | `1.3019` | `0.9764` |
+| **`Walk_Uphill_Loop`** (`~+20%`) | `16.76°` | `0.824–0.873` | `-0.0212..+0.0129` | `0.091–0.368` | `1.0695` (`-18%`) | `0.8021` |
+| **`Walk_Downhill_Loop`** (`~-20%`) | `4.76°` | `0.828–0.877` | `-0.0331..+0.0347` | `0.109–0.345` | `0.9773` (`-25%`) | `0.7330` |
+
+### 17.3 Runtime Blending Guidance & Limitations for Codex
+- **Blending in Godot:** Because `Walk_Downhill_Loop`, `Walk_Loop`, and `Walk_Uphill_Loop` share identical `32`-frame phase alignment (`0 = Left HS`, `16 = Right HS`), Codex can blend them directly along signed trail grade (`-0.20 .. 0.0 .. +0.20`) via `AnimationNodeBlendSpace1D` (or two-track `AnimationPlayer` crossfading synced on `current_animation_position`) while scaling `speed_scale` by `actual_speed / blended_nominal_speed`.
+- **Interaction with `foot_terrain_modifier.gd`:** Since `Walk_Uphill_Loop` and `Walk_Downhill_Loop` remain in-place on a horizontal `Z = 0` plane, `foot_terrain_modifier.gd` still supplies the sloped surface terrain alignment/ankle tilt. Notice `Walk_Downhill_Loop` has slightly more heel-down clearance (`sole_min_z` up to `+0.0347 m` mid-transition), which `foot_terrain_modifier.gd` pelvis lowering (`pelvis_drop`) will ground onto the descending terrain.
+- **Limitations:** Synthesized via smooth harmonic + postural bone deltas layered over `Walk_Loop` (not optical mocap on steep slopes); fixed `~±20%` targets interpolate linearly at steeper grades (`> 25%`) and rely on `foot_terrain_modifier.gd` to avoid hillside toe clipping.
+- **Reproduction command:**
+  ```bash
+  /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/build_incline_gait_study.py
+  ```
+
+
+## 2027-01-01 16:32 IST — Codex incline gait integration
+
+Added the phase-locked incline clips to a Godot blend space driven by signed grade, with speed scaling and existing foot terrain correction. Headless uphill blend test passed. Full slope traversal and contact quality still need visual review.

@@ -158,7 +158,7 @@ func _physics_process(dt: float) -> void:
 	var delta_pos := player.global_position - before
 	var horizontal_distance := Vector2(delta_pos.x, delta_pos.z).length()
 	var actual_velocity := Vector3(delta_pos.x, 0, delta_pos.z) / maxf(dt, 0.000001)
-	hiker.set_motion(actual_velocity, actual_velocity.length(), dt)
+	hiker.set_motion(actual_velocity, actual_velocity.length(), dt, last_grade)
 	distance += horizontal_distance
 	ascent += maxf(delta_pos.y, 0.0)
 	descent += maxf(-delta_pos.y, 0.0)

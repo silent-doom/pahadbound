@@ -48,3 +48,10 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 16:17 IST
 - Integrated hiker v5 in Godot. Verified 53 joints and imported Idle/Walk clips, then rendered the game view. Clothing deformation still needs review during steep walking.
+
+## 2027-01-01 16:24 IST (Antigravity)
+- Added incline gait study ([research/incline_gait.md](research/incline_gait.md)) and experiment GLB ([hiker_character_v5_incline_gait.glb](assets/characters/hiker_character_v5_incline_gait.glb), `1,069,996 bytes`) adding phase-locked `Walk_Uphill_Loop` (`16.76°` forward lean, `1.0695 m` stride) and `Walk_Downhill_Loop` (`4.76°` upright posture, `0.9773 m` braking stride) alongside baseline `Idle_Loop`/`Walk_Loop`/`A_TPose`.
+- Limitations: procedural harmonic/postural bone deltas layered over `Walk_Loop` rather than slope mocap; relies on `foot_terrain_modifier.gd` for sloped terrain contact grounding.
+
+## 2027-01-01 16:32 IST
+- Integrated phase-aligned uphill and downhill gait clips with grade-driven animation blending and speed scaling. Tested uphill blend weights in Godot. Synthetic gait still needs visual traversal review.
