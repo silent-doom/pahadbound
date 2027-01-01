@@ -1,0 +1,206 @@
+extends Node3D
+
+const Effort = preload("res://effort_model.gd")
+const Visual = preload("res://terrain/triund_ridge_terrain.glb")
+const Collision = preload("res://terrain/triund_ridge_collision.glb")
+const HikerVisual = preload("res://hiker_visual.gd")
+const ShrubScatter = preload("res://shrub_scatter.gd")
+const GrassScatter = preload("res://grass_scatter.gd")
+const TerrainDetail = preload("res://terrain_detail.gdshader")
+const DetailNormal = preload("res://terrain/detail_soil_rock_normal.png")
+const DetailRoughness = preload("res://terrain/detail_soil_rock_roughness.png")
+
+var effort := Effort.new()
+var player: CharacterBody3D
+var camera: Camera3D
+var hud: Label
+var fatigue := 0.0
+var load_kg := 8.0
+var elapsed := 0.0
+var distance := 0.0
+var ascent := 0.0
+var descent := 0.0
+var last_grade := 0.0
+var trail_guide: Node3D
+var hiker: HikerVisual
+var camera_yaw := 0.0
+var camera_pitch := 0.38
+var camera_distance := 5.5
+var detail_mesh: MeshInstance3D
+var detail_material: ShaderMaterial
+var original_material: Material
+var shrubs: Node3D
+var grass: Node3D
+
+func _ready() -> void:
+	var visual := Visual.instantiate()
+	add_child(visual)
+	for node in visual.find_children("*", "Node3D", true, false):
+		var spatial := node as Node3D
+		if str(spatial.name).begins_with("Triund_Terrain") and spatial is MeshInstance3D:
+			setup_terrain_detail(spatial as MeshInstance3D)
+		if str(spatial.name).begins_with("ScaleRef_Hiker"):
+			spatial.visible = false
+		elif str(spatial.name).begins_with("Triund_Trail_Centerline"):
+			trail_guide = spatial
+			spatial.visible = false
+
+	# Build static collision from the collision export, preserving node transforms.
+	var source := Collision.instantiate()
+	add_child(source)
+	for node in source.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		if mesh_node.mesh == null:
+			continue
+		var shape := mesh_node.mesh.create_trimesh_shape()
+		if shape == null:
+			continue
+		var body := StaticBody3D.new()
+		if str(mesh_node.name).begins_with("Triund_Terrain"):
+			body.set_meta("terrain_surface", true)
+		add_child(body)
+		body.global_transform = mesh_node.global_transform
+		var collider := CollisionShape3D.new()
+		collider.shape = shape
+		body.add_child(collider)
+	remove_child(source)
+	source.queue_free()
+	shrubs = ShrubScatter.new()
+	add_child(shrubs)
+	grass = GrassScatter.new()
+	add_child(grass)
+
+	player = CharacterBody3D.new()
+	player.floor_snap_length = 0.3
+	player.floor_max_angle = deg_to_rad(45)
+	add_child(player)
+	player.position = Vector3(0, 2, 0)
+	var capsule_shape := CapsuleShape3D.new()
+	capsule_shape.height = 1.75
+	capsule_shape.radius = 0.23
+	var player_collider := CollisionShape3D.new()
+	player_collider.shape = capsule_shape
+	player_collider.position.y = 0.875
+	player.add_child(player_collider)
+	hiker = HikerVisual.new()
+	hiker.exclude_body(player.get_rid())
+	player.add_child(hiker)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55, -35, 0)
+	sun.shadow_enabled = true
+	add_child(sun)
+	var sky := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.57, 0.72, 0.88)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.75, 0.82, 0.92)
+	environment.ambient_light_energy = 0.65
+	sky.environment = environment
+	add_child(sky)
+	camera = Camera3D.new()
+	add_child(camera)
+	var ui := CanvasLayer.new()
+	add_child(ui)
+	hud = Label.new()
+	hud.position = Vector2(16, 16)
+	hud.add_theme_constant_override("outline_size", 4)
+	ui.add_child(hud)
+
+func setup_terrain_detail(mesh_node: MeshInstance3D) -> void:
+	if mesh_node.mesh == null or mesh_node.mesh.get_surface_count() == 0:
+		return
+	var material := mesh_node.get_active_material(0) as StandardMaterial3D
+	if material == null or material.albedo_texture == null:
+		return
+	detail_mesh = mesh_node
+	original_material = mesh_node.material_override
+	detail_material = ShaderMaterial.new()
+	detail_material.shader = TerrainDetail
+	detail_material.set_shader_parameter("base_color", material.albedo_texture)
+	detail_material.set_shader_parameter("detail_normal", DetailNormal)
+	detail_material.set_shader_parameter("detail_roughness", DetailRoughness)
+	mesh_node.material_override = detail_material
+
+func _physics_process(dt: float) -> void:
+	var direction := Vector3(
+		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
+		0.0,
+		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
+	).normalized()
+	direction = direction.rotated(Vector3.UP, camera_yaw)
+	last_grade = 0.0
+	if player.is_on_floor() and direction.length_squared() > 0:
+		var normal := player.get_floor_normal()
+		last_grade = -normal.dot(direction) / maxf(normal.y, 0.001)
+	var target_speed := effort.speed(last_grade, load_kg, 75.0, fatigue)
+	var horizontal := Vector3(player.velocity.x, 0, player.velocity.z)
+	horizontal = horizontal.move_toward(direction * target_speed, 3.0 * dt)
+	player.velocity.x = horizontal.x
+	player.velocity.z = horizontal.z
+	if player.is_on_floor():
+		player.velocity.y = -0.5
+	else:
+		player.velocity.y -= 9.81 * dt
+	var before := player.global_position
+	player.move_and_slide()
+	var delta_pos := player.global_position - before
+	var horizontal_distance := Vector2(delta_pos.x, delta_pos.z).length()
+	var actual_velocity := Vector3(delta_pos.x, 0, delta_pos.z) / maxf(dt, 0.000001)
+	hiker.set_motion(actual_velocity, actual_velocity.length(), dt)
+	distance += horizontal_distance
+	ascent += maxf(delta_pos.y, 0.0)
+	descent += maxf(-delta_pos.y, 0.0)
+	elapsed += dt
+	fatigue = effort.next_fatigue(fatigue, dt, horizontal_distance > 0.0001, last_grade, load_kg)
+	var focus := player.global_position + Vector3.UP
+	var offset := Vector3(0, sin(camera_pitch), cos(camera_pitch)) * camera_distance
+	offset = offset.rotated(Vector3.UP, camera_yaw)
+	var desired := focus + offset
+	var ray := PhysicsRayQueryParameters3D.create(focus, desired)
+	ray.exclude = [player.get_rid()]
+	var obstruction := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not obstruction.is_empty():
+		var hit_position: Vector3 = obstruction["position"]
+		desired = hit_position + (focus - hit_position).normalized() * 0.15
+	camera.global_position = desired
+	camera.look_at(focus)
+	hud.text = "Triund | WASD move | RMB orbit | Wheel zoom | R reset\n1 / 2 / 3 load | G guide | T terrain detail | V shrubs | B grass\nDistance %.1f m   Time %.0f s   Load %.0f kg\nUp %.1f m   Down %.1f m   Fatigue %.0f%%   Grade %.1f%%" % [distance, elapsed, load_kg, ascent, descent, fatigue * 100, last_grade * 100]
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		camera_yaw -= event.relative.x * 0.005
+		camera_pitch = clampf(camera_pitch + event.relative.y * 0.005, 0.10, 1.15)
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			camera_distance = maxf(2.0, camera_distance - 0.5)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			camera_distance = minf(10.0, camera_distance + 0.5)
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_1: load_kg = 0
+			KEY_2: load_kg = 8
+			KEY_3: load_kg = 16
+			KEY_G:
+				if is_instance_valid(trail_guide):
+					trail_guide.visible = not trail_guide.visible
+			KEY_T:
+				if is_instance_valid(detail_mesh):
+					detail_mesh.material_override = original_material if detail_mesh.material_override == detail_material else detail_material
+			KEY_V:
+				if is_instance_valid(shrubs):
+					shrubs.visible = not shrubs.visible
+			KEY_B:
+				if is_instance_valid(grass):
+					grass.visible = not grass.visible
+			KEY_R:
+				if is_instance_valid(player):
+					player.position = Vector3(0, 2, 0)
+					player.velocity = Vector3.ZERO
+					distance = 0.0
+					ascent = 0.0
+					descent = 0.0
+					elapsed = 0.0
+					fatigue = 0.0
+					camera_yaw = 0.0

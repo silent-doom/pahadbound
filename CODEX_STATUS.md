@@ -1,0 +1,25 @@
+# Codex integration status
+
+## Implemented
+
+- Replaced the analytic course with the Triund visual export and static collision built from the collision export.
+- Added a capsule character with gravity, floor snapping, grade dependent speed, load selection and a trail guide toggle.
+- Added distance, ascent, descent, elapsed time and fatigue display.
+- Updated the shared C++ effort equations and GDScript fallback with a provisional 0.80 trail factor, quadratic load penalty and steep descent fatigue term.
+- Added `runtime/sync_terrain.py` to refresh the Godot copies from the canonical Blender exports.
+
+## Review status
+
+Godot 4.8 was installed on the Mac. Both GLB files imported and the course ran headlessly. The capsule settled on the ground at the origin. Collision rays hit near the documented start and end elevations. A camera obstruction ray was added afterward. The native extension has not been built. The new coefficients are gameplay assumptions informed by the handoff research.
+
+## Next integration work
+
+Open the runtime in Godot with Jolt. Inspect the imported meshes and guide visibility, traverse uphill, downhill and across the slope, and check camera clearance, frame time and the effort display on the MacBook Air. Review the course before adding a detailed character.
+
+## Character integration update
+
+- Imported the delivered hiker into Godot and replaced the capsule visual.
+- Added heading interpolation, idle and walk transitions, and speed adjusted walk playback.
+- Added camera orbit, zoom, camera relative movement and course reset.
+- Headless Godot 4.8 confirmed Idle to Walk to Idle transitions, movement and ground collision.
+- Foot IK, visual review and frame time profiling remain open. Antigravity's current assignment is in ANTIGRAVITY_HANDOFF.md.

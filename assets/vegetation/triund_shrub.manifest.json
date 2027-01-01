@@ -1,0 +1,158 @@
+{
+  "species": "Cotoneaster microphyllus",
+  "common_name": "Rockspray Cotoneaster (local: Khilgu)",
+  "unit": "metres",
+  "up_axis": "+Y (glTF export_yup=True)",
+  "blend_file": "assets/vegetation/triund_shrub.blend",
+  "glb_file": "assets/vegetation/triund_shrub.glb",
+  "preview_image": "assets/vegetation/triund_shrub_closeup.png",
+  "total_vertices": 1314,
+  "total_triangles": 2074,
+  "materials": [
+    {
+      "name": "Mat_Cotoneaster_Bark",
+      "base_color_linear": [
+        0.145,
+        0.112,
+        0.09
+      ],
+      "roughness": 0.9
+    },
+    {
+      "name": "Mat_Cotoneaster_Foliage_Core",
+      "base_color_linear": [
+        0.068,
+        0.125,
+        0.056
+      ],
+      "roughness": 0.8
+    },
+    {
+      "name": "Mat_Cotoneaster_Foliage_Tip",
+      "base_color_linear": [
+        0.118,
+        0.195,
+        0.082
+      ],
+      "roughness": 0.72
+    },
+    {
+      "name": "Mat_Cotoneaster_Berry",
+      "base_color_linear": [
+        0.46,
+        0.052,
+        0.042
+      ],
+      "roughness": 0.45
+    }
+  ],
+  "variations": [
+    {
+      "name": "Triund_Shrub_01",
+      "mesh_name": "Triund_Shrub_01_Mesh",
+      "scene_location_m": [
+        -1.08,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 405,
+      "triangle_count": 639,
+      "local_bounds_min_m": [
+        -0.267,
+        -0.268,
+        -0.045
+      ],
+      "local_bounds_max_m": [
+        0.305,
+        0.306,
+        0.261
+      ],
+      "dimensions_m": [
+        0.572,
+        0.574,
+        0.306
+      ],
+      "height_above_ground_m": 0.261,
+      "root_skirt_depth_m": 0.045,
+      "materials_used": [
+        "Mat_Cotoneaster_Bark",
+        "Mat_Cotoneaster_Foliage_Core",
+        "Mat_Cotoneaster_Foliage_Tip",
+        "Mat_Cotoneaster_Berry"
+      ]
+    },
+    {
+      "name": "Triund_Shrub_02",
+      "mesh_name": "Triund_Shrub_02_Mesh",
+      "scene_location_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 492,
+      "triangle_count": 776,
+      "local_bounds_min_m": [
+        -0.366,
+        -0.323,
+        -0.045
+      ],
+      "local_bounds_max_m": [
+        0.424,
+        0.312,
+        0.189
+      ],
+      "dimensions_m": [
+        0.79,
+        0.635,
+        0.234
+      ],
+      "height_above_ground_m": 0.189,
+      "root_skirt_depth_m": 0.045,
+      "materials_used": [
+        "Mat_Cotoneaster_Bark",
+        "Mat_Cotoneaster_Foliage_Core",
+        "Mat_Cotoneaster_Foliage_Tip",
+        "Mat_Cotoneaster_Berry"
+      ]
+    },
+    {
+      "name": "Triund_Shrub_03",
+      "mesh_name": "Triund_Shrub_03_Mesh",
+      "scene_location_m": [
+        1.1,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 417,
+      "triangle_count": 659,
+      "local_bounds_min_m": [
+        -0.237,
+        -0.332,
+        -0.045
+      ],
+      "local_bounds_max_m": [
+        0.323,
+        0.292,
+        0.328
+      ],
+      "dimensions_m": [
+        0.561,
+        0.624,
+        0.373
+      ],
+      "height_above_ground_m": 0.328,
+      "root_skirt_depth_m": 0.045,
+      "materials_used": [
+        "Mat_Cotoneaster_Bark",
+        "Mat_Cotoneaster_Foliage_Core",
+        "Mat_Cotoneaster_Foliage_Tip",
+        "Mat_Cotoneaster_Berry"
+      ]
+    }
+  ],
+  "placement_notes": {
+    "target_surface": "Off-tread steep rock/slate shoulders and rocky turf margins (>1.5 m clear of trail centerline).",
+    "avoid": "Benched dirt tread (1.9 m corridor) and cliff vertical drops where roots protrude.",
+    "grounding": "Local origin Z=0.0 aligns to ground contact; -0.045 m root collar skirt prevents floating edges on 15%-45% slopes."
+  }
+}

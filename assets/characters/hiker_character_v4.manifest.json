@@ -1,0 +1,174 @@
+{
+  "asset_name": "Triund Trekker Character (v4, 1.75 m + Modest Backpack)",
+  "version": "v4",
+  "units": "metres",
+  "source_rig_and_animations": {
+    "name": "Quaternius Universal Animation Library (Godot Standard export)",
+    "source_mirror": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+    "upstream": "https://quaternius.itch.io/universal-animation-library",
+    "license": "CC0 1.0 Universal (Public Domain)",
+    "attribution_required": false,
+    "local_source_files": [
+      "assets/characters/source/AnimationLibrary_Godot_Standard.gltf",
+      "assets/characters/source/AnimationLibrary_Godot_Standard.bin",
+      "assets/characters/source/LICENSE_CC0.txt"
+    ]
+  },
+  "backpack_attachment": {
+    "object_name": "Hiker_Backpack",
+    "license": "Project-original procedural mesh",
+    "skinned_bones": [
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003"
+    ]
+  },
+  "outfit_attachments": [
+    {
+      "object_name": "Hiker_Jacket",
+      "license": "Project-original mesh"
+    },
+    {
+      "object_name": "Hiker_Trousers",
+      "license": "Project-original mesh"
+    },
+    {
+      "object_name": "Hiker_Boots",
+      "license": "Project-original mesh"
+    },
+    {
+      "object_name": "Hiker_Head",
+      "license": "CC0 1.0 / MakeHuman hm08"
+    },
+    {
+      "object_name": "Hiker_Hair",
+      "license": "Project-original mesh"
+    },
+    {
+      "object_name": "Hiker_Eyes",
+      "license": "CC0 1.0 / MakeHuman hm08"
+    }
+  ],
+  "source_head_and_eyes": {
+    "name": "MakeHuman / MPFB2 Base Mesh (hm08) & Low-Poly Eyes",
+    "source": "https://github.com/makehumancommunity/mpfb2",
+    "license": "CC0 1.0 Universal (Public Domain)",
+    "attribution_required": false,
+    "local_source_files": [
+      "assets/characters/source/mpfb2_base_hm08.obj",
+      "assets/characters/source/mh_eyes_lowpoly.obj",
+      "assets/characters/source/LICENSE_ASSETS_MPFB2_CC0.md"
+    ]
+  },
+  "dimensions_and_orientation": {
+    "scale_factor_applied_from_source": 0.956955,
+    "target_height_m": 1.75,
+    "measured_tpose_height_m": 1.7606,
+    "blender_forward_axis": "-Y",
+    "blender_up_axis": "+Z",
+    "gltf_forward_axis": "+Z",
+    "gltf_up_axis": "+Y",
+    "godot_runtime_note": "Player movement forward is -Z in runtime/course.gd; rotate character root 180 deg around Y under CharacterBody3D so the +Z-facing glTF model faces -Z travel direction."
+  },
+  "skeleton": {
+    "armature_name": "Rig",
+    "bone_count": 53,
+    "bone_names": [
+      "root",
+      "DEF-hips",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-neck",
+      "DEF-head",
+      "DEF-shoulder.L",
+      "DEF-upper_arm.L",
+      "DEF-forearm.L",
+      "DEF-hand.L",
+      "DEF-f_index.01.L",
+      "DEF-f_index.02.L",
+      "DEF-f_index.03.L",
+      "DEF-f_middle.01.L",
+      "DEF-f_middle.02.L",
+      "DEF-f_middle.03.L",
+      "DEF-f_pinky.01.L",
+      "DEF-f_pinky.02.L",
+      "DEF-f_pinky.03.L",
+      "DEF-f_ring.01.L",
+      "DEF-f_ring.02.L",
+      "DEF-f_ring.03.L",
+      "DEF-thumb.01.L",
+      "DEF-thumb.02.L",
+      "DEF-thumb.03.L",
+      "DEF-shoulder.R",
+      "DEF-upper_arm.R",
+      "DEF-forearm.R",
+      "DEF-hand.R",
+      "DEF-f_index.01.R",
+      "DEF-f_index.02.R",
+      "DEF-f_index.03.R",
+      "DEF-f_middle.01.R",
+      "DEF-f_middle.02.R",
+      "DEF-f_middle.03.R",
+      "DEF-f_pinky.01.R",
+      "DEF-f_pinky.02.R",
+      "DEF-f_pinky.03.R",
+      "DEF-f_ring.01.R",
+      "DEF-f_ring.02.R",
+      "DEF-f_ring.03.R",
+      "DEF-thumb.01.R",
+      "DEF-thumb.02.R",
+      "DEF-thumb.03.R",
+      "DEF-thigh.L",
+      "DEF-shin.L",
+      "DEF-foot.L",
+      "DEF-toe.L",
+      "DEF-thigh.R",
+      "DEF-shin.R",
+      "DEF-foot.R",
+      "DEF-toe.R"
+    ]
+  },
+  "animations": {
+    "fps": 24,
+    "root_motion": false,
+    "in_place": true,
+    "clips": {
+      "Idle_Loop": {
+        "frames": [
+          0,
+          60
+        ],
+        "duration_s": 2.5,
+        "looping": true
+      },
+      "Walk_Loop": {
+        "frames": [
+          0,
+          32
+        ],
+        "duration_s": 1.3333,
+        "looping": true,
+        "nominal_stride_length_m": 1.3019,
+        "nominal_walk_speed_mps": 0.9764,
+        "left_step_sweep_m": 0.6385,
+        "right_step_sweep_m": 0.6633
+      },
+      "A_TPose": {
+        "frames": [
+          0,
+          4
+        ],
+        "duration_s": 0.1667,
+        "looping": false
+      }
+    }
+  },
+  "files": {
+    "blender_source": "assets/characters/hiker_character_v4.blend",
+    "glb_export": "assets/characters/hiker_character_v4.glb",
+    "preview_angles": "assets/characters/hiker_preview_angles_v4.png",
+    "preview_walk_strip": "assets/characters/hiker_walk_cycle_strip_v4.png",
+    "review_views": "assets/characters/hiker_review_views_v4.png"
+  }
+}

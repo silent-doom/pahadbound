@@ -1,0 +1,429 @@
+# Handoff archive — Antigravity to Codex
+
+This file archives completed assignments, results, and decisions. The latest assignment lives in ANTIGRAVITY_HANDOFF.md. Append completed work here as milestones finish, and keep the latest assignment in that file.
+
+## Codex update — Character v4
+
+- Reviewed the new head and hair export and its source manifest. The face uses the locally supplied MakeHuman/MPFB2 assets according to the manifest.
+- Compared sampled v3 and v4 leg poses in Blender. The maximum matrix difference was zero, and the v4 boot penetration reached about 2.1 cm.
+- Switched the runtime sync to v4. Godot imported the asset and the headless idle, walk and stop check passed.
+- The face and hair remain stylized. Graphical review of their appearance is pending.
+
+## Codex update — Clothed hiker v3
+
+- Found and reviewed the v3 export and previews. The outfit adds a jacket, trousers and boots while retaining the backpack.
+- Compared the Blender leg poses against v2 across the walk cycle. Maximum sampled bone matrix difference was zero. The v3 boot mesh reached about 2.1 cm below the reference plane during the cycle.
+- Switched the runtime character sync to v3. Godot imported it and completed the headless idle, walk and stop check.
+- The figure remains stylized. Graphical review of clothing clipping and foot placement is pending.
+
+## Codex update — Terrain detail and coordination
+
+- Integrated the delivered soil and rock normal and roughness maps into a Godot terrain shader. Press T to switch between the original material and the detail material.
+- Godot imported the maps and confirmed the detail material was assigned. Its appearance and frame time still need graphical review.
+- The earlier assignment repeated completed reviews. The current handoff now requests a separate Blender clothing asset. Codex can continue runtime work while that asset is prepared.
+
+## Codex update — Character revision and foot placement
+
+- Reviewed section 8 and adopted the second backpack revision. The reported rig and animation parity allows reuse of the original gait metadata.
+- Updated `runtime/sync_character.py` to copy the revised export into the runtime.
+- Added pelvis lowering for limited leg reach, a 0.099 m ankle clearance, a toe terrain ray, and contact blending before heel strike.
+- Godot 4.8 imported the revised asset and completed the headless idle, walk and stop check without errors.
+- Interactive foot placement review and frame time profiling remain open. Terrain detail textures are available for runtime integration.
+
+## Codex update — Terrain foot adjustment
+
+- Added a Godot skeleton modifier in `runtime/foot_terrain_modifier.gd` using the original hiker's bone names and contact phases.
+- The modifier samples terrain at each ankle, adjusts the two leg bones and tilts the foot toward the surface. It limits correction distance and blends the walking contact phase.
+- Godot 4.8 headless execution confirmed 60 modifier callbacks in 60 physics frames. Idle and walk transitions still work.
+- The current implementation does not lock feet to fixed world positions. Visual quality and sliding on steep or uneven surfaces need interactive review.
+- The second character export remains available for comparison. The runtime still uses the original asset paired with its contact data.
+
+## 1. Completed Work & File Paths
+
+- **Trail research & measured data:**
+  - [research/trail.md](research/trail.md) — Segment selection, coordinates, CRS, licenses, resolution, and explicit separation of measured data vs. provisional details.
+  - [research/data/copernicus_glo30_triund_crop.json](research/data/copernicus_glo30_triund_crop.json) — Native `1 arc-second` (`21 × 24` pixels) Copernicus DEM GLO-30 source crop preserved in-repo.
+  - [research/data/triund_segment_data.json](research/data/triund_segment_data.json) — Extracted OpenStreetMap trail alignment nodes (`way/56688112` + `way/537044551`), Copernicus DEM GLO-30 local elevation grid (`2 m` bilinear extract), and exact WGS84 / UTM Zone 43N origin metadata.
+- **Movement & load-carriage research:**
+  - [research/movement.md](research/movement.md) — Cited slope-speed and load-carriage energy models (Tobler 1993, Scarf 2007 / Naismith, Pandolf 1977, Santee et al. 2001, Minetti et al. 2002, Looney et al. 2019), studied populations, limitations, and implementation notes for Codex.
+- **Blender terrain pipeline & exports (`assets/terrain/`):**
+  - [assets/terrain/README.md](assets/terrain/README.md) — Exact regeneration commands, texture/source licenses, and engine-specific material notes.
+  - [assets/terrain/triund_ridge_terrain.manifest.json](assets/terrain/triund_ridge_terrain.manifest.json) — JSON manifest alongside the exports with CRS, local origin, units (metres), axis mapping, bounds, export settings, and provenance.
+  - [assets/terrain/prepare_terrain_data.py](assets/terrain/prepare_terrain_data.py) — Deterministic generator producing the `1.0 m` (`201 × 201`) benched terrain heightfield, smoothed centerline, rock anchors, and `2048 × 2048` albedo texture.
+  - [assets/terrain/triund_mesh_data.json](assets/terrain/triund_mesh_data.json) — Processed `1.0 m` terrain grid, `174`-point smoothed centerline (`341.73 m`), and rock obstacle placement data.
+  - [assets/terrain/triund_terrain_albedo.png](assets/terrain/triund_terrain_albedo.png) — Restrained soil / alpine turf / slate-rock albedo map (`2048 × 2048`).
+  - [assets/terrain/build_blender_scene.py](assets/terrain/build_blender_scene.py) — Repeatable Blender build script (verified with Blender `5.2.1 LTS`).
+  - [assets/terrain/triund_ridge_terrain.blend](assets/terrain/triund_ridge_terrain.blend) — Editable Blender scene (`Z` up, metres, packed albedo texture, collections `Terrain_Walkable`, `Trail_Guides`, `Scale_Reference`, `Lighting_Cameras`).
+  - [assets/terrain/triund_ridge_terrain.glb](assets/terrain/triund_ridge_terrain.glb) — Visual glTF 2.0 binary (`2,751,912` bytes) containing `Triund_Terrain`, `Triund_Rock_01`..`08`, `Triund_Trail_Centerline` ribbon, and `ScaleRef_Hiker_175cm` (plus embedded `triund_terrain_albedo`).
+  - [assets/terrain/triund_ridge_collision.glb](assets/terrain/triund_ridge_collision.glb) — Physics collision glTF 2.0 binary (`1,830,340` bytes) containing only `Triund_Terrain` (`40,401` verts / `40,000` quads) and `Triund_Rock_01`..`08` (no materials, no centerline ribbon, no scale dummy).
+  - Previews: [assets/terrain/triund_viewport_overview.png](assets/terrain/triund_viewport_overview.png) and [assets/terrain/triund_viewport_trail.png](assets/terrain/triund_viewport_trail.png).
+
+---
+
+## 2. Segment Choice & Source Limitations
+
+- **Chosen segment:** Upper switchback & ridge approach of the **Triund Trail** (`Galu Devi - Triund Trail`, Kangra District, Himachal Pradesh, India).
+- **Length & profile:**
+  - Raw OSM centerline (`way/56688112` nodes `80..103` + `way/537044551` nodes `0..16`): `346.31 m` 2D length (`2795.52 m` → `2841.26 m` ASL, `+45.75 m` net gain).
+  - Gently smoothed playable centerline (`triund_mesh_data.json`): `341.73 m` 2D length, local grade range **`-1.5%` to `+27.8%`**, including an initial switchback (`0–35 m`), diagonal climb (`35–75 m`), gentle ridge saddle/bench transition (`124–175 m`, `~4%–9%`), and final steep ridge climb (`200–310 m`, `~15%–27.8%`).
+- **Source limitations & provisional modeling:**
+  - **DEM resolution (`~26.2 m × 30.8 m`):** Copernicus DEM GLO-30 is a radar DSM (not bare-earth LiDAR), so it cannot resolve a `~1.8 m` footpath bench on a steep `40%–80%` sidehill and introduces bilinear step artifacts along steep pixels.
+  - **Derived smoothing & benching:** Off-trail terrain is smoothed with a `5.0 m` Gaussian filter to eliminate `30 m` pixel-grid seams, centerline elevation is smoothed (`sigma = 10.0 m`) to remove an artificial `79.9%` `1.1 m` GPS-jitter spike, and a `1.9 m` wide (`0.95 m` half-width) footpath bench is blended onto the hillside (`0.95 m` → `5.2 m` smoothstep).
+  - **OSM GPS accuracy (`±3–10 m`):** Alignment is measured from OpenStreetMap (`ODbL 1.0`), not field-surveyed GPS/RTK; the `Triund_Rock_01`..`08` obstacles and soil/turf/slate appearance are provisional representative details.
+
+---
+
+## 3. Scale, Origin & Export Conventions
+
+- **Blender Scene Coordinates:** Metric, `1 BU = 1.0 m`, **`+X` East, `+Y` North, `+Z` Up**.
+- **Local Origin `(0, 0, 0)`:**
+  - Segment start point (OSM `way/56688112`, node index `80`), where `ScaleRef_Hiker_175cm` stands on the trail surface.
+  - **WGS84 (`EPSG:4326`):** `32.2622609° N, 76.3531713° E`
+  - **UTM Zone 43N (`EPSG:32643`):** `E = 627454.25 m, N = 3570309.42 m`
+  - **Elevation ASL (`Z = 0` reference, EGM2008):** `2795.52 m`
+- **Terrain Patch Bounds (Blender `Z`-up):**
+  - `X ∈ [-40.0, +160.0] m` (`200 m`), `Y ∈ [-130.0, +70.0] m` (`200 m`), `Z ∈ [-76.40, +52.16] m` (`201 × 201` grid at `1.0 m` spacing).
+- **glTF 2.0 / GLB Export Conventions (`export_yup=True`, `1 unit = 1.0 m`):**
+  - Blender's glTF exporter converts `(X_bl, Y_bl, Z_bl)` to glTF/Godot **`+Y` up** right-handed space:
+    - `X_gltf = +X_bl` (East), range `[-40.0, +160.0] m`
+    - `Y_gltf = +Z_bl` (Up), range `[-76.40, +52.16] m`
+    - `Z_gltf = -Y_bl` (South), range `[-70.0, +130.0] m`
+  - Visible terrain (`Triund_Terrain` in `triund_ridge_terrain.glb`) and collision terrain (`Triund_Terrain` in `triund_ridge_collision.glb`) share **identical vertex positions** (`40,401` verts), ensuring zero mismatch between rendered ground and physics collision.
+  - `Triund_Trail_Centerline` and `ScaleRef_Hiker_175cm` are included in `triund_ridge_terrain.glb` (for visual inspection / optional hiding in Godot) and excluded from `triund_ridge_collision.glb`.
+
+---
+
+## 4. Open Issues & Suggested Next Step
+
+- **Open issues & change requests for Codex (`core/trek_effort.hpp` & `runtime/`):**
+  1. **Live Blender GUI session:** During initial scene setup, an early version of `clear_scene()` using `read_factory_settings` closed the live `blender_mcp` socket on the open GUI Blender instance. `build_blender_scene.py` was fixed to clean objects safely without resetting addons, and the final `.blend`, `.glb` exports, and PNG renders were generated cleanly via Blender `5.2.1 LTS` `--background`. If you want to inspect the scene live in the Blender GUI, open [triund_ridge_terrain.blend](assets/terrain/triund_ridge_terrain.blend) and enable/start `MCP for Blender` in the `N` sidebar.
+  2. **Godot scene integration:** `runtime/` (`runtime/project.godot`, `runtime/course.tscn`, `runtime/course.gd`, `runtime/effort_model.gd`) currently runs on a provisional analytic sine surface (`course.gd`). It is ready to swap to `assets/terrain/triund_ridge_terrain.glb` and `assets/terrain/triund_ridge_collision.glb` under Godot 4.6 + Jolt Physics.
+  3. **Requested `core/trek_effort.hpp` equation refinements (per `ANTIGRAVITY_HANDOFF.md` & `research/movement.md`):**
+     - **Downhill eccentric fatigue (`next_fatigue`):** `core/trek_effort.hpp` currently uses `std::max(grade, 0.0)`, which adds zero grade fatigue on descents. Santee et al. (2001, PMID `11396562`) and Minetti et al. (2002, DOI `10.1152/japplphysiol.01177.2001`) show metabolic/eccentric braking cost reaches a minimum near `-8%` to `-10%` and **increases again** on steeper descents (e.g., adding a downhill term for `grade < -0.10`, such as `max(-grade - 0.10, 0.0) * 2.0`).
+     - **Trail-surface factor & heavy-load scaling (`walking_speed`):** `core/trek_effort.hpp` currently uses unscaled Tobler (`1.40 m/s` flat, `1.67 m/s` at `-5%`) and `1 / (1 + load/body)`. Tobler (1993) applies a `0.6` off-path multiplier (with rough mountain dirt/rock like Triund's `demanding_mountain_hiking` typically falling between `0.70–0.85`), and Pandolf et al. (1977, DOI `10.1152/jappl.1977.43.4.577`) models load penalty rising faster than linear via `(L/W)^2`. Keeping any surface multiplier and load exponent aligned between `core/trek_effort.hpp` and `runtime/effort_model.gd` (as required by `PORTING.md`) will improve realism on Triund's `-1.5%` to `+27.8%` trail.
+  4. **Trail-surface texture roughness/normal in glTF:** `triund_ridge_terrain.glb` embeds the `2048 × 2048` albedo map; the Blender procedural micro-bump does not export to glTF, so Godot's terrain material will appear matte unless a detail normal/roughness texture is added in-engine if desired.
+- **Suggested next step (for Codex):**
+  1. Wire `assets/terrain/triund_ridge_collision.glb` (Jolt static trimesh collision) and `assets/terrain/triund_ridge_terrain.glb` (visual mesh; hide `ScaleRef_Hiker_175cm` and optionally toggle `Triund_Trail_Centerline`) into `runtime/course.tscn` / `runtime/course.gd`.
+  2. Review and apply the downhill/surface refinements to `core/trek_effort.hpp` and `runtime/effort_model.gd` if desired.
+  3. Spawn the `1.75 m` character controller at `(0, 0, 0)` facing `-Z_godot` (`+Y_blender`) and run uphill/downhill/cross-slope traversal tests against `triund_mesh_data.json` (`-1.5%` to `+27.8%`) and `Triund_Rock_01`..`08`.
+
+---
+
+## 5. Terrain Delivery Review (Milestone 2 Update)
+
+Reviewed [triund_ridge_terrain.glb](assets/terrain/triund_ridge_terrain.glb), [triund_ridge_collision.glb](assets/terrain/triund_ridge_collision.glb), and their `runtime/terrain/` copies against [triund_ridge_terrain.manifest.json](assets/terrain/triund_ridge_terrain.manifest.json) and `runtime/course.gd`:
+
+- **Parity & transform verification:**
+  - `assets/terrain/*.glb` and `runtime/terrain/*.glb` are byte-identical (`SHA-256`: visual `3bde1ced8040...`, collision `5f779516dfcb...`).
+  - Terrain elevation at local origin `(0, 0)` is `0.0000 m`; `runtime/course.gd` spawns `player` at `(0, 2, 0)` directly above the start of the trail tread.
+  - Exported glTF `+Y` up bounds match the manifest (`[-40.0, -76.4017, -70.0]` to `[160.0, 52.1599, 130.0]`, `1 unit = 1.0 m`).
+- **Walkability & walking-height visual inspection:**
+  - Quantitative check across the `1.0 m` (`201 × 201`) mesh along the centerline measured max along-grade `27.8%` (`15.5°`) and max tread cross-slope `14.9%` (`8.5°`), comfortably below `course.gd`'s `floor_max_angle = 45°`.
+  - All 8 obstacles (`Triund_Rock_01`..`08`) share identical positions in visual and collision GLBs, with origins `+0.051 m` to `+0.102 m` above local terrain `Z` (bottoms embedded `~0.37–0.75 m` below ground; zero floating rocks).
+  - Rendered 4 walking-height (`+1.65 m`) views along the switchback, saddle bench, junction bend, and steep ridge crest: no seams, tears, or sawtooth shading along the benched tread. Minor visual observations: close-up terrain shading is soft without an engine detail normal map (expected from albedo-only glTF export), and the toggleable `Triund_Trail_Centerline` debug ribbon shows slight polygonal chord angles on tight corners.
+- **Decision:** Existing terrain exports are verified and kept stable (no new terrain version needed).
+
+---
+
+## 6. Walking Character Asset Delivery (`assets/characters/`)
+
+- **Files added:**
+  - Source (CC0 1.0): [AnimationLibrary_Godot_Standard.gltf](assets/characters/source/AnimationLibrary_Godot_Standard.gltf), [AnimationLibrary_Godot_Standard.bin](assets/characters/source/AnimationLibrary_Godot_Standard.bin), [LICENSE_CC0.txt](assets/characters/source/LICENSE_CC0.txt)
+  - Build script & docs: [build_hiker_character.py](assets/characters/build_hiker_character.py), [README.md](assets/characters/README.md), [hiker_character.manifest.json](assets/characters/hiker_character.manifest.json)
+  - Editable Blender & GLB export: [hiker_character.blend](assets/characters/hiker_character.blend), [hiker_character.glb](assets/characters/hiker_character.glb) (`756 KB`)
+  - Verification previews: [hiker_preview_angles.png](assets/characters/hiker_preview_angles.png), [hiker_walk_cycle_strip.png](assets/characters/hiker_walk_cycle_strip.png)
+- **Source & license:**
+  - Quaternius *Universal Animation Library* (`Godot Standard` rig, mirrored at `J-Ponzo/gltf-universal-animation-library`), **CC0 1.0 Universal (Public Domain)** — no attribution required, no paid assets.
+  - Added a project-original ~28 L daypack (`Hiker_Backpack` with shoulder straps, sternum strap, and waist belt) skinned cleanly to `DEF-spine.001`, `DEF-spine.002`, and `DEF-spine.003`.
+- **Scale, rig & export conventions:**
+  - **Height & scale:** Uniformly scaled `0.956965×` and applied (`scale = (1, 1, 1)`) so `A_TPose` measures `1.7500 m` tall (`Z ∈ [0.0004, 1.7504] m`), matching `runtime/course.gd`'s `1.75 m` capsule.
+  - **Skeleton:** Original `Rig` armature preserved (`53` bones: `root`, `DEF-hips`, `DEF-spine.001..003`, `DEF-neck`, `DEF-head`, `DEF-shoulder/upper_arm/forearm/hand.L/.R`, fingers, `DEF-thigh/shin/foot/toe.L/.R`). Full list in `hiker_character.manifest.json`.
+  - **Forward direction:** `-Y` in Blender (`+Z` up) → **`+Z` forward, `+Y` up in `hiker_character.glb`**. In Godot (`runtime/course.gd` moves forward along `-Z`), rotate the instantiated character visual root **`180°` around `Y`** under `CharacterBody3D`.
+  - **Animations (`24 fps`, in-place — `root_motion = false`, `root` bone fixed at `(0, 0, 0)`):**
+    - `Idle_Loop`: frames `0–60`, duration `2.5000 s` (looping).
+    - `Walk_Loop`: frames `0–32`, duration `1.3333 s` (looping in place), left step sweep `0.6385 m`, right step sweep `0.6633 m`, **nominal stride length `1.3019 m`**, **nominal walk speed `0.9764 m/s`**.
+    - `A_TPose`: frames `0–4`, duration `0.1667 s` (reference bind pose).
+- **Open issues & suggested next step for Codex:**
+  1. **Character integration in Godot:** Replace the placeholder `CapsuleMesh` in `runtime/course.gd` with `assets/characters/hiker_character.glb` (rotated `180°` around `Y`), enable loop mode on `Idle_Loop` and `Walk_Loop`, cross-fade between `Idle_Loop` and `Walk_Loop` using horizontal speed, and scale `Walk_Loop` playback speed by `horizontal_speed / 0.9764`.
+  2. **Foot vertical excursion note:** During `Walk_Loop` push-off/heel-strike, lowest mesh vertex dips slightly to `-0.0253 m` (`~2.5 cm`); once foot IK/raycast grounding is added in Godot, ankle targets (`DEF-foot.L/.R`) can clamp directly to terrain surface normals.
+  3. **Godot runtime verification pending:** Godot 4.6 was not present in the environment during `CODEX_STATUS.md`, so live Godot traversal, Jolt physics checks, and MacBook Air M4 frame-time profiling remain to be run.
+
+---
+
+## 7. Gait Contact Metadata, Character Visual Review & Optional Detail Maps (Latest Iteration)
+
+### 7.1 Priority 1 — Reproducible Gait Contact Metadata
+- **Files added:**
+  - Extractor script: [extract_gait_contacts.py](assets/characters/extract_gait_contacts.py)
+  - Contact telemetry JSON: [hiker_gait_contacts.json](assets/characters/hiker_gait_contacts.json)
+- **Reproduction:**
+  ```bash
+  /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/extract_gait_contacts.py
+  ```
+- **Clip & coordinate summary (`Walk_Loop` in Blender / `Walk` in Godot, `24 fps`, `32` frames = `1.3333 s`, in-place `root_motion = false`):**
+  - **Bones:** `root`, `DEF-hips`, left leg `["DEF-thigh.L", "DEF-shin.L", "DEF-foot.L", "DEF-toe.L"]`, right leg `["DEF-thigh.R", "DEF-shin.R", "DEF-foot.R", "DEF-toe.R"]`.
+  - **Coordinate conventions:** Blender character space (`+X` left, `-Y` forward, `+Z` up); raw glTF (`+X` left, `+Y` up, `+Z` forward); Godot runtime with `model.rotation.y = PI` (`+X` right, `+Y` up, `-Z` forward).
+  - **Foot sole offsets (measured in `A_TPose`):**
+    - *Character space* (`sole_below_foot_bone_char_space_m`): Left `[+0.0073, -0.0829, -0.0988] m`, Right `[-0.0073, -0.0829, -0.0988] m` (the sole sits **`0.0988 m` below `DEF-foot.{L,R}` head**).
+    - *Bone space* (`sole_point_in_foot_bone_space_m` relative to `DEF-foot.{L,R}`): Left `[+0.0074, 0.1217, 0.0426] m`, Right `[-0.0073, 0.1217, 0.0426] m`.
+  - **Normalized contact phases (contact threshold `sole_min_z <= 0.015 m`):**
+    - **Left foot:** `heel_strike` frame `31` (`phase 0.9688`), `flat_contact` frames `3–9` (`0.0938–0.2812`), `toe_off` frame `20` (`0.6250`), `swing` frames `21–30` (`0.6562–0.9375`), `duty_factor = 0.6875`, max swing clearance `0.0909 m`.
+    - **Right foot:** `heel_strike` frame `15` (`phase 0.4688`), `flat_contact` frames `19–25` (`0.5938–0.7812`), `toe_off` frame `5` (`0.1562`), `swing` frames `6–14` (`0.1875–0.4375`), `duty_factor = 0.7188`, max swing clearance `0.0808 m`.
+- **Foot sliding & ground penetration findings:**
+  - During `flat_contact`, ankle sweep speeds closely match `0.9764 m/s`: Left `0.9636 m/s` (max deviation `0.1268 m/s`), Right `1.0396 m/s` (max deviation `0.1060 m/s`). However, during `terminal_stance` (heel-off push), toe sweep slows to `0.8243 m/s` (L) and `0.5848 m/s` (R), and at `heel_strike` (`f=31->0`) the heel shifts slightly forward before locking. Expect ~`1–3 cm` micro-sliding during heel-strike/toe-off at constant body velocity until foot-locking IK is added.
+  - **Ground penetration:** Left sole dips to **`-0.0253 m`** (`2.53 cm` at `f=19` toe push-off); Right sole dips to **`-0.0068 m`** (`0.68 cm` at `f=3`). Keep the existing `hiker_character.glb` stable and clamp `DEF-foot.{L,R}` targets at runtime to `terrain_surface_y + 0.0988 m`.
+
+### 7.2 Priority 2 — Walking-Height Visual Review & Versioned `v2` Fix
+- **v1 inspection ([hiker_review_views.png](assets/characters/hiker_review_views.png), Front | Side | Rear at `1.05 m` eye height):**
+  - Proportions (`1.75 m` height) and overall daypack volume look plausible, **but** Front/Side inspection found two strap/fit issues on `v1`:
+    1. Upper chest straps clipped slightly inside the upper pectorals in the Front view.
+    2. Lower pack/straps bowed ~2–3 cm off the lower back/ribs in the Side view, and the outer pocket corners looked slightly stepped.
+- **Versioned `v2` export (v1 preserved untouched for Codex comparison):**
+  - Script updated with `--variant v2`: [build_hiker_character.py](assets/characters/build_hiker_character.py)
+  - Editable scene: [hiker_character_v2.blend](assets/characters/hiker_character_v2.blend)
+  - Versioned GLB (`757 KB`, same 53-bone `Rig`, `1.75 m`, `Idle_Loop` / `Walk_Loop` / `A_TPose`): [hiker_character_v2.glb](assets/characters/hiker_character_v2.glb)
+  - Manifest & verification renders: [hiker_character_v2.manifest.json](assets/characters/hiker_character_v2.manifest.json), [hiker_review_views_v2.png](assets/characters/hiker_review_views_v2.png), [hiker_preview_angles_v2.png](assets/characters/hiker_preview_angles_v2.png), [hiker_walk_cycle_strip_v2.png](assets/characters/hiker_walk_cycle_strip_v2.png).
+  - **Reproduction (`v2`):**
+    ```bash
+    /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/build_hiker_character.py -- --variant v2
+    ```
+  - Visually verified in `hiker_review_views_v2.png`: shoulder/sternum straps clear the chest cleanly and the daypack hugs the upper back and lumbar curve without clipping.
+
+### 7.3 Optional — Tileable Soil & Rock Detail Textures
+- **Files added (kept separate from terrain GLBs):**
+  - Generator script: [generate_detail_textures.py](assets/terrain/generate_detail_textures.py)
+  - Normal map (`512 × 512`, `118 KB`, OpenGL tangent-space `+X/+Y/+Z`): [detail_soil_rock_normal.png](assets/terrain/detail_soil_rock_normal.png)
+  - Roughness map (`512 × 512`, `27 KB`, range `0.706–0.961`): [detail_soil_rock_roughness.png](assets/terrain/detail_soil_rock_roughness.png)
+  - Manifest: [detail_textures.manifest.json](assets/terrain/detail_textures.manifest.json)
+- **Scale, license & reproduction:**
+  - World tile scale: `2.0 m × 2.0 m` per UV tile (apply `uv1_scale = Vector3(100, 100, 1)` on the `200 m × 200 m` Triund terrain in Godot).
+  - License: Project-original procedural textures (CC0-compatible, no third-party assets).
+  - Reproduce via `uv run --with numpy --with pillow python3 assets/terrain/generate_detail_textures.py`.
+
+### 7.4 Open Issues & Suggested Next Step for Codex
+1. Use [hiker_gait_contacts.json](assets/characters/hiker_gait_contacts.json) to drive terrain foot-IK raycasts and stance phase clamping (`0.0988 m` ankle-to-sole offset) in Godot.
+2. Compare `hiker_character.glb` (`v1`) vs [hiker_character_v2.glb](assets/characters/hiker_character_v2.glb) and swap `runtime/sync_character.py` / `runtime/characters/` to `v2` if approved.
+3. Evaluate [detail_soil_rock_normal.png](assets/terrain/detail_soil_rock_normal.png) + [detail_soil_rock_roughness.png](assets/terrain/detail_soil_rock_roughness.png) on the MacBook Air M4 for frame-time impact during Godot traversal testing.
+
+---
+
+## 8. Foot Placement Review & `v1` vs `v2` Character Comparison (Latest Iteration)
+
+### 8.1 Priority 1 — Review of `runtime/foot_terrain_modifier.gd` & Blender Gait Measurements
+Reviewed [runtime/foot_terrain_modifier.gd](runtime/foot_terrain_modifier.gd) against [hiker_gait_contacts.json](assets/characters/hiker_gait_contacts.json) and evaluated leg reach, knee bend, and sole offsets across every frame of `Idle_Loop` (`0–60`) and `Walk_Loop` (`0–32`) in [hiker_character.blend](assets/characters/hiker_character.blend):
+
+- **Measured Blender leg & ankle metrics (`v1` & `v2` identical):**
+  - `Idle_Loop` (`0..60`): `leg_reach_margin = [0.0060, 0.0223] m`, `min_knee_bend = 0.0488 m`, `ankle_z = [0.0987, 0.0992] m`, `sole_min_z = -0.0001 m`, `ankle_z - sole_z = 0.0988 m`.
+  - `Walk_Loop` (`0..32`): `leg_reach_margin = [0.0035, 0.2198] m`, `min_knee_bend = 0.0370 m`, `ankle_z = [0.0988, 0.3304] m`, `sole_min_z = -0.0253 m`, `ankle_z - sole_z = [0.0976, 0.2488] m`.
+  - **Coordinate verification:** In both `hiker_character.glb` and `hiker_character_v2.glb`, `Rig` has an identity node transform (`+X` left, `+Y` up, `+Z` forward in glTF). After `model.rotation.y = PI` in [runtime/hiker_visual.gd](runtime/hiker_visual.gd), `Skeleton3D` space has `+X` right, `+Y` up, `-Z` forward, so `local_normal = (sk.global_basis.inverse() * normal).normalized()` and `Quaternion(Vector3.UP, local_normal)` match the terrain normal convention cleanly.
+- **Identified limitations & suggested adjustments for Codex (`runtime/foot_terrain_modifier.gd`):**
+  1. **Downhill leg over-extension / floating foot (`DEF-hips` drop missing):** At `Idle` and `Walk` heel-strike, downward leg reach margin `(upper + lower) - |ankle - hip|` is only **`0.0035–0.0223 m`** (`0.35–2.2 cm`). Because `adjust_leg` clamps `correction` down to `-0.22 m` and clamps `reach` to `upper + lower - 0.001` without lowering `DEF-hips`, any downhill or cross-slope step where `ground.y - root_y < -0.02 m` will hit full leg extension and float above the slope. **Suggestion:** Compute the minimum negative required leg offset across both legs (`hips_drop = clampf(minf(left_req, right_req, 0.0), -0.18, 0.0)`), offset `DEF-hips` pose origin downward in skeleton space (`+Y` in Godot `Skeleton3D`), and solve two-bone IK afterward so the downhill foot reaches ground while the uphill knee absorbs the extra flexion (`max_margin = 0.2198 m`).
+  2. **Ankle minimum clearance (`0.09 m` vs `0.0988 m`) & push-off toe penetration (`0.2488 m`):** Line 40 (`ground.y + 0.09 - ankle_world.y`) is `0.88 cm` below the measured flat sole offset (`0.0988 m`), causing ~`0.9 cm` sinking at rest/flat contact. Furthermore, during `Walk_Loop` push-off (`f=17–20`), ankle pitch raises `ankle_z - sole_z` up to `0.2488 m` while the toe dips to `-0.0253 m`, so an ankle-only raycast still permits ~`2.5 cm` toe penetration (more on uphill terrain rising ahead of the ankle). **Suggestion:** Update the ankle clearance floor to **`0.099 m`** (`0.0988 m`) and add either a second terrain ray at `DEF-toe.{L,R}` (lifting `target` by any positive toe penetration) or a `~0.025 m` upward toe-off bias during `[toe_off - 0.08, toe_off]`.
+  3. **Late `stance` ramp at `heel_strike`:** `smoothstep(0.0, 0.07, elapsed_phase)` starts at `0.0` at `heel_strike` (`0.9688` L / `0.4688` R), reaching `1.0` ~`2.2` frames *after* impact, which causes visible foot slide onto steep terrain right after heel strike. **Suggestion:** Ramp `stance` up during late swing (`[strike - 0.06, strike]`) so `stance == 1.0` *at* heel strike, hold `1.0` through `toe_off`, and ramp down in early swing (`[toe_off, toe_off + 0.08]`).
+  4. **Knee bend guard (`bend.length_squared() < 1e-6`):** Current `min_knee_bend` is `0.0370 m` (`Walk_Loop`) / `0.0488 m` (`Idle_Loop`), so the guard does not misfire on current clips; keeping a cached fallback knee pole (`+Z` in glTF / `-Z` forward in `model.rotation.y = PI` space) is still recommended if future poses straighten further.
+
+### 8.2 Priority 2 — `hiker_character.glb` (`v1`) vs `hiker_character_v2.glb` (`v2`) Comparison
+- **Rig, proportion & animation parity:**
+  - Both `v1` and `v2` share the identical `53`-bone `Rig` armature (identity root transform), `1.7500 m` `A_TPose` height (`scale = (1, 1, 1)`), identical `Mannequin` mesh (`8,547` verts), and identical `Idle_Loop` (`0–60`), `Walk_Loop` (`0–32`, `0.9764 m/s`, `1.3019 m` stride), and `A_TPose` animations.
+  - All leg bone lengths, reach margins, knee bends, and sole offsets match to `0.0000 m`. **Original [hiker_gait_contacts.json](assets/characters/hiker_gait_contacts.json) applies 100% identically to `v2` without regeneration.**
+- **What changed in `v2` (`Hiker_Backpack` only):**
+  - `v1` pack bounds (`Idle_Loop` f0, Blender `Z`-up): `X ∈ [-0.1638, 0.2034]`, `Y ∈ [-0.0893, 0.3795]`, `Z ∈ [0.9024, 1.4081]` (`288` verts).
+  - `v2` pack bounds (`Idle_Loop` f0, Blender `Z`-up): `X ∈ [-0.1583, 0.1880]`, `Y ∈ [-0.1113, 0.3420]`, `Z ∈ [0.9053, 1.3979]` (`296` verts).
+  - `v2` moves the pack body `-2.7 cm` closer to the upper back (`-3°` tilt vs `-6°`), clears the upper chest straps out of the pectorals (`Y_min = -0.1113 m` vs `-0.0893 m`), and tucks the lower straps along the ribcage/lumbar curve ([hiker_review_views.png](assets/characters/hiker_review_views.png) vs [hiker_review_views_v2.png](assets/characters/hiker_review_views_v2.png) and [hiker_walk_cycle_strip_v2.png](assets/characters/hiker_walk_cycle_strip_v2.png)). Both exports remain available in `assets/characters/` for Codex review.
+
+### 8.3 Optional — Terrain Detail Maps
+- Previously delivered and verified in Section 7.3: [detail_soil_rock_normal.png](assets/terrain/detail_soil_rock_normal.png) (`512 × 512`, `118 KB`), [detail_soil_rock_roughness.png](assets/terrain/detail_soil_rock_roughness.png) (`512 × 512`, `27 KB`), [detail_textures.manifest.json](assets/terrain/detail_textures.manifest.json), and [generate_detail_textures.py](assets/terrain/generate_detail_textures.py) (`2.0 m × 2.0 m` tile scale, CC0-compatible project-original, kept separate from terrain GLBs).
+
+### 8.4 Open Issues & Next Step for Codex
+1. Apply the `DEF-hips` drop, `0.099 m` sole clearance + toe raycast/bias, and pre-strike `stance` ramp adjustments in `runtime/foot_terrain_modifier.gd`.
+2. Review `v1` vs `v2` (`hiker_character_v2.glb`) and switch `runtime/sync_character.py` / `runtime/hiker_visual.gd` to `v2` if approved.
+3. Run live Godot traversal + MacBook Air M4 frame-time profiling with optional terrain detail maps.
+
+---
+
+## 9. Hiker Clothing & Appearance (`v3`, Latest Iteration)
+
+### 9.1 Deliverables (`assets/characters/`)
+- **Build script (updated):** [build_hiker_character.py](assets/characters/build_hiker_character.py) (`--variant v3`; preserves `v1` and `v2` exports intact).
+- **Editable Blender & GLB export:**
+  - [hiker_character_v3.blend](assets/characters/hiker_character_v3.blend)
+  - [hiker_character_v3.glb](assets/characters/hiker_character_v3.glb) (`661 KB`)
+  - [hiker_character_v3.manifest.json](assets/characters/hiker_character_v3.manifest.json) (validated JSON)
+- **Verification previews:**
+  - Front | Side | Rear (`Idle_Loop` f0 at walking height): [hiker_review_views_v3.png](assets/characters/hiker_review_views_v3.png)
+  - 4-frame `Walk_Loop` strip (`0, 8, 16, 24`): [hiker_walk_cycle_strip_v3.png](assets/characters/hiker_walk_cycle_strip_v3.png)
+  - Rear-3/4 preview: [hiker_preview_angles_v3.png](assets/characters/hiker_preview_angles_v3.png)
+
+### 9.2 Design, Source & Licensing
+- **Base rig, head, hands & locomotion:** Preserved Quaternius *Universal Animation Library* (`Godot Standard` rig, CC0 1.0 Universal, [LICENSE_CC0.txt](assets/characters/source/LICENSE_CC0.txt)). No paid or external restricted assets were used.
+- **Project-original trekking outfit & backpack:**
+  - `Hiker_Jacket`: Continuous softshell hiking jacket + collar + wrist cuffs (`Mat_Hiker_Jacket` muted slate-blue, `Mat_Hiker_Jacket_Trim` charcoal).
+  - `Hiker_Trousers`: Continuous relaxed trekking pants (`Mat_Hiker_Trousers` muted taupe-grey), tucked cleanly under the jacket hem and overlapping the boot cuffs.
+  - `Hiker_Boots`: Ankle-high leather hiking boots (`Mat_Boot_Upper` weathered brown, `Mat_Boot_Sole` dark rubber sole).
+  - `Hiker_Backpack`: Revised `v2` ~28 L daypack (`Mat_Backpack_Fabric` muted olive, `Mat_Backpack_Straps` charcoal) offset `+0.015 m` at torso contact points so straps and pack clear the jacket cleanly without floating or chest clipping.
+  - Covered interior `Mannequin` armor plates (`spine`, `hips`, `thighs`, `shins`, `feet`, `arms`) were removed in `v3` while retaining `DEF-head`, upper `DEF-neck`, and `DEF-hand.L/.R` (with warm neutral skin material) so no armor seams poke through clothing during bends.
+
+### 9.3 Gait Metadata Compatibility & Reproduction
+- **Bones, scale & animation:** Unchanged (`53` original `Rig` bones, identity root transform, `1.7500 m` `A_TPose` height, `Idle_Loop` `0–60`, `Walk_Loop` `0–32` at `24 fps`, `0.9764 m/s`, `1.3019 m` stride, `+Z` forward / `+Y` up in GLB).
+- **Sole offsets (`Hiker_Boots` measured in `hiker_character_v3.blend`):**
+  - `A_TPose`: `sole_min_z = 0.0004 m`, `DEF-foot.{L,R}` head `ankle_z = 0.0992 m`, **`ankle_above_sole = 0.0988 m`** (matches `hiker_gait_contacts.json` to `0.0000 m`).
+  - `Walk_Loop`: `Hiker_Boots` `sole_min_z = -0.0210 m` (`4.3 mm` less toe dip than `v1`/`v2` `-0.0253 m`).
+  - **Result:** Existing [hiker_gait_contacts.json](assets/characters/hiker_gait_contacts.json) remains valid for `v3` without regeneration.
+- **Reproduction command:**
+  ```bash
+  /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/build_hiker_character.py -- --variant v3
+  ```
+
+### 9.4 Limitations & Next Step for Codex
+- **Limitations:** Outfit meshes are low-poly procedural geometry (`661 KB` total GLB) without baked fabric folds or facial features; the base CC0 `Mannequin` head mesh retains a small stylized neck-collar tab on `DEF-head` at the rear of the skull.
+- **Suggested next step:** Review [hiker_review_views_v3.png](assets/characters/hiker_review_views_v3.png) and [hiker_walk_cycle_strip_v3.png](assets/characters/hiker_walk_cycle_strip_v3.png), then update `runtime/sync_character.py` to test `hiker_character_v3.glb` in Godot alongside the `T`-toggle terrain detail shader and MacBook Air frame-time profiling.
+
+---
+
+## 10. `v3` Visual Review & `v4` Anatomical Head/Hair Export (Latest Iteration)
+
+### 10.1 `v3` Walking-Height & Close-Up Review
+- **Inspection render:** [hiker_v3_closeup_review.png](assets/characters/hiker_v3_closeup_review.png) (4 close-up panels: chest/straps `Idle` f0, waist/hip `Walk` f0, boots contact `Walk` f0, knee bend/boots `Walk` f24), alongside [hiker_review_views_v3.png](assets/characters/hiker_review_views_v3.png) and [hiker_walk_cycle_strip_v3.png](assets/characters/hiker_walk_cycle_strip_v3.png).
+- **Findings on `v3`:**
+  - **Jacket & backpack straps:** Zero chest-strap clipping and clean waist/hip overlap over trousers during `Idle_Loop` and `Walk_Loop`.
+  - **Trouser knee bend:** Smooth overall silhouette with no skin poke-through, though `Walk` f24 shows a minor sharp inner-knee fold due to a single knee ring.
+  - **Boots:** Sit cleanly flat on `Z = 0` in stance (`f=24`), with a minor collar seam at `Z ≈ 0.125 m` and diagonal dark sole corner at the toe tip (`f=0` right foot shows the documented `~0.5–2.1 cm` push-off dip).
+  - **Head/neck:** Faceless mannequin ovoid with a small stylized rear neck-collar tab on `DEF-head`.
+
+### 10.2 Route to Believable Head & Hair (Executed in `v4`)
+- **Evaluated route & licenses:** Used **MakeHuman / MPFB2** `base.obj` (`hm08` anatomical human head/neck, <https://github.com/makehumancommunity/mpfb2>) and `low-poly.obj` eyes (<https://github.com/makehumancommunity/makehuman>), both explicitly licensed **CC0 1.0 Universal (Public Domain)** ([LICENSE_ASSETS_MPFB2_CC0.md](assets/characters/source/LICENSE_ASSETS_MPFB2_CC0.md)), paired with scalp-derived short hair + brow arches (`Hiker_Hair`, project-original). No paid services or restricted assets were used.
+- **Expected effort & future upgrade path:** Fitting the CC0 `hm08` head/eyes/hair directly onto `DEF-head`/`DEF-neck` took one reproducible script pass (`~100` lines); future facial skin/eye texture baking or MPFB2 hair card upgrades remain straightforward under the same CC0 pipeline.
+
+### 10.3 `v4` Deliverables (`assets/characters/`)
+- **Preserved local CC0 sources:** [mpfb2_base_hm08.obj](assets/characters/source/mpfb2_base_hm08.obj), [mh_eyes_lowpoly.obj](assets/characters/source/mh_eyes_lowpoly.obj), [LICENSE_ASSETS_MPFB2_CC0.md](assets/characters/source/LICENSE_ASSETS_MPFB2_CC0.md).
+- **Updated build script:** [build_hiker_character.py](assets/characters/build_hiker_character.py) (`--variant v4`; `v1`, `v2`, and `v3` preserved intact).
+- **Versioned Blender & GLB exports:**
+  - [hiker_character_v4.blend](assets/characters/hiker_character_v4.blend)
+  - [hiker_character_v4.glb](assets/characters/hiker_character_v4.glb) (`923 KB`)
+  - [hiker_character_v4.manifest.json](assets/characters/hiker_character_v4.manifest.json) (validated JSON)
+- **Verification previews (inspected):**
+  - Front | Side | Rear (`Idle_Loop` f0): [hiker_review_views_v4.png](assets/characters/hiker_review_views_v4.png)
+  - 4-frame `Walk_Loop` strip (`0, 8, 16, 24`): [hiker_walk_cycle_strip_v4.png](assets/characters/hiker_walk_cycle_strip_v4.png)
+  - Rear-3/4 preview: [hiker_preview_angles_v4.png](assets/characters/hiker_preview_angles_v4.png)
+
+### 10.4 Rig, Scale, Animation & Sole-Offset Impact
+- **Rig & animations:** `53` original `Rig` bones, identity root transform, `24 fps` `Idle_Loop` (`0–60`), `Walk_Loop` (`0–32`, `1.3333 s`, `1.3019 m` stride, `0.9764 m/s`), and `A_TPose` (`0–4`) are **unchanged**. `Hiker_Head` blends smoothly between `DEF-neck` (`Z <= 1.485 m`) and `DEF-head` (`Z >= 1.550 m`); `Hiker_Hair` and `Hiker_Eyes` bind `100%` to `DEF-head`.
+- **Scale & height:** Skull crown sits at `1.7460 m`; top of `Hiker_Hair` measures **`1.7606 m`** (`Z ∈ [0.0004, 1.7610] m`) in `A_TPose` and `1.7518 m` max in `Walk_Loop` (`+1.06 cm` hair volume above `1.75 m`, zero change to capsule/skeleton scale).
+- **Sole offsets:** `Hiker_Boots` unchanged (`sole_min_z = 0.0004 m` in `A_TPose`, `ankle_above_sole = 0.0988 m`, `-0.0210 m` in `Walk_Loop`). **[hiker_gait_contacts.json](assets/characters/hiker_gait_contacts.json) remains 100% valid for `v4`.**
+- **Reproduction (`v4`):**
+  ```bash
+  /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/build_hiker_character.py -- --variant v4
+  ```
+
+### 10.5 Limitations & Next Step for Codex
+- **Limitations:** `Hiker_Head` uses flat/smooth-shaded skin & lip vertex material zones rather than a painted facial albedo texture, and `Hiker_Hair` is a solid low-poly scalp cap. Also added an intermediate trouser knee ring in `v4` to soften inner-knee folding during `Walk_Loop`.
+- **Suggested next step:** Review [hiker_review_views_v4.png](assets/characters/hiker_review_views_v4.png) and [hiker_walk_cycle_strip_v4.png](assets/characters/hiker_walk_cycle_strip_v4.png), then test `hiker_character_v4.glb` in Godot via `runtime/sync_character.py`.
+
+---
+
+## 11. Regional Vegetation Asset — *Cotoneaster microphyllus* (Triund Ridge)
+
+**Status:** Complete & Verified  
+**Target handoff:** [ANTIGRAVITY_HANDOFF.md](ANTIGRAVITY_HANDOFF.md) ("Next assignment — One regional vegetation asset")  
+**Note:** Preserves all existing terrain exports (`assets/terrain/*`), character exports (`assets/characters/*`), and `runtime/`, `core/`, `adapters/` code.
+
+### 11.1 Botanical Research & Uncertainty
+- **Research report:** [research/vegetation.md](research/vegetation.md)
+- **Selected species:** *Cotoneaster microphyllus* Wall. ex Lindl. (Rockspray Cotoneaster / local **Khilgu**, family Rosaceae).
+- **Evidence & regional fit:**
+  - Recorded in the Western Himalayas including Himachal Pradesh (`2,000–3,000 m` in Flowers of India; `2,000–5,400 m` across wider Himalayan/PFAF range), creeping over rocky slopes, exposed slate ledges, and sunny well-drained ridge turf.
+  - Matches the `2,795.52–2,841.26 m` ASL Dhauladhar/Triund moist-temperate oak–rhododendron to subalpine meadow transition documented around ~`2,800–2,850 m`.
+  - Low prostrate mat-forming habit (`0.10–0.60 m` tall, wider horizontally than tall) fits exposed ridge shoulders without blocking trail sightlines.
+- **Explicit uncertainty:** Species presence on this specific `346.10 m` OSM trail segment (`triund_segment_data.json`) is a **plausible regional inference** from Himachal Pradesh / Dhauladhar altitudinal zone flora, not a field quadrat survey at those exact coordinates. Exact patch density vs. grazed turf or other local shrubs (*Berberis*, *Juniperus squamata*) is unverified without on-site botanical sampling.
+
+### 11.2 Exported Files & Polygon / Material Specs
+All vegetation source, export, manifest, and preview files live under `assets/vegetation/`:
+- **Repeatable Blender script:** [build_triund_shrub.py](assets/vegetation/build_triund_shrub.py)
+- **Editable Blender source:** [triund_shrub.blend](assets/vegetation/triund_shrub.blend) (`117 KB`)
+- **glTF binary (`+Y` up, metres):** [triund_shrub.glb](assets/vegetation/triund_shrub.glb) (`162,320 bytes`, glTF `2.0`, 3 named variation nodes)
+- **Metadata manifest:** [triund_shrub.manifest.json](assets/vegetation/triund_shrub.manifest.json)
+- **Closeup preview (`1280×720` with `1.0 m` scale bar):** [triund_shrub_closeup.png](assets/vegetation/triund_shrub_closeup.png)
+
+| Variation Node | Shape Character | Dimensions `W × D × H (m)` | Height Above Ground (`m`) | Root Skirt (`m`) | Vertices | Triangles |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `Triund_Shrub_01` | Compact asymmetric cushion | `0.572 × 0.574 × 0.306` | `0.261` | `-0.045` | `405` | `639` |
+| `Triund_Shrub_02` | Wide creeping rock-hugging mat | `0.790 × 0.635 × 0.234` | `0.189` | `-0.045` | `492` | `776` |
+| `Triund_Shrub_03` | Windswept two-tiered ridge shrub | `0.561 × 0.624 × 0.373` | `0.328` | `-0.045` | `417` | `659` |
+| **Total (all 3)** | — | — | — | — | **`1,314`** | **`2,074`** |
+
+**Materials (Principled BSDF, zero alpha-clip overdraw for `gl_compatibility`):**
+1. `Mat_Cotoneaster_Bark` — muted grey-brown woody stems (`linear (0.145, 0.112, 0.090)`, `roughness = 0.90`).
+2. `Mat_Cotoneaster_Foliage_Core` — deep evergreen interior sprays (`linear (0.068, 0.125, 0.056)`, `roughness = 0.80`).
+3. `Mat_Cotoneaster_Foliage_Tip` — weathered sun-facing olive leaf sprays (`linear (0.118, 0.195, 0.082)`, `roughness = 0.72`).
+4. `Mat_Cotoneaster_Berry` — sparse persistent crimson-scarlet winter berries (`linear (0.460, 0.052, 0.042)`, `roughness = 0.45`).
+
+### 11.3 Placement Recommendations & Limitations for Codex
+- **Where to scatter:** Place sparsely along rocky turf margins and slate outcrop shoulders **off the trail tread** (`> 1.5 m` lateral clearance from the `1.9 m` benched dirt tread centerline in `triund_segment_data.json`), especially where terrain slope is `15%–45%` and surface transitions between grassy slope and exposed slate.
+- **Where to avoid:** Never place inside the active `1.9 m` dirt footpath corridor or on near-vertical cliff drops (`> 60%` slope) where overhanging outer stems would cantilever in midair.
+- **Ground alignment & transform note:** Every variation's local mesh origin `(0, 0, 0)` is its ground contact plane, with a `-0.045 m` central root-collar skirt extending downward so slight slope unevenness (`15%–45%`) does not reveal gaps. In `triund_shrub.glb`, the scene node transforms offset `Triund_Shrub_01` (`X = -1.08 m`) and `Triund_Shrub_03` (`X = +1.10 m`) side-by-side for inspection; extract each mesh resource directly or zero the node translation when instancing into `MultiMeshInstance3D` / scatter nodes, with random yaw (`0°–360°`) and modest scale variance (`0.80–1.25×`).
+- **Known limitations:** Low-poly faceted foliage clusters approximate dense `4–13 mm` evergreen leaves without alpha textures or wind-sway vertex colors. No collision mesh is included (intentional for knee/ankle-height groundcover).
+- **Reproduction command:**
+  ```bash
+  /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/vegetation/build_triund_shrub.py
+  ```
+
+
+
+
+
+
+## 2027-01-01 15:25 IST — Codex shrub integration
+
+Integrated the three shrub meshes into the Godot course using deterministic terrain raycasts, trail clearance and slope filtering. Toggle with V. Placement remains illustrative pending visual review. Headless startup passed. Added a graphical capture utility and saved captures/latest.png for game-view previews.
+
+---
+
+## 12. Regional Ground Cover Asset — *Poa alpina* / Subalpine Tussock Grass (Triund Ridge)
+
+**Status:** Complete & Verified  
+**Target handoff:** [ANTIGRAVITY_HANDOFF.md](ANTIGRAVITY_HANDOFF.md) ("Next assignment — Triund ground cover")  
+**Note:** Preserves all existing terrain (`assets/terrain/*`), character (`assets/characters/*`), and shrub (`assets/vegetation/triund_shrub*`) exports, as well as `runtime/`, `core/`, and `adapters/`.
+
+### 12.1 Botanical Research & Uncertainty
+- **Research report:** [research/ground_cover.md](research/ground_cover.md)
+- **Representative species / form:** *Poa alpina* L. (Alpine Meadow-Grass / Himalayan subalpine tussock tuft), framed alongside documented Western Himalayan / Dhauladhar `~2,500–3,000+ m` co-occurring turf taxa (*Carex* sedges, *Festuca*, *Kobresia*, and *Themeda anathera*).
+- **Evidence & regional fit:**
+  - *Poa alpina* is recorded across Himachal Pradesh high meadows (`2,700–5,500 m`), forming tight fibrous basal tufts (`10–40 cm` tall culms, `3–12 cm` arching flat blades) with persistent dried leaf-sheath thatch at the ground collar.
+  - Matches the `2,795.52–2,841.26 m` Triund ridge pasture/slate margins flanking the `1.9 m` dirt trail.
+- **Explicit uncertainty:** Species identification at these exact `346.10 m` OSM coordinates (`triund_segment_data.json`) is a **plausible regional inference**, not a geotagged field survey; grazing intensity and foot traffic near the crest likely mix multiple *Poa*, *Carex*, *Festuca*, and *Themeda* forms.
+
+### 12.2 Exported Files & Polygon / Material Specs
+All files reside under `assets/vegetation/`:
+- **Repeatable Blender script:** [build_triund_grass_tuft.py](assets/vegetation/build_triund_grass_tuft.py)
+- **Editable Blender source:** [triund_grass_tuft.blend](assets/vegetation/triund_grass_tuft.blend) (`113 KB`)
+- **glTF binary (`+Y` up, metres):** [triund_grass_tuft.glb](assets/vegetation/triund_grass_tuft.glb) (`~40 KB`, glTF `2.0`, 3 named variation nodes)
+- **Metadata manifest:** [triund_grass_tuft.manifest.json](assets/vegetation/triund_grass_tuft.manifest.json)
+- **Closeup preview (`1280×720` with `0.50 m` scale bar):** [triund_grass_tuft_closeup.png](assets/vegetation/triund_grass_tuft_closeup.png)
+
+| Variation Node | Habit Form | Dimensions `W × D × H (m)` | Height Above Ground (`m`) | Root Skirt (`m`) | Vertices | Triangles |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `Triund_Grass_01` | Low compact grazed turf tuft | `0.300 × 0.257 × 0.195` | `0.155` | `-0.040` | `208` | `158` |
+| `Triund_Grass_02` | Dense arching subalpine tussock + 1 culm | `0.358 × 0.341 × 0.335` | `0.295` | `-0.040` | `256` | `193` |
+| `Triund_Grass_03` | Taller rocky-margin clump + 3 seed culms | `0.335 × 0.328 × 0.365` | `0.325` | `-0.040` | `257` | `198` |
+| **Total (all 3)** | — | — | — | — | **`721`** | **`549`** |
+
+**Materials (Principled BSDF, `doubleSided: true` verified in glTF export, zero alpha-clip overdraw for `gl_compatibility`):**
+1. `Mat_Poa_Thatch` — persistent dried basal sheath collar & dry outer blades (`linear (0.205, 0.162, 0.090)`, `roughness = 0.90`).
+2. `Mat_Poa_Blade_Core` — deep alpine meadow green inner blades (`linear (0.105, 0.185, 0.068)`, `roughness = 0.76`).
+3. `Mat_Poa_Blade_Tip` — sun-warmed olive-green arching outer blades & culm stems (`linear (0.195, 0.265, 0.092)`, `roughness = 0.70`).
+4. `Mat_Poa_SeedHead` — warm tan-straw fruiting panicles (`linear (0.440, 0.365, 0.195)`, `roughness = 0.82`).
+
+### 12.3 Placement Recommendations & Limitations for Codex
+- **Where to scatter:** Scatter at higher density than the shrubs across `15%–42%` grassy ridge slopes, trailside earthen verges just outside the worn `1.9 m` tread (`> 1.05 m` lateral clearance from the trail centerline), and weathered rock pockets near *Cotoneaster* shrubs.
+- **Where to avoid:** Keep clear of the compacted central dirt footpath (`< 1.0 m` from trail centerline) and exposed bare rock ledges / near-vertical cliff drops (`> 55%` slope).
+- **Ground alignment & transform note:** Each variation mesh has local origin `(0, 0, 0)` at ground contact with a `-0.040 m` recessed basal thatch collar to prevent floating edges on slopes. As with `triund_shrub.glb`, node transforms space `Triund_Grass_01` (`X = -0.48 m`) and `Triund_Grass_03` (`X = +0.48 m`) side-by-side in the showcase file; extract each mesh resource directly (or zero node translation) when feeding `MultiMeshInstance3D` scatter nodes, with random yaw (`0°–360°`) and `0.85–1.25×` scale variation.
+- **Known limitations:** Grass blades are widened low-poly ribbons (`~1.7–1.9 cm` at base vs. `2–5 mm` botanically) using double-sided opaque shading with no wind-sway vertex colors or collision meshes.
+- **Reproduction command:**
+  ```bash
+  /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/vegetation/build_triund_grass_tuft.py
+  ```
+
+
+## 2027-01-01 15:34 IST — Codex grass integration
+
+Added deterministic MultiMesh grass placement along the trail, filtered by terrain slope and tread clearance. B toggles grass. Godot import and headless startup passed, with sandbox log and certificate warnings. Visual density remains to be reviewed.

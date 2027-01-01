@@ -1,0 +1,24 @@
+{
+  "name": "Soil and Rock Detail Textures (Tileable)",
+  "license": "Project-original procedural asset (CC0-compatible, no third-party textures)",
+  "generator_script": "assets/terrain/generate_detail_textures.py",
+  "resolution_px": [
+    512,
+    512
+  ],
+  "tile_world_scale_m": 2.0,
+  "recommended_godot_uv1_scale_on_200m_terrain": [
+    100.0,
+    100.0,
+    1.0
+  ],
+  "normal_convention": "OpenGL tangent-space (+X right, +Y up, +Z out; compatible with Godot StandardMaterial3D)",
+  "roughness_range": [
+    0.82,
+    0.957
+  ],
+  "files": {
+    "normal_map": "assets/terrain/detail_soil_rock_normal.png",
+    "roughness_map": "assets/terrain/detail_soil_rock_roughness.png"
+  }
+}

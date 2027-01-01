@@ -1,0 +1,163 @@
+{
+  "species": "Poa alpina (subalpine tussock grass form)",
+  "common_name": "Alpine Meadow-Grass / Triund Tussock Turf",
+  "unit": "metres",
+  "up_axis": "+Y (glTF export_yup=True)",
+  "blend_file": "assets/vegetation/triund_grass_tuft.blend",
+  "glb_file": "assets/vegetation/triund_grass_tuft.glb",
+  "preview_image": "assets/vegetation/triund_grass_tuft_closeup.png",
+  "scale_bar_in_preview_m": 0.5,
+  "total_vertices": 721,
+  "total_triangles": 549,
+  "materials": [
+    {
+      "name": "Mat_Poa_Thatch",
+      "base_color_linear": [
+        0.205,
+        0.162,
+        0.09
+      ],
+      "roughness": 0.9,
+      "double_sided": true
+    },
+    {
+      "name": "Mat_Poa_Blade_Core",
+      "base_color_linear": [
+        0.105,
+        0.185,
+        0.068
+      ],
+      "roughness": 0.76,
+      "double_sided": true
+    },
+    {
+      "name": "Mat_Poa_Blade_Tip",
+      "base_color_linear": [
+        0.195,
+        0.265,
+        0.092
+      ],
+      "roughness": 0.7,
+      "double_sided": true
+    },
+    {
+      "name": "Mat_Poa_SeedHead",
+      "base_color_linear": [
+        0.44,
+        0.365,
+        0.195
+      ],
+      "roughness": 0.82,
+      "double_sided": true
+    }
+  ],
+  "variations": [
+    {
+      "name": "Triund_Grass_01",
+      "mesh_name": "Triund_Grass_01_Mesh",
+      "scene_location_m": [
+        -0.48,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 208,
+      "triangle_count": 158,
+      "local_bounds_min_m": [
+        -0.156,
+        -0.122,
+        -0.04
+      ],
+      "local_bounds_max_m": [
+        0.144,
+        0.135,
+        0.155
+      ],
+      "dimensions_m": [
+        0.3,
+        0.257,
+        0.195
+      ],
+      "height_above_ground_m": 0.155,
+      "root_skirt_depth_m": 0.04,
+      "materials_used": [
+        "Mat_Poa_Thatch",
+        "Mat_Poa_Blade_Core",
+        "Mat_Poa_Blade_Tip",
+        "Mat_Poa_SeedHead"
+      ]
+    },
+    {
+      "name": "Triund_Grass_02",
+      "mesh_name": "Triund_Grass_02_Mesh",
+      "scene_location_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 256,
+      "triangle_count": 193,
+      "local_bounds_min_m": [
+        -0.175,
+        -0.184,
+        -0.04
+      ],
+      "local_bounds_max_m": [
+        0.183,
+        0.156,
+        0.295
+      ],
+      "dimensions_m": [
+        0.358,
+        0.341,
+        0.335
+      ],
+      "height_above_ground_m": 0.295,
+      "root_skirt_depth_m": 0.04,
+      "materials_used": [
+        "Mat_Poa_Thatch",
+        "Mat_Poa_Blade_Core",
+        "Mat_Poa_Blade_Tip",
+        "Mat_Poa_SeedHead"
+      ]
+    },
+    {
+      "name": "Triund_Grass_03",
+      "mesh_name": "Triund_Grass_03_Mesh",
+      "scene_location_m": [
+        0.48,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 257,
+      "triangle_count": 198,
+      "local_bounds_min_m": [
+        -0.165,
+        -0.162,
+        -0.04
+      ],
+      "local_bounds_max_m": [
+        0.17,
+        0.166,
+        0.325
+      ],
+      "dimensions_m": [
+        0.335,
+        0.328,
+        0.365
+      ],
+      "height_above_ground_m": 0.325,
+      "root_skirt_depth_m": 0.04,
+      "materials_used": [
+        "Mat_Poa_Thatch",
+        "Mat_Poa_Blade_Core",
+        "Mat_Poa_Blade_Tip",
+        "Mat_Poa_SeedHead"
+      ]
+    }
+  ],
+  "placement_notes": {
+    "target_surface": "Grassy ridge slopes (15%-42% grade), trailside earth verge outside active worn tread (>1.05 m lateral clearance from centerline), and rocky slate crevices around Cotoneaster shrubs.",
+    "avoid": "Worn dirt centerline (within ~1.0 m of trail axis) and bare steep cliff faces (>55% slope).",
+    "grounding": "Local origin Z=0.0 aligns to ground contact; -0.040 m basal thatch collar prevents floating edges on uneven slopes."
+  }
+}

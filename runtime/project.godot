@@ -1,0 +1,12 @@
+config_version=5
+
+[application]
+config/name="Trekking movement prototype"
+run/main_scene="res://course.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+
+[physics]
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"

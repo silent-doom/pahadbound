@@ -1,0 +1,934 @@
+{
+  "asset": "assets/characters/hiker_character.glb",
+  "blender_source": "assets/characters/hiker_character.blend",
+  "generator_script": "assets/characters/build_hiker_character.py",
+  "extractor_script": "assets/characters/extract_gait_contacts.py",
+  "clip_names": {
+    "blender_action": "Walk_Loop",
+    "godot_animation_player": "Walk"
+  },
+  "timing": {
+    "fps": 24.0,
+    "frame_start": 0,
+    "frame_end": 32,
+    "cycle_frames": 32,
+    "clip_duration_s": 1.3333,
+    "in_place": true,
+    "root_motion": false,
+    "nominal_stride_length_m": 1.3019,
+    "nominal_walk_speed_mps": 0.9764
+  },
+  "coordinate_conventions": {
+    "blender_character_space": {
+      "axes": "+X right-left lateral (left foot at +X), -Y forward, +Z up",
+      "origin": "Ground plane at character center (0, 0, 0) in A_TPose"
+    },
+    "gltf_raw_space": {
+      "axes": "+X left, +Y up, +Z forward",
+      "origin": "(0, 0, 0) at feet"
+    },
+    "godot_runtime_space": {
+      "note": "With model.rotation.y = PI under CharacterBody3D as in runtime/hiker_visual.gd",
+      "axes": "+X right, +Y up, -Z forward"
+    }
+  },
+  "skeleton_bones": {
+    "root": "root",
+    "hips": "DEF-hips",
+    "left_leg": [
+      "DEF-thigh.L",
+      "DEF-shin.L",
+      "DEF-foot.L",
+      "DEF-toe.L"
+    ],
+    "right_leg": [
+      "DEF-thigh.R",
+      "DEF-shin.R",
+      "DEF-foot.R",
+      "DEF-toe.R"
+    ]
+  },
+  "foot_sole_offsets": {
+    "left": {
+      "foot_bone": "DEF-foot.L",
+      "toe_bone": "DEF-toe.L",
+      "tpose_foot_bone_head_char_space_m": [
+        0.0852,
+        0.0343,
+        0.0992
+      ],
+      "tpose_toe_bone_head_char_space_m": [
+        0.0852,
+        -0.1083,
+        0.0145
+      ],
+      "tpose_sole_min_z_char_space_m": 0.0004,
+      "sole_below_foot_bone_char_space_m": [
+        0.0073,
+        -0.0829,
+        -0.0988
+      ],
+      "sole_point_in_foot_bone_space_m": [
+        0.0074,
+        0.1217,
+        0.0426
+      ],
+      "heel_y_char_space_m": 0.0877,
+      "toe_y_char_space_m": -0.1845
+    },
+    "right": {
+      "foot_bone": "DEF-foot.R",
+      "toe_bone": "DEF-toe.R",
+      "tpose_foot_bone_head_char_space_m": [
+        -0.0852,
+        0.0343,
+        0.0992
+      ],
+      "tpose_toe_bone_head_char_space_m": [
+        -0.0852,
+        -0.1083,
+        0.0145
+      ],
+      "tpose_sole_min_z_char_space_m": 0.0004,
+      "sole_below_foot_bone_char_space_m": [
+        -0.0073,
+        -0.0829,
+        -0.0988
+      ],
+      "sole_point_in_foot_bone_space_m": [
+        -0.0073,
+        0.1217,
+        0.0426
+      ],
+      "heel_y_char_space_m": 0.0877,
+      "toe_y_char_space_m": -0.1845
+    }
+  },
+  "contact_phases": {
+    "left": {
+      "heel_strike_frame": 31,
+      "heel_strike_phase": 0.9688,
+      "flat_contact_frames": [
+        3,
+        9
+      ],
+      "flat_contact_phase_range": [
+        0.0938,
+        0.2812
+      ],
+      "toe_off_frame": 20,
+      "toe_off_phase": 0.625,
+      "swing_frames": [
+        21,
+        30
+      ],
+      "swing_phase_range": [
+        0.6562,
+        0.9375
+      ],
+      "duty_factor": 0.6875,
+      "sole_min_z_m": -0.0253,
+      "sole_max_clearance_m": 0.0909,
+      "max_ground_penetration_m": 0.0253,
+      "flat_contact_sweep_speed_mps": 0.9636,
+      "flat_contact_speed_deviation_from_nominal_mps": 0.1268,
+      "terminal_stance_toe_sweep_speed_mps": 0.8243
+    },
+    "right": {
+      "heel_strike_frame": 15,
+      "heel_strike_phase": 0.4688,
+      "flat_contact_frames": [
+        19,
+        25
+      ],
+      "flat_contact_phase_range": [
+        0.5938,
+        0.7812
+      ],
+      "toe_off_frame": 5,
+      "toe_off_phase": 0.1562,
+      "swing_frames": [
+        6,
+        14
+      ],
+      "swing_phase_range": [
+        0.1875,
+        0.4375
+      ],
+      "duty_factor": 0.7188,
+      "sole_min_z_m": -0.0068,
+      "sole_max_clearance_m": 0.0808,
+      "max_ground_penetration_m": 0.0068,
+      "flat_contact_sweep_speed_mps": 1.0396,
+      "flat_contact_speed_deviation_from_nominal_mps": 0.106,
+      "terminal_stance_toe_sweep_speed_mps": 0.5848
+    }
+  },
+  "contact_detection_threshold_m": 0.015,
+  "limitations": [
+    "Walk_Loop is an authored in-place gait clip with cyclic stance foot sweep; stance sweep speed varies slightly over the contact phase (see max_stance_speed_deviation_from_nominal_mps), so minor foot sliding (~few cm) occurs when played at constant linear CharacterBody3D velocity without foot-locking IK.",
+    "Lowest foot mesh vertices dip below Z=0 during stance/push-off (max_ground_penetration_m ~0.025 m). Runtime foot IK raycasts should clamp DEF-foot.L/.R target height to terrain_surface_y + sole_below_foot_bone_m.",
+    "Contact windows are derived geometrically from mesh sole height <= 0.015 m rather than force-plate data; adjust contact_detection_threshold_m or phase transitions by +/-1 frame if IK blending requires earlier lock."
+  ],
+  "per_frame_samples": [
+    {
+      "frame": 0,
+      "phase": 0.0,
+      "time_s": 0.0,
+      "left": {
+        "sole_min_z_m": -0.0045,
+        "heel_min_z_m": -0.0045,
+        "toe_min_z_m": 0.0648,
+        "foot_head_forward_m": 0.2554,
+        "foot_head_z_m": 0.0992,
+        "toe_head_forward_m": 0.4207,
+        "toe_head_z_m": 0.0861
+      },
+      "right": {
+        "sole_min_z_m": 0.0004,
+        "heel_min_z_m": 0.0382,
+        "toe_min_z_m": 0.0004,
+        "foot_head_forward_m": -0.3816,
+        "foot_head_z_m": 0.1693,
+        "toe_head_forward_m": -0.3162,
+        "toe_head_z_m": 0.017
+      }
+    },
+    {
+      "frame": 1,
+      "phase": 0.0312,
+      "time_s": 0.0417,
+      "left": {
+        "sole_min_z_m": -0.0027,
+        "heel_min_z_m": -0.0027,
+        "toe_min_z_m": 0.0532,
+        "foot_head_forward_m": 0.2135,
+        "foot_head_z_m": 0.0989,
+        "toe_head_forward_m": 0.3773,
+        "toe_head_z_m": 0.0733
+      },
+      "right": {
+        "sole_min_z_m": 0.0015,
+        "heel_min_z_m": 0.0375,
+        "toe_min_z_m": 0.0015,
+        "foot_head_forward_m": -0.3988,
+        "foot_head_z_m": 0.168,
+        "toe_head_forward_m": -0.3269,
+        "toe_head_z_m": 0.0186
+      }
+    },
+    {
+      "frame": 2,
+      "phase": 0.0625,
+      "time_s": 0.0833,
+      "left": {
+        "sole_min_z_m": -0.0015,
+        "heel_min_z_m": -0.0015,
+        "toe_min_z_m": 0.0314,
+        "foot_head_forward_m": 0.1715,
+        "foot_head_z_m": 0.099,
+        "toe_head_forward_m": 0.3296,
+        "toe_head_z_m": 0.0487
+      },
+      "right": {
+        "sole_min_z_m": -0.0015,
+        "heel_min_z_m": 0.0488,
+        "toe_min_z_m": -0.0015,
+        "foot_head_forward_m": -0.4006,
+        "foot_head_z_m": 0.1688,
+        "toe_head_forward_m": -0.3195,
+        "toe_head_z_m": 0.0242
+      }
+    },
+    {
+      "frame": 3,
+      "phase": 0.0938,
+      "time_s": 0.125,
+      "left": {
+        "sole_min_z_m": 0.0008,
+        "heel_min_z_m": 0.0008,
+        "toe_min_z_m": 0.0109,
+        "foot_head_forward_m": 0.1296,
+        "foot_head_z_m": 0.0991,
+        "toe_head_forward_m": 0.2782,
+        "toe_head_z_m": 0.0254
+      },
+      "right": {
+        "sole_min_z_m": -0.0068,
+        "heel_min_z_m": 0.0611,
+        "toe_min_z_m": -0.0068,
+        "foot_head_forward_m": -0.3928,
+        "foot_head_z_m": 0.1804,
+        "toe_head_forward_m": -0.3112,
+        "toe_head_z_m": 0.0361
+      }
+    },
+    {
+      "frame": 4,
+      "phase": 0.125,
+      "time_s": 0.1667,
+      "left": {
+        "sole_min_z_m": 0.0004,
+        "heel_min_z_m": 0.0027,
+        "toe_min_z_m": 0.0004,
+        "foot_head_forward_m": 0.0877,
+        "foot_head_z_m": 0.0992,
+        "toe_head_forward_m": 0.2303,
+        "toe_head_z_m": 0.0145
+      },
+      "right": {
+        "sole_min_z_m": -0.0018,
+        "heel_min_z_m": 0.0795,
+        "toe_min_z_m": -0.0018,
+        "foot_head_forward_m": -0.3651,
+        "foot_head_z_m": 0.2121,
+        "toe_head_forward_m": -0.3033,
+        "toe_head_z_m": 0.0582
+      }
+    },
+    {
+      "frame": 5,
+      "phase": 0.1562,
+      "time_s": 0.2083,
+      "left": {
+        "sole_min_z_m": 0.0002,
+        "heel_min_z_m": 0.0026,
+        "toe_min_z_m": 0.0002,
+        "foot_head_forward_m": 0.0458,
+        "foot_head_z_m": 0.099,
+        "toe_head_forward_m": 0.1884,
+        "toe_head_z_m": 0.0143
+      },
+      "right": {
+        "sole_min_z_m": 0.0146,
+        "heel_min_z_m": 0.0603,
+        "toe_min_z_m": 0.0146,
+        "foot_head_forward_m": -0.3167,
+        "foot_head_z_m": 0.2524,
+        "toe_head_forward_m": -0.2929,
+        "toe_head_z_m": 0.0883
+      }
+    },
+    {
+      "frame": 6,
+      "phase": 0.1875,
+      "time_s": 0.25,
+      "left": {
+        "sole_min_z_m": 0.0001,
+        "heel_min_z_m": 0.0025,
+        "toe_min_z_m": 0.0001,
+        "foot_head_forward_m": 0.0039,
+        "foot_head_z_m": 0.0989,
+        "toe_head_forward_m": 0.1465,
+        "toe_head_z_m": 0.0142
+      },
+      "right": {
+        "sole_min_z_m": 0.0403,
+        "heel_min_z_m": 0.0403,
+        "toe_min_z_m": 0.0641,
+        "foot_head_forward_m": -0.2628,
+        "foot_head_z_m": 0.2881,
+        "toe_head_forward_m": -0.2732,
+        "toe_head_z_m": 0.1225
+      }
+    },
+    {
+      "frame": 7,
+      "phase": 0.2188,
+      "time_s": 0.2917,
+      "left": {
+        "sole_min_z_m": 0.0002,
+        "heel_min_z_m": 0.0039,
+        "toe_min_z_m": 0.0002,
+        "foot_head_forward_m": -0.0373,
+        "foot_head_z_m": 0.1003,
+        "toe_head_forward_m": 0.1045,
+        "toe_head_z_m": 0.0143
+      },
+      "right": {
+        "sole_min_z_m": 0.0655,
+        "heel_min_z_m": 0.0655,
+        "toe_min_z_m": 0.071,
+        "foot_head_forward_m": -0.2038,
+        "foot_head_z_m": 0.3138,
+        "toe_head_forward_m": -0.2384,
+        "toe_head_z_m": 0.1516
+      }
+    },
+    {
+      "frame": 8,
+      "phase": 0.25,
+      "time_s": 0.3333,
+      "left": {
+        "sole_min_z_m": 0.0006,
+        "heel_min_z_m": 0.0094,
+        "toe_min_z_m": 0.0006,
+        "foot_head_forward_m": -0.0759,
+        "foot_head_z_m": 0.1059,
+        "toe_head_forward_m": 0.0625,
+        "toe_head_z_m": 0.0147
+      },
+      "right": {
+        "sole_min_z_m": 0.078,
+        "heel_min_z_m": 0.078,
+        "toe_min_z_m": 0.078,
+        "foot_head_forward_m": -0.1386,
+        "foot_head_z_m": 0.325,
+        "toe_head_forward_m": -0.183,
+        "toe_head_z_m": 0.1653
+      }
+    },
+    {
+      "frame": 9,
+      "phase": 0.2812,
+      "time_s": 0.375,
+      "left": {
+        "sole_min_z_m": 0.0006,
+        "heel_min_z_m": 0.0164,
+        "toe_min_z_m": 0.0006,
+        "foot_head_forward_m": -0.1113,
+        "foot_head_z_m": 0.1152,
+        "toe_head_forward_m": 0.0206,
+        "toe_head_z_m": 0.0147
+      },
+      "right": {
+        "sole_min_z_m": 0.0666,
+        "heel_min_z_m": 0.0666,
+        "toe_min_z_m": 0.0839,
+        "foot_head_forward_m": -0.0652,
+        "foot_head_z_m": 0.3154,
+        "toe_head_forward_m": -0.0919,
+        "toe_head_z_m": 0.1517
+      }
+    },
+    {
+      "frame": 10,
+      "phase": 0.3125,
+      "time_s": 0.4167,
+      "left": {
+        "sole_min_z_m": 0.0007,
+        "heel_min_z_m": 0.0256,
+        "toe_min_z_m": 0.0007,
+        "foot_head_forward_m": -0.1442,
+        "foot_head_z_m": 0.1262,
+        "toe_head_forward_m": -0.0213,
+        "toe_head_z_m": 0.0149
+      },
+      "right": {
+        "sole_min_z_m": 0.0516,
+        "heel_min_z_m": 0.0908,
+        "toe_min_z_m": 0.0516,
+        "foot_head_forward_m": 0.0105,
+        "foot_head_z_m": 0.2929,
+        "toe_head_forward_m": 0.0256,
+        "toe_head_z_m": 0.1277
+      }
+    },
+    {
+      "frame": 11,
+      "phase": 0.3438,
+      "time_s": 0.4583,
+      "left": {
+        "sole_min_z_m": 0.001,
+        "heel_min_z_m": 0.0338,
+        "toe_min_z_m": 0.001,
+        "foot_head_forward_m": -0.175,
+        "foot_head_z_m": 0.1378,
+        "toe_head_forward_m": -0.0633,
+        "toe_head_z_m": 0.0153
+      },
+      "right": {
+        "sole_min_z_m": 0.0524,
+        "heel_min_z_m": 0.1289,
+        "toe_min_z_m": 0.0524,
+        "foot_head_forward_m": 0.0831,
+        "foot_head_z_m": 0.2607,
+        "toe_head_forward_m": 0.1514,
+        "toe_head_z_m": 0.1096
+      }
+    },
+    {
+      "frame": 12,
+      "phase": 0.375,
+      "time_s": 0.5,
+      "left": {
+        "sole_min_z_m": 0.0016,
+        "heel_min_z_m": 0.04,
+        "toe_min_z_m": 0.0016,
+        "foot_head_forward_m": -0.2045,
+        "foot_head_z_m": 0.1487,
+        "toe_head_forward_m": -0.1052,
+        "toe_head_z_m": 0.0159
+      },
+      "right": {
+        "sole_min_z_m": 0.0728,
+        "heel_min_z_m": 0.1206,
+        "toe_min_z_m": 0.0728,
+        "foot_head_forward_m": 0.1464,
+        "foot_head_z_m": 0.2219,
+        "toe_head_forward_m": 0.2623,
+        "toe_head_z_m": 0.1033
+      }
+    },
+    {
+      "frame": 13,
+      "phase": 0.4062,
+      "time_s": 0.5417,
+      "left": {
+        "sole_min_z_m": 0.0012,
+        "heel_min_z_m": 0.0379,
+        "toe_min_z_m": 0.0012,
+        "foot_head_forward_m": -0.2341,
+        "foot_head_z_m": 0.1573,
+        "toe_head_forward_m": -0.1471,
+        "toe_head_z_m": 0.0162
+      },
+      "right": {
+        "sole_min_z_m": 0.0808,
+        "heel_min_z_m": 0.0808,
+        "toe_min_z_m": 0.0852,
+        "foot_head_forward_m": 0.1933,
+        "foot_head_z_m": 0.1784,
+        "toe_head_forward_m": 0.3389,
+        "toe_head_z_m": 0.099
+      }
+    },
+    {
+      "frame": 14,
+      "phase": 0.4375,
+      "time_s": 0.5833,
+      "left": {
+        "sole_min_z_m": 0.0007,
+        "heel_min_z_m": 0.0369,
+        "toe_min_z_m": 0.0007,
+        "foot_head_forward_m": -0.2653,
+        "foot_head_z_m": 0.1637,
+        "toe_head_forward_m": -0.1891,
+        "toe_head_z_m": 0.0165
+      },
+      "right": {
+        "sole_min_z_m": 0.038,
+        "heel_min_z_m": 0.038,
+        "toe_min_z_m": 0.0766,
+        "foot_head_forward_m": 0.2285,
+        "foot_head_z_m": 0.139,
+        "toe_head_forward_m": 0.3883,
+        "toe_head_z_m": 0.0946
+      }
+    },
+    {
+      "frame": 15,
+      "phase": 0.4688,
+      "time_s": 0.625,
+      "left": {
+        "sole_min_z_m": 0.0004,
+        "heel_min_z_m": 0.037,
+        "toe_min_z_m": 0.0004,
+        "foot_head_forward_m": -0.2996,
+        "foot_head_z_m": 0.1677,
+        "toe_head_forward_m": -0.231,
+        "toe_head_z_m": 0.0168
+      },
+      "right": {
+        "sole_min_z_m": 0.0078,
+        "heel_min_z_m": 0.0078,
+        "toe_min_z_m": 0.0696,
+        "foot_head_forward_m": 0.2525,
+        "foot_head_z_m": 0.1106,
+        "toe_head_forward_m": 0.4171,
+        "toe_head_z_m": 0.0902
+      }
+    },
+    {
+      "frame": 16,
+      "phase": 0.5,
+      "time_s": 0.6667,
+      "left": {
+        "sole_min_z_m": 0.0004,
+        "heel_min_z_m": 0.0382,
+        "toe_min_z_m": 0.0004,
+        "foot_head_forward_m": -0.3383,
+        "foot_head_z_m": 0.1693,
+        "toe_head_forward_m": -0.2729,
+        "toe_head_z_m": 0.017
+      },
+      "right": {
+        "sole_min_z_m": -0.005,
+        "heel_min_z_m": -0.005,
+        "toe_min_z_m": 0.0669,
+        "foot_head_forward_m": 0.2627,
+        "foot_head_z_m": 0.0992,
+        "toe_head_forward_m": 0.4282,
+        "toe_head_z_m": 0.0884
+      }
+    },
+    {
+      "frame": 17,
+      "phase": 0.5312,
+      "time_s": 0.7083,
+      "left": {
+        "sole_min_z_m": -0.0023,
+        "heel_min_z_m": 0.0366,
+        "toe_min_z_m": -0.0023,
+        "foot_head_forward_m": -0.3475,
+        "foot_head_z_m": 0.1678,
+        "toe_head_forward_m": -0.2812,
+        "toe_head_z_m": 0.0159
+      },
+      "right": {
+        "sole_min_z_m": -0.003,
+        "heel_min_z_m": -0.003,
+        "toe_min_z_m": 0.0548,
+        "foot_head_forward_m": 0.2176,
+        "foot_head_z_m": 0.0988,
+        "toe_head_forward_m": 0.3818,
+        "toe_head_z_m": 0.0751
+      }
+    },
+    {
+      "frame": 18,
+      "phase": 0.5625,
+      "time_s": 0.75,
+      "left": {
+        "sole_min_z_m": -0.017,
+        "heel_min_z_m": 0.0392,
+        "toe_min_z_m": -0.017,
+        "foot_head_forward_m": -0.3663,
+        "foot_head_z_m": 0.1712,
+        "toe_head_forward_m": -0.3023,
+        "toe_head_z_m": 0.0182
+      },
+      "right": {
+        "sole_min_z_m": -0.0017,
+        "heel_min_z_m": -0.0017,
+        "toe_min_z_m": 0.0324,
+        "foot_head_forward_m": 0.1725,
+        "foot_head_z_m": 0.0989,
+        "toe_head_forward_m": 0.3309,
+        "toe_head_z_m": 0.0498
+      }
+    },
+    {
+      "frame": 19,
+      "phase": 0.5938,
+      "time_s": 0.7917,
+      "left": {
+        "sole_min_z_m": -0.0253,
+        "heel_min_z_m": 0.0348,
+        "toe_min_z_m": -0.0253,
+        "foot_head_forward_m": -0.3831,
+        "foot_head_z_m": 0.1897,
+        "toe_head_forward_m": -0.3316,
+        "toe_head_z_m": 0.0321
+      },
+      "right": {
+        "sole_min_z_m": 0.0007,
+        "heel_min_z_m": 0.0007,
+        "toe_min_z_m": 0.0112,
+        "foot_head_forward_m": 0.1274,
+        "foot_head_z_m": 0.099,
+        "toe_head_forward_m": 0.2762,
+        "toe_head_z_m": 0.0257
+      }
+    },
+    {
+      "frame": 20,
+      "phase": 0.625,
+      "time_s": 0.8333,
+      "left": {
+        "sole_min_z_m": -0.0125,
+        "heel_min_z_m": 0.0339,
+        "toe_min_z_m": -0.0125,
+        "foot_head_forward_m": -0.3778,
+        "foot_head_z_m": 0.2266,
+        "toe_head_forward_m": -0.3572,
+        "toe_head_z_m": 0.0621
+      },
+      "right": {
+        "sole_min_z_m": 0.0004,
+        "heel_min_z_m": 0.0027,
+        "toe_min_z_m": 0.0004,
+        "foot_head_forward_m": 0.0823,
+        "foot_head_z_m": 0.0992,
+        "toe_head_forward_m": 0.2249,
+        "toe_head_z_m": 0.0145
+      }
+    },
+    {
+      "frame": 21,
+      "phase": 0.6562,
+      "time_s": 0.875,
+      "left": {
+        "sole_min_z_m": 0.0174,
+        "heel_min_z_m": 0.0174,
+        "toe_min_z_m": 0.0341,
+        "foot_head_forward_m": -0.3383,
+        "foot_head_z_m": 0.266,
+        "toe_head_forward_m": -0.3567,
+        "toe_head_z_m": 0.1012
+      },
+      "right": {
+        "sole_min_z_m": 0.0002,
+        "heel_min_z_m": 0.0026,
+        "toe_min_z_m": 0.0002,
+        "foot_head_forward_m": 0.0373,
+        "foot_head_z_m": 0.099,
+        "toe_head_forward_m": 0.1799,
+        "toe_head_z_m": 0.0143
+      }
+    },
+    {
+      "frame": 22,
+      "phase": 0.6875,
+      "time_s": 0.9167,
+      "left": {
+        "sole_min_z_m": 0.0517,
+        "heel_min_z_m": 0.0614,
+        "toe_min_z_m": 0.0517,
+        "foot_head_forward_m": -0.282,
+        "foot_head_z_m": 0.2984,
+        "toe_head_forward_m": -0.3283,
+        "toe_head_z_m": 0.1391
+      },
+      "right": {
+        "sole_min_z_m": 0.0,
+        "heel_min_z_m": 0.0024,
+        "toe_min_z_m": 0.0,
+        "foot_head_forward_m": -0.0077,
+        "foot_head_z_m": 0.0988,
+        "toe_head_forward_m": 0.1348,
+        "toe_head_z_m": 0.0141
+      }
+    },
+    {
+      "frame": 23,
+      "phase": 0.7188,
+      "time_s": 0.9583,
+      "left": {
+        "sole_min_z_m": 0.0788,
+        "heel_min_z_m": 0.154,
+        "toe_min_z_m": 0.0788,
+        "foot_head_forward_m": -0.214,
+        "foot_head_z_m": 0.3208,
+        "toe_head_forward_m": -0.2768,
+        "toe_head_z_m": 0.1673
+      },
+      "right": {
+        "sole_min_z_m": 0.0001,
+        "heel_min_z_m": 0.0038,
+        "toe_min_z_m": 0.0001,
+        "foot_head_forward_m": -0.0521,
+        "foot_head_z_m": 0.1002,
+        "toe_head_forward_m": 0.0897,
+        "toe_head_z_m": 0.0142
+      }
+    },
+    {
+      "frame": 24,
+      "phase": 0.75,
+      "time_s": 1.0,
+      "left": {
+        "sole_min_z_m": 0.0909,
+        "heel_min_z_m": 0.2004,
+        "toe_min_z_m": 0.0909,
+        "foot_head_forward_m": -0.1386,
+        "foot_head_z_m": 0.3304,
+        "toe_head_forward_m": -0.2073,
+        "toe_head_z_m": 0.1795
+      },
+      "right": {
+        "sole_min_z_m": 0.0006,
+        "heel_min_z_m": 0.0094,
+        "toe_min_z_m": 0.0006,
+        "foot_head_forward_m": -0.0939,
+        "foot_head_z_m": 0.1059,
+        "toe_head_forward_m": 0.0446,
+        "toe_head_z_m": 0.0147
+      }
+    },
+    {
+      "frame": 25,
+      "phase": 0.7812,
+      "time_s": 1.0417,
+      "left": {
+        "sole_min_z_m": 0.0747,
+        "heel_min_z_m": 0.0841,
+        "toe_min_z_m": 0.0747,
+        "foot_head_forward_m": -0.0601,
+        "foot_head_z_m": 0.321,
+        "toe_head_forward_m": -0.1087,
+        "toe_head_z_m": 0.1624
+      },
+      "right": {
+        "sole_min_z_m": 0.0006,
+        "heel_min_z_m": 0.0164,
+        "toe_min_z_m": 0.0006,
+        "foot_head_forward_m": -0.1325,
+        "foot_head_z_m": 0.1152,
+        "toe_head_forward_m": -0.0005,
+        "toe_head_z_m": 0.0147
+      }
+    },
+    {
+      "frame": 26,
+      "phase": 0.8125,
+      "time_s": 1.0833,
+      "left": {
+        "sole_min_z_m": 0.053,
+        "heel_min_z_m": 0.0622,
+        "toe_min_z_m": 0.053,
+        "foot_head_forward_m": 0.0161,
+        "foot_head_z_m": 0.2988,
+        "toe_head_forward_m": 0.0162,
+        "toe_head_z_m": 0.133
+      },
+      "right": {
+        "sole_min_z_m": 0.0007,
+        "heel_min_z_m": 0.0256,
+        "toe_min_z_m": 0.0007,
+        "foot_head_forward_m": -0.1685,
+        "foot_head_z_m": 0.1262,
+        "toe_head_forward_m": -0.0456,
+        "toe_head_z_m": 0.0149
+      }
+    },
+    {
+      "frame": 27,
+      "phase": 0.8438,
+      "time_s": 1.125,
+      "left": {
+        "sole_min_z_m": 0.0532,
+        "heel_min_z_m": 0.1342,
+        "toe_min_z_m": 0.0532,
+        "foot_head_forward_m": 0.0865,
+        "foot_head_z_m": 0.2667,
+        "toe_head_forward_m": 0.1487,
+        "toe_head_z_m": 0.113
+      },
+      "right": {
+        "sole_min_z_m": 0.001,
+        "heel_min_z_m": 0.0338,
+        "toe_min_z_m": 0.001,
+        "foot_head_forward_m": -0.2025,
+        "foot_head_z_m": 0.1378,
+        "toe_head_forward_m": -0.0907,
+        "toe_head_z_m": 0.0153
+      }
+    },
+    {
+      "frame": 28,
+      "phase": 0.875,
+      "time_s": 1.1667,
+      "left": {
+        "sole_min_z_m": 0.0783,
+        "heel_min_z_m": 0.126,
+        "toe_min_z_m": 0.0783,
+        "foot_head_forward_m": 0.1464,
+        "foot_head_z_m": 0.2274,
+        "toe_head_forward_m": 0.2623,
+        "toe_head_z_m": 0.1088
+      },
+      "right": {
+        "sole_min_z_m": 0.0016,
+        "heel_min_z_m": 0.04,
+        "toe_min_z_m": 0.0016,
+        "foot_head_forward_m": -0.2351,
+        "foot_head_z_m": 0.1487,
+        "toe_head_forward_m": -0.1358,
+        "toe_head_z_m": 0.0159
+      }
+    },
+    {
+      "frame": 29,
+      "phase": 0.9062,
+      "time_s": 1.2083,
+      "left": {
+        "sole_min_z_m": 0.0847,
+        "heel_min_z_m": 0.0847,
+        "toe_min_z_m": 0.0907,
+        "foot_head_forward_m": 0.1905,
+        "foot_head_z_m": 0.1824,
+        "toe_head_forward_m": 0.337,
+        "toe_head_z_m": 0.1047
+      },
+      "right": {
+        "sole_min_z_m": 0.0012,
+        "heel_min_z_m": 0.0379,
+        "toe_min_z_m": 0.0012,
+        "foot_head_forward_m": -0.2679,
+        "foot_head_z_m": 0.1573,
+        "toe_head_forward_m": -0.1809,
+        "toe_head_z_m": 0.0162
+      }
+    },
+    {
+      "frame": 30,
+      "phase": 0.9375,
+      "time_s": 1.25,
+      "left": {
+        "sole_min_z_m": 0.0404,
+        "heel_min_z_m": 0.0404,
+        "toe_min_z_m": 0.0797,
+        "foot_head_forward_m": 0.2235,
+        "foot_head_z_m": 0.1413,
+        "toe_head_forward_m": 0.3835,
+        "toe_head_z_m": 0.0978
+      },
+      "right": {
+        "sole_min_z_m": 0.0007,
+        "heel_min_z_m": 0.0369,
+        "toe_min_z_m": 0.0007,
+        "foot_head_forward_m": -0.3023,
+        "foot_head_z_m": 0.1637,
+        "toe_head_forward_m": -0.226,
+        "toe_head_z_m": 0.0165
+      }
+    },
+    {
+      "frame": 31,
+      "phase": 0.9688,
+      "time_s": 1.2917,
+      "left": {
+        "sole_min_z_m": 0.0089,
+        "heel_min_z_m": 0.0089,
+        "toe_min_z_m": 0.0695,
+        "foot_head_forward_m": 0.2458,
+        "foot_head_z_m": 0.1114,
+        "toe_head_forward_m": 0.4103,
+        "toe_head_z_m": 0.09
+      },
+      "right": {
+        "sole_min_z_m": 0.0003,
+        "heel_min_z_m": 0.0369,
+        "toe_min_z_m": 0.0003,
+        "foot_head_forward_m": -0.3397,
+        "foot_head_z_m": 0.1676,
+        "toe_head_forward_m": -0.2711,
+        "toe_head_z_m": 0.0167
+      }
+    },
+    {
+      "frame": 32,
+      "phase": 1.0,
+      "time_s": 1.3333,
+      "left": {
+        "sole_min_z_m": -0.0045,
+        "heel_min_z_m": -0.0045,
+        "toe_min_z_m": 0.0648,
+        "foot_head_forward_m": 0.2554,
+        "foot_head_z_m": 0.0992,
+        "toe_head_forward_m": 0.4207,
+        "toe_head_z_m": 0.0861
+      },
+      "right": {
+        "sole_min_z_m": 0.0004,
+        "heel_min_z_m": 0.0382,
+        "toe_min_z_m": 0.0004,
+        "foot_head_forward_m": -0.3816,
+        "foot_head_z_m": 0.1693,
+        "toe_head_forward_m": -0.3162,
+        "toe_head_z_m": 0.017
+      }
+    }
+  ]
+}

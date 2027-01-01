@@ -1,0 +1,13 @@
+#pragma once
+#include "trek_effort.hpp"
+
+// Call from an Unreal character component after converting engine units.
+// Grade is signed rise divided by horizontal run in the travel direction.
+struct FTrekEffortAdapter {
+    static double SpeedCmPerSecond(double grade, double loadKg, double bodyKg, double fatigue) {
+        return trek::walking_speed(grade, loadKg, bodyKg, fatigue) * 100.0;
+    }
+    static double NextFatigue(double current, double dtSeconds, bool moving, double grade, double loadKg) {
+        return trek::next_fatigue(current, dtSeconds, moving, grade, loadKg);
+    }
+};

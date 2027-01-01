@@ -1,0 +1,14 @@
+# Godot and native build outputs
+runtime/.godot/
+build/
+runtime/native/bin/
+__pycache__/
+*.pyc
+
+# Blender backups and local files
+*.blend1
+*.blend2
+.DS_Store
+
+# Separately cloned upstream Blender MCP tool
+/blender-mcp/

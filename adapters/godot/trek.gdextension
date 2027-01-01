@@ -1,0 +1,12 @@
+[configuration]
+entry_symbol = "trek_library_init"
+compatibility_minimum = "4.6"
+reloadable = false
+
+[libraries]
+macos.debug = "res://native/bin/libtrek_godot.dylib"
+macos.release = "res://native/bin/libtrek_godot.dylib"
+windows.debug.x86_64 = "res://native/bin/libtrek_godot.dll"
+windows.release.x86_64 = "res://native/bin/libtrek_godot.dll"
+linux.debug.x86_64 = "res://native/bin/libtrek_godot.so"
+linux.release.x86_64 = "res://native/bin/libtrek_godot.so"

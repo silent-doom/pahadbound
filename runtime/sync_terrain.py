@@ -1,0 +1,27 @@
+"""Copy the canonical Blender exports into the Godot project."""
+from pathlib import Path
+import shutil
+import json
+
+runtime = Path(__file__).resolve().parent
+source = runtime.parent / "assets" / "terrain"
+destination = runtime / "terrain"
+names = ("triund_ridge_terrain.glb", "triund_ridge_collision.glb",
+         "detail_soil_rock_normal.png", "detail_soil_rock_roughness.png")
+for name in names:
+    if not (source / name).is_file():
+        raise FileNotFoundError(source / name)
+destination.mkdir(parents=True, exist_ok=True)
+for name in names:
+    shutil.copy2(source / name, destination / name)
+    print(f"Copied {name}")
+
+for name in ("triund_shrub.glb", "triund_grass_tuft.glb"):
+    vegetation = runtime.parent / "assets" / "vegetation" / name
+    if vegetation.is_file():
+        shutil.copy2(vegetation, destination / name)
+        print(f"Copied {name}")
+
+data = json.loads((source / "triund_mesh_data.json").read_text())
+points = [[p["x"], -p["y"]] for p in data["centerline"]]
+(destination / "trail_points.json").write_text(json.dumps(points))
