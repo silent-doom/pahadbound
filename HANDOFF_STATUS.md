@@ -1028,3 +1028,23 @@ Expanded `plan.md` and delivered end-to-end research, C++ core math, Blender pro
   - `godot --headless --path runtime --script res://tests/step_climb_test.gd`: `Step climb passed: true`.
   - `godot --headless --path runtime --script res://tests/course_smoke_test.gd`: `0` failures (`trunks: 14 | grass: 3077 | trail stones: 62 | props: 5`).
   - Graphical captures `captures/latest.png` and `captures/poles_preview.png` inspected cleanly.
+
+
+---
+
+## 32. 2027-01-02 00:33 IST — Physics-Grounded Trekking Pole Raycast Planting, World Stance Lock & Arm IK
+
+Resolved user feedback (*"the trekking poles are not physics aligned, they should be used as trekking poles and not just carried"*):
+
+- **World-Space Raycast Plant & Contralateral Stance Lock (`runtime/pole_modifier.gd`):**
+  - Replaced cosmetic hand-attached pole rotation with a full `SkeletonModifier3D` running **after** `TerrainFeet` (`foot_terrain_modifier.gd`) on `Skeleton3D`:
+  - Probes terrain/rock/step `StaticBody3D` surfaces ahead along the direction of travel (`STRIKE_PHASE = {L: 0.45, R: 0.95}`, `STANCE_FRAC = 0.54` overlapping contralateral cycle; dual front-lateral ground probe at `Idle`).
+  - **World XZ Stance Lock:** On strike (`in_stance`), latches `planted_pos` (`normal.y >= 0.48`, within `1.65 m` reach) so the carbide tip stays fixed on that world rock/dirt spot while the torso pushes past it, then swings forward along a `0.11 m` ground-cleared raycast arc.
+  - **2-Bone Arm IK (`DEF-upper_arm`, `DEF-forearm`, `DEF-hand`) + Exact `1.13 m` Shaft Alignment:** Computes ergonomic grip target inside shoulder reach (`arm_len - 0.015 m`) along the pole axis upward from `tip_target`, solves elbow IK with anatomical backward/outward hint, and aligns each rigid `pole_left` / `pole_right` shaft (`top_level = true`) directly from solved wrist to grounded tip.
+- **Physics Reaction Coupled to Real Ground Contact (`core/trek_effort.hpp`, `runtime/effort_model.gd`, `runtime/course.gd`):**
+  - Added `pole_support ∈ [0, 1]` and `pole_thrust` telemetry: cliff overhangs/unplanted air yield `0.0` relief (`pole_fatigue_factor(grade, true, 0.0) == 1.0`) and `0` slip traction boost.
+  - Grounded poles widen `floor_max_angle` (`43° -> 48°`), cut loose steep-slope slip (`-55%`), strengthen downhill braking deceleration (`+40%`), and add cyclical uphill stance thrust (`+0.08 m/s`) only when tips physically plant on walkable surfaces.
+  - Live HUD shows individual pole plant state (`Poles ON [L* R- | -XX% effort]`).
+- **Verification (`tests/effort_test.cpp`, `runtime/tests/pole_physics_test.gd`, captures):**
+  - `pole_physics_test.gd` passed (`0` failures, `max_tip_err = 0.0 m`, `max_stance_drift = 0.0 m`, `alternated = true`, zero sky-hook support over `0.24 m` pedestal dropoff).
+  - C++ `effort_test.cpp`, `effort_test.gd`, `step_climb_test.gd`, and `course_smoke_test.gd` all passed (`0` failures); visually verified `captures/poles_preview.png` (`L*` planted on trail, `R-` mid-swing).

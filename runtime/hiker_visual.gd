@@ -30,15 +30,18 @@ func _ready() -> void:
 	if not skeletons.is_empty():
 		var skeleton := skeletons[0] as Skeleton3D
 		skeleton.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_PHYSICS
-		pole_mod = PoleModifier.new()
-		skeleton.add_child(pole_mod)
-		pole_left = attach_pole(skeleton, "DEF-hand.L", 1.0)
-		pole_right = attach_pole(skeleton, "DEF-hand.R", -1.0)
-		pole_mod.pole_left = pole_left
-		pole_mod.pole_right = pole_right
+		# Ground feet first (which may lower hips), then solve arms & ground-planted poles.
 		feet = TerrainFeet.new()
 		feet.excluded_body = excluded_body
 		skeleton.add_child(feet)
+		pole_mod = PoleModifier.new()
+		pole_mod.hiker_node = self
+		pole_mod.excluded_body = excluded_body
+		skeleton.add_child(pole_mod)
+		pole_left = spawn_pole(pole_mod)
+		pole_right = spawn_pole(pole_mod)
+		pole_mod.pole_left = pole_left
+		pole_mod.pole_right = pole_right
 	var players := model.find_children("*", "AnimationPlayer", true, false)
 	if players.is_empty():
 		push_warning("Hiker asset has no AnimationPlayer")
@@ -108,19 +111,23 @@ func _ready() -> void:
 	tree.active = true
 	set_motion(Vector3.ZERO, 0.0, 0.0, 0.0, 0.0, 0.0, false)
 
-func attach_pole(skeleton: Skeleton3D, bone_name: String, side_sign: float) -> Node3D:
-	if skeleton.find_bone(bone_name) < 0:
-		return null
-	var attachment := BoneAttachment3D.new()
-	attachment.bone_name = bone_name
-	skeleton.add_child(attachment)
+func spawn_pole(parent: Node) -> Node3D:
 	var pole := PoleScene.instantiate() as Node3D
-	pole.position = Vector3(0.0, 0.025, 0.0)
-	# Align grip -Y pole shaft downward-forward from the bent forearm hand orientation.
-	pole.rotation_degrees = Vector3(-118.0, 0.0, 4.0 * side_sign)
+	pole.top_level = true
 	pole.visible = false
-	attachment.add_child(pole)
+	parent.add_child(pole)
 	return pole
+
+func get_pole_support() -> float:
+	return pole_mod.pole_support if pole_mod != null else 0.0
+
+func get_pole_thrust() -> float:
+	return pole_mod.pole_thrust if pole_mod != null else 0.0
+
+func is_pole_planted(side: String) -> bool:
+	if pole_mod == null:
+		return false
+	return pole_mod.planted_left if side == "L" else pole_mod.planted_right
 
 func set_motion(velocity: Vector3, speed: float, dt: float, grade: float, load_kg: float, fatigue: float = 0.0, use_poles: bool = false) -> void:
 	if velocity.length_squared() > 0.0025:
@@ -153,7 +160,7 @@ func set_motion(velocity: Vector3, speed: float, dt: float, grade: float, load_k
 		pole_mod.pole_blend = pole_blend
 		pole_mod.grade = grade_blend
 		pole_mod.phase = gait_phase
-		pole_mod.walking = walk_blend > 0.5
+		pole_mod.walking = speed > 0.08 or walk_blend > 0.5
 	if feet != null:
 		feet.walking = walk_blend > 0.5
 		feet.phase = gait_phase
@@ -162,3 +169,5 @@ func exclude_body(rid: RID) -> void:
 	excluded_body = rid
 	if feet != null:
 		feet.excluded_body = rid
+	if pole_mod != null:
+		pole_mod.excluded_body = rid

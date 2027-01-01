@@ -164,23 +164,27 @@ func _physics_process(dt: float) -> void:
 		if direction.length_squared() > 0:
 			last_grade = -floor_normal.dot(direction) / maxf(floor_normal.y, 0.001)
 
-	# Trekking poles widen stable mountain climbing limit and stabilize braking/inertia.
-	player.floor_max_angle = deg_to_rad(48.0 if use_poles else 43.0)
+	# Only grant slope traction, braking, and climb support proportional to grounded pole contact.
+	var active_support := hiker.get_pole_support() if use_poles else 0.0
+	var pole_thrust := hiker.get_pole_thrust() if use_poles else 0.0
+	player.floor_max_angle = deg_to_rad(lerpf(43.0, 48.0, active_support))
 	var body_kg := 75.0
 	var mass_ratio := (body_kg + maxf(load_kg, 0.0)) / body_kg
 	var accel_rate := 3.2 / mass_ratio
-	if use_poles and (direction.length_squared() == 0.0 or last_grade < -0.05):
-		accel_rate *= 1.35
+	if active_support > 0.05 and (direction.length_squared() == 0.0 or last_grade < -0.05):
+		accel_rate *= 1.0 + 0.40 * active_support
 
 	var target_speed := effort.speed(last_grade, load_kg, body_kg, fatigue)
+	if last_grade > 0.05 and pole_thrust > 0.05:
+		target_speed += 0.08 * minf(pole_thrust, 1.0) * active_support
 	var target_vel := direction * target_speed
 
-	# Steep loose-slope footing slip (> 26 deg), worsened by heavy pack and cut 55% by poles.
+	# Steep loose-slope footing slip (> 26 deg), worsened by heavy pack and cut up to 55% when poles are planted.
 	if player.is_on_floor() and floor_normal.y < cos(deg_to_rad(26.0)):
 		var slope_angle := acos(clampf(floor_normal.y, 0.0, 1.0))
 		var excess := clampf((slope_angle - deg_to_rad(26.0)) / deg_to_rad(18.0), 0.0, 1.0)
 		var downhill := Vector3(floor_normal.x, 0.0, floor_normal.z).normalized()
-		var pole_grip := 0.45 if use_poles else 1.0
+		var pole_grip := lerpf(1.0, 0.45, active_support)
 		var slip_speed := 0.85 * excess * (1.0 + 0.5 * (load_kg / body_kg)) * pole_grip
 		target_vel += downhill * slip_speed
 		slipping = slip_speed > 0.08
@@ -199,9 +203,9 @@ func _physics_process(dt: float) -> void:
 	var delta_pos := player.global_position - before
 	var horizontal_distance := Vector2(delta_pos.x, delta_pos.z).length()
 	var actual_velocity := Vector3(delta_pos.x, 0, delta_pos.z) / maxf(dt, 0.000001)
-	fatigue = effort.next_fatigue(fatigue, dt, horizontal_distance > 0.0001, last_grade, load_kg, body_kg, use_poles)
+	fatigue = effort.next_fatigue(fatigue, dt, horizontal_distance > 0.0001, last_grade, load_kg, body_kg, use_poles, active_support)
 	if step_rise > 0.02:
-		fatigue = clampf(fatigue + effort.step_fatigue_pulse(step_rise, load_kg, body_kg, use_poles), 0.0, 1.0)
+		fatigue = clampf(fatigue + effort.step_fatigue_pulse(step_rise, load_kg, body_kg, use_poles, active_support), 0.0, 1.0)
 	hiker.set_motion(actual_velocity, actual_velocity.length(), dt, last_grade, load_kg, fatigue, use_poles)
 	distance += horizontal_distance
 	ascent += maxf(delta_pos.y, 0.0)
@@ -220,7 +224,12 @@ func _physics_process(dt: float) -> void:
 		desired = hit_position + (focus - hit_position).normalized() * 0.15
 	camera.global_position = desired
 	camera.look_at(focus)
-	var pole_label := "ON (-%.0f%% effort)" % ((1.0 - effort.pole_fatigue_factor(last_grade, true)) * 100.0) if use_poles else "OFF"
+	var pole_label := "OFF"
+	if use_poles:
+		var plant_l := "L*" if hiker.is_pole_planted("L") else "L-"
+		var plant_r := "R*" if hiker.is_pole_planted("R") else "R-"
+		var relief := (1.0 - effort.pole_fatigue_factor(last_grade, true, active_support)) * 100.0
+		pole_label = "ON [%s %s | -%.0f%% effort]" % [plant_l, plant_r, relief]
 	var slip_label := "   [SLIP]" if slipping else ""
 	hud.text = "Triund | WASD move | RMB orbit | Wheel zoom | P poles | R reset\n1 / 2 / 3 load | G guide | T detail | V shrubs | B grass | N rocks | J trees | K steps | L landmarks\nDistance %.1f m   Time %.0f s   Load %.0f kg   Poles %s%s\nUp %.1f m   Down %.1f m   Fatigue %.0f%%   Grade %.1f%%" % [distance, elapsed, load_kg, pole_label, slip_label, ascent, descent, fatigue * 100, last_grade * 100]
 

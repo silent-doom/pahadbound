@@ -55,11 +55,13 @@ func run_checks() -> void:
 	check(course.hiker.fatigue_blend > 0.8, "High fatigue should activate fatigued posture")
 	check(course.hiker.pole_blend > 0.9 and course.hiker.pole_left.visible and course.hiker.pole_right.visible, "Engaging poles should make both poles visible")
 
-	# Confirm pole toggle raises slope footing angle limit.
+	# Confirm pole toggle raises slope footing angle limit once grounded poles are active.
 	course.use_poles = true
 	course.set_physics_process(true)
-	await physics_frame
-	check(rad_to_deg(course.player.floor_max_angle) > 47.5, "Poles should widen walkable slope limit")
+	for i in range(25):
+		course.hiker.set_motion(Vector3.ZERO, 0.0, 1.0 / 60.0, 0.0, 8.0, 0.0, true)
+		await physics_frame
+	check(rad_to_deg(course.player.floor_max_angle) > 47.0, "Grounded poles should widen walkable slope limit")
 
 	print("Course smoke test failures: ", failures, " | trunks: ", trunks, " | grass: ", grass_instances, " | trail stones: ", step_count, " | props: ", prop_count)
 	quit(1 if failures else 0)

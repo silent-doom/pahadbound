@@ -13,11 +13,17 @@ func capture() -> void:
 	for i in range(90):
 		await physics_frame
 	if with_poles:
-		# Orbit downhill-front (-X) so the camera overlooks the hiker & poles against the mountainside.
+		# Walk briefly so poles strike and plant alternatingly on the trail before framing side-front view.
+		for i in range(36):
+			var vel := Vector3(0.0, 0.0, -0.8)
+			course.player.velocity = vel + Vector3(0.0, -0.5, 0.0)
+			course.player.move_and_slide()
+			course.hiker.set_motion(vel, 0.8, 1.0 / 60.0, 0.10, 8.0, 0.15, true)
+			await physics_frame
 		course.camera_yaw = -2.15
-		course.camera_pitch = 0.28
-		course.camera_distance = 3.2
-		for i in range(10):
+		course.camera_pitch = 0.24
+		course.camera_distance = 3.0
+		for i in range(5):
 			await physics_frame
 	course.set_physics_process(false)
 	course.hud.visible = with_poles
