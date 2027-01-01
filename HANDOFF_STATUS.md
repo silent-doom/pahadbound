@@ -877,3 +877,7 @@ Synced the v2 visual terrain export to Godot and kept the existing collision mes
 ## 2027-01-01 17:49 IST — Codex ridge trees
 
 Added upright tree placement below the upper crest, with minimum spacing and trunk collision. J toggles trees and collision. Godot placed 14 trunks in the deterministic check. Graphical rendering passed; exact tree locations are inferred.
+
+## 2027-01-01 17:55 IST — Course smoke test
+
+Added a repeatable headless course check and refreshed runtime documentation. Grounding, scatter and gait blend checks passed. Visual traversal remains a separate review.

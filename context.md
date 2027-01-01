@@ -106,3 +106,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 17:49 IST
 - Integrated sparse ridge trees with elevation, slope and trail clearance filters. Added trunk collision and J toggle. Godot placed 14 trees in the headless check; graphical rendering passed. Locations remain inferred.
+
+## 2027-01-01 17:55 IST
+- Added a headless course smoke test for grounding, vegetation and gait blending. Updated runtime controls and test documentation. The test passed with 14 tree trunks and 3,034 grass instances.
