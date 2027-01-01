@@ -7,6 +7,8 @@ const Collision = preload("res://terrain/triund_ridge_collision.glb")
 const HikerVisual = preload("res://hiker_visual.gd")
 const ShrubScatter = preload("res://shrub_scatter.gd")
 const GrassScatter = preload("res://grass_scatter.gd")
+const TrailSteps = preload("res://trail_steps.gd")
+const StepClimb = preload("res://step_climb.gd")
 const TreeScatter = preload("res://tree_scatter.gd")
 const RockScatter = preload("res://rock_scatter.gd")
 const TerrainDetail = preload("res://terrain_detail.gdshader")
@@ -34,6 +36,7 @@ var shrubs: Node3D
 var grass: Node3D
 var rocks: Node3D
 var trees: Node3D
+var steps: Node3D
 
 func _ready() -> void:
 	var backdrop := Backdrop.instantiate()
@@ -78,6 +81,8 @@ func _ready() -> void:
 	add_child(rocks)
 	trees = TreeScatter.new()
 	add_child(trees)
+	steps = TrailSteps.new()
+	add_child(steps)
 
 	player = CharacterBody3D.new()
 	player.floor_snap_length = 0.3
@@ -159,6 +164,7 @@ func _physics_process(dt: float) -> void:
 	else:
 		player.velocity.y -= 9.81 * dt
 	var before := player.global_position
+	StepClimb.try_step(player, horizontal * dt)
 	player.move_and_slide()
 	var delta_pos := player.global_position - before
 	var horizontal_distance := Vector2(delta_pos.x, delta_pos.z).length()
@@ -181,7 +187,7 @@ func _physics_process(dt: float) -> void:
 		desired = hit_position + (focus - hit_position).normalized() * 0.15
 	camera.global_position = desired
 	camera.look_at(focus)
-	hud.text = "Triund | WASD move | RMB orbit | Wheel zoom | R reset\n1 / 2 / 3 load | G guide | T terrain detail | V shrubs | B grass | N rocks | J trees\nDistance %.1f m   Time %.0f s   Load %.0f kg\nUp %.1f m   Down %.1f m   Fatigue %.0f%%   Grade %.1f%%" % [distance, elapsed, load_kg, ascent, descent, fatigue * 100, last_grade * 100]
+	hud.text = "Triund | WASD move | RMB orbit | Wheel zoom | R reset\n1 / 2 / 3 load | G guide | T terrain detail | V shrubs | B grass | N rocks | J trees | K steps\nDistance %.1f m   Time %.0f s   Load %.0f kg\nUp %.1f m   Down %.1f m   Fatigue %.0f%%   Grade %.1f%%" % [distance, elapsed, load_kg, ascent, descent, fatigue * 100, last_grade * 100]
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
@@ -221,6 +227,12 @@ func _input(event: InputEvent) -> void:
 					for child in trees.get_children():
 						if child is StaticBody3D:
 							child.collision_layer = 1 if trees.visible else 0
+			KEY_K:
+				if is_instance_valid(steps):
+					steps.visible = not steps.visible
+					for child in steps.get_children():
+						if child is StaticBody3D:
+							child.collision_layer = 1 if steps.visible else 0
 			KEY_R:
 				if is_instance_valid(player):
 					player.position = Vector3(0, 2, 0)

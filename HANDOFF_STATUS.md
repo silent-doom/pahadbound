@@ -878,6 +878,38 @@ Synced the v2 visual terrain export to Godot and kept the existing collision mes
 
 Added upright tree placement below the upper crest, with minimum spacing and trunk collision. J toggles trees and collision. Godot placed 14 trunks in the deterministic check. Graphical rendering passed; exact tree locations are inferred.
 
+---
+
+## 24. 2027-01-01 17:56 IST — Trail Step, Embedded Stone & Erosion Study
+
+**Task from `ANTIGRAVITY_HANDOFF.md`:** Review the selected Triund segment for evidence of natural trail steps, embedded stones, and erosion/drainage features without inventing built architectural structures, and produce realistic Blender/GLB trail-edge & embedded step variants with placement guidance.
+
+### Research Findings (`research/trail_erosion.md`)
+- **Primary site & approach observations:**
+  - Inside our `200 × 200 m` patch: `File:Triund trek route (8680899352).jpg` (Kiran Jonnalagadda, `2013-04-22 16:38`, **CC BY-SA 2.0**, `32.261786° N, 76.353447° E` = `local (+26.0, -52.7) m`) shows rough unmortared grey slate/quartzitic slabs embedded deeply into steep dirt treads (`~0.10–0.22 m` rises), tabular downhill edge rim stones, and washed gravel/cobble ribs inside shallow drainage ruts.
+  - Adjacent approach & ridge refs: `File:Triund trek route (8679784957).jpg` & `(8680897302).jpg` (`local (-102.1, -18.8)` & `(-86.3, +2.8) m`), `(8680895924).jpg` (`local (-166.7, +25.0) m`, **CC BY-SA 2.0**), `File:Triund Hill Trek.jpg` (**CC BY 4.0**, `32.261867° N, 76.348397° E`), and `File:Accident prone areas on Triund trail (22357534708).jpg` (**CC BY 2.0**, `32.258622° N, 76.344166° E`) corroborate irregular stone risers, rim-anchoring boulders, and rainwater runoff scouring rather than formal culverts or concrete stairs.
+  - **Built structures excluded:** `File:Sashazykov, Leave footprints, not garbage, Triund.jpg` (`2015-05-16`, **CC BY-SA 4.0**, `local (+65.3, -10.8) m`) depicts concrete steps beside the Forest Rest House compound off the main dirt footpath; per task rules, built masonry/concrete stairs and formal railings were excluded.
+- **Regional inference:** OSM `way/56688112` & `way/537044551` (`surface=dirt`, **ODbL 1.0**) confirm the route is an unpaved dirt footpath, while Kangra Slate cleavage (`research/geology.md`, IUGS Himachal Slate) accounts for flat-topped tabular steps and cobble runoff lag.
+
+### Blender & Export Deliverables (`assets/rocks/triund_trail_steps.glb`)
+- **Script & source:** `assets/rocks/build_trail_steps.py`, editable source `assets/rocks/triund_trail_steps.blend`, manifest `assets/rocks/triund_trail_steps.manifest.json`, scale preview `assets/rocks/triund_trail_steps_closeup.png` (`1.0 m` bar). Preserves `triund_slate_rocks.glb` and all prior exports untouched.
+- **GLB (`+Y up`, metres, `478` tris / `257` verts total across 4 angular soil-rimmed Kangra slate variants, gently beveled walkable tops):**
+  - `Triund_TrailStep_Slab_01`: `+0.149 m` rise, `-0.165 m` buried skirt, `0.85 × 0.51 m`, `62` tris (embedded broad trail stepping slab).
+  - `Triund_TrailStep_SteppedOutcrop_02`: `+0.224 m` rise (`2`-tier bedrock shelf), `-0.180 m` skirt, `1.08 × 0.72 m`, `124` tris.
+  - `Triund_TrailEdge_Curb_03`: `+0.214 m` proud, `-0.215 m` skirt, `1.01 × 0.52 m`, `62` tris (downhill bench-lip stabilizing stone).
+  - `Triund_TrailWash_Cobble_04`: `+0.095 m` relief (`5` angular washed cobbles), `-0.135 m` skirt, `0.95 × 0.41 m`, `230` tris (runoff lag rib).
+
+### Placement Guidance for Codex & Limitations
+- **`Slab_01` & `SteppedOutcrop_02`:** Place along steep trail pitches (`grade >= 10%`), `dist <= 0.35 m` off centerline, perpendicular (`±25°`) to trail tangent, `>= 4.5 m` spacing, sunk `0.02–0.04 m`, with convex collision enabled (`CharacterBody3D.floor_snap_length = 0.3`).
+- **`TrailEdge_Curb_03`:** Place along the **downhill shoulder** (`0.55–0.95 m` lateral offset on the lower-elevation side), parallel (`±20°`) to trail tangent, `>= 3.0 m` spacing, embedded `~0.04 m`.
+- **`TrailWash_Cobble_04`:** Place diagonally (`35°–55°` skew across tread) on moderate-to-steep soil slopes (`7%–18%` grade), `dist <= 0.25 m`, `>= 7.5 m` spacing.
+- **Limitations:** Exact step/cobble locations along these `346.3 m` are inferred from site/adjacent photography rather than a centimetre-level trail log.
+
+
 ## 2027-01-01 17:55 IST — Course smoke test
 
 Added a repeatable headless course check and refreshed runtime documentation. Grounding, scatter and gait blend checks passed. Visual traversal remains a separate review.
+
+## 2027-01-01 18:06 IST — Codex trail steps
+
+Placed embedded steps, shoulder curbs and wash cobbles using local grade and slope. K toggles their visibility and collision. The controller checks clearance and landing before stepping up to 0.26 m. Headless step and course tests passed. Graphical review passed.

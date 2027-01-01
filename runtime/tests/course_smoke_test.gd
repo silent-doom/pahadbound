@@ -27,6 +27,11 @@ func run_checks() -> void:
 		if child is MultiMeshInstance3D and child.multimesh != null:
 			grass_instances += child.multimesh.instance_count
 	check(grass_instances > 0, "Grass scatter should place instances")
+	var step_count := 0
+	for child in course.steps.get_children():
+		if child is StaticBody3D:
+			step_count += 1
+	check(step_count > 0, "Trail stones should have collision bodies")
 	check(course.hiker.tree != null and course.hiker.tree.active, "Hiker animation tree should be active")
 	# Prevent the course from overwriting the synthetic motion inputs below.
 	course.set_physics_process(false)
@@ -39,5 +44,5 @@ func run_checks() -> void:
 		await physics_frame
 	check(course.hiker.grade_blend > 0.19, "Uphill animation should follow grade")
 	check(course.hiker.load_blend < 0.01, "Level loaded clip should fade on steep grades")
-	print("Course smoke test failures: ", failures, " | trunks: ", trunks, " | grass: ", grass_instances)
+	print("Course smoke test failures: ", failures, " | trunks: ", trunks, " | grass: ", grass_instances, " | trail stones: ", step_count)
 	quit(1 if failures else 0)
