@@ -12,8 +12,10 @@ Run cleanly with:
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -24,14 +26,39 @@ import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKDROP_DIR = REPO_ROOT / "assets" / "backdrop"
-MESH_DATA_PATH = BACKDROP_DIR / "dhauladhar_backdrop_mesh_data.json"
 ALBEDO_PATH = BACKDROP_DIR / "dhauladhar_backdrop_albedo.png"
 TERRAIN_DATA_PATH = REPO_ROOT / "assets" / "terrain" / "triund_mesh_data.json"
+COMPARISON_PATH = BACKDROP_DIR / "triund_dhauladhar_backdrop_v1_vs_v2.png"
 
-BLEND_PATH = BACKDROP_DIR / "triund_dhauladhar_backdrop.blend"
-GLB_PATH = BACKDROP_DIR / "triund_dhauladhar_backdrop.glb"
-MANIFEST_PATH = BACKDROP_DIR / "triund_dhauladhar_backdrop.manifest.json"
-PREVIEW_PATH = BACKDROP_DIR / "triund_dhauladhar_backdrop_preview.png"
+
+def parse_args() -> argparse.Namespace:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description="Build Dhauladhar mountain backdrop in Blender.")
+    parser.add_argument(
+        "--variant",
+        choices=("v1", "v2"),
+        default="v1",
+        help="Backdrop revision to build: 'v1' (baseline) or 'v2' (fixed winding & seamless rim overlap).",
+    )
+    return parser.parse_args(argv)
+
+
+def variant_paths(variant: str) -> Dict[str, Path]:
+    if variant == "v1":
+        return {
+            "mesh_data": BACKDROP_DIR / "dhauladhar_backdrop_mesh_data.json",
+            "blend": BACKDROP_DIR / "triund_dhauladhar_backdrop.blend",
+            "glb": BACKDROP_DIR / "triund_dhauladhar_backdrop.glb",
+            "manifest": BACKDROP_DIR / "triund_dhauladhar_backdrop.manifest.json",
+            "preview": BACKDROP_DIR / "triund_dhauladhar_backdrop_preview.png",
+        }
+    return {
+        "mesh_data": BACKDROP_DIR / "dhauladhar_backdrop_mesh_data_v2.json",
+        "blend": BACKDROP_DIR / "triund_dhauladhar_backdrop_v2.blend",
+        "glb": BACKDROP_DIR / "triund_dhauladhar_backdrop_v2.glb",
+        "manifest": BACKDROP_DIR / "triund_dhauladhar_backdrop_v2.manifest.json",
+        "preview": BACKDROP_DIR / "triund_dhauladhar_backdrop_v2_preview.png",
+    }
 
 
 def clear_scene() -> None:
@@ -55,7 +82,13 @@ def clear_scene() -> None:
             bpy.data.collections.remove(coll)
 
 
-def build_backdrop_object(mesh_data: Dict[str, object], coll: bpy.types.Collection) -> bpy.types.Object:
+def build_backdrop_object(
+    mesh_data: Dict[str, object],
+    coll: bpy.types.Collection,
+    *,
+    single_sided: bool = False,
+    assert_upward_normals: bool = False,
+) -> bpy.types.Object:
     """Create the single Triund_Dhauladhar_Backdrop mesh with UVs and packed albedo."""
     verts = [tuple(v) for v in mesh_data["vertices"]]
     faces = [tuple(f) for f in mesh_data["faces"]]
@@ -64,6 +97,13 @@ def build_backdrop_object(mesh_data: Dict[str, object], coll: bpy.types.Collecti
     mesh = bpy.data.meshes.new(name="Triund_Dhauladhar_Backdrop_Mesh")
     mesh.from_pydata(verts, [], faces)
     mesh.update()
+
+    up_count = sum(1 for p in mesh.polygons if p.normal.z > 0.0)
+    down_count = len(mesh.polygons) - up_count
+    if assert_upward_normals and down_count > 0:
+        raise RuntimeError(
+            f"Backdrop winding check failed: {up_count} upward vs {down_count} downward polygons"
+        )
 
     # Smooth-shade terrain facets for clean distant silhouettes
     for poly in mesh.polygons:
@@ -77,6 +117,7 @@ def build_backdrop_object(mesh_data: Dict[str, object], coll: bpy.types.Collecti
 
     mat = bpy.data.materials.new(name="Mat_Dhauladhar_Backdrop")
     mat.use_nodes = True
+    mat.use_backface_culling = single_sided
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     bsdf.inputs["Roughness"].default_value = 0.94
@@ -98,7 +139,7 @@ def build_backdrop_object(mesh_data: Dict[str, object], coll: bpy.types.Collecti
     return obj
 
 
-def build_course_proxy_for_preview(preview_coll: bpy.types.Collection) -> None:
+def build_course_proxy_for_preview(preview_coll: bpy.types.Collection, include_skirt: bool = False) -> None:
     """Create a light local proxy of the 200x200 m playable patch ONLY inside PreviewRig."""
     tdata = json.loads(TERRAIN_DATA_PATH.read_text(encoding="utf-8"))
     g = tdata["grid"]
@@ -141,8 +182,43 @@ def build_course_proxy_for_preview(preview_coll: bpy.types.Collection) -> None:
     obj = bpy.data.objects.new(name="Preview_PlayablePatch_Proxy", object_data=mesh)
     preview_coll.objects.link(obj)
 
+    if include_skirt:
+        # Mirror runtime/terrain_skirt.gd (8 m outward + 24 m downward) for authentic seam comparison
+        cx = xmin + 0.5 * (nx - 1) * sp
+        cy = ymin + 0.5 * (ny - 1) * sp
+        skirt_verts = []
+        skirt_faces = []
+        boundary_coords = (
+            [(xmin + ix * sp, ymin, float(z_grid[0][ix])) for ix in range(0, nx - 1, step)]
+            + [(xmin + (nx - 1) * sp, ymin + iy * sp, float(z_grid[iy][nx - 1])) for iy in range(0, ny - 1, step)]
+            + [(xmin + ix * sp, ymin + (ny - 1) * sp, float(z_grid[ny - 1][ix])) for ix in range(nx - 1, 0, -step)]
+            + [(xmin, ymin + iy * sp, float(z_grid[iy][0])) for iy in range(ny - 1, 0, -step)]
+        )
+        for bx, by, bz in boundary_coords:
+            ox = bx - cx
+            oy = by - cy
+            ol = math.hypot(ox, oy) or 1.0
+            skirt_verts.append((bx, by, bz))
+            skirt_verts.append((bx + (ox / ol) * 8.0, by + (oy / ol) * 8.0, bz - 24.0))
+        nb = len(boundary_coords)
+        for i in range(nb):
+            j = (i + 1) % nb
+            skirt_faces.append((2 * i, 2 * i + 1, 2 * j + 1, 2 * j))
 
-def setup_lighting_and_render_views(preview_coll: bpy.types.Collection) -> None:
+        smesh = bpy.data.meshes.new(name="Preview_TerrainSkirt_Proxy")
+        smesh.from_pydata(skirt_verts, [], skirt_faces)
+        smesh.update()
+        smat = bpy.data.materials.new(name="Mat_Preview_TerrainSkirt")
+        smat.use_nodes = True
+        sbsdf = next(n for n in smat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        sbsdf.inputs["Base Color"].default_value = (0.145, 0.130, 0.105, 1.0)
+        sbsdf.inputs["Roughness"].default_value = 0.96
+        smesh.materials.append(smat)
+        sobj = bpy.data.objects.new(name="Preview_TerrainSkirt_Proxy", object_data=smesh)
+        preview_coll.objects.link(sobj)
+
+
+def setup_lighting_and_render_views(preview_coll: bpy.types.Collection, preview_path: Path) -> None:
     """Render both NNE Dhauladhar Wall & SSW Kangra Valley views from the Triund ridge course."""
     sun_data = bpy.data.lights.new(name="Preview_Sun", type="SUN")
     sun_data.energy = 3.2
@@ -214,7 +290,7 @@ def setup_lighting_and_render_views(preview_coll: bpy.types.Collection) -> None:
 
     out_img = bpy.data.images.new(name="Combined_Preview", width=w, height=h * 2 + 4, alpha=True)
     out_img.pixels[:] = combined.ravel().tolist()
-    out_img.filepath_raw = str(PREVIEW_PATH)
+    out_img.filepath_raw = str(preview_path)
     out_img.file_format = "PNG"
     out_img.save()
 
@@ -225,9 +301,87 @@ def setup_lighting_and_render_views(preview_coll: bpy.types.Collection) -> None:
     tmp_south.unlink(missing_ok=True)
 
 
+def _apply_preview_backface_culling(obj: bpy.types.Object) -> None:
+    """Enforce true single-sided backface culling in Blender render (matching Godot CULL_BACK)."""
+    mat = obj.data.materials[0]
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    geom = nt.nodes.new(type="ShaderNodeNewGeometry")
+    transp = nt.nodes.new(type="ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new(type="ShaderNodeMixShader")
+    nt.links.new(geom.outputs["Backfacing"], mix.inputs["Fac"])
+    nt.links.new(bsdf.outputs["BSDF"], mix.inputs[1])
+    nt.links.new(transp.outputs["BSDF"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+
+
+def render_v1_vs_v2_seam_comparison(
+    backdrop_coll: bpy.types.Collection,
+    backdrop_v2_obj: bpy.types.Object,
+) -> None:
+    """Render single-sided Godot-parity west-rim seam comparison: v1 (top) vs v2 (bottom)."""
+    scene = bpy.context.scene
+    cam_obj = bpy.data.objects["Preview_Viewpoint_Cam"]
+    # Sample playable patch cleanly using true grid spacing (1.0 m) above the trail near (8, -25)
+    tdata = json.loads(TERRAIN_DATA_PATH.read_text(encoding="utf-8"))
+    g = tdata["grid"]
+    ex, ey = 8.0, -25.0
+    ix = int(round((ex - float(g["x_min"])) / float(g["spacing_m"])))
+    iy = int(round((ey - float(g["y_min"])) / float(g["spacing_m"])))
+    gz = float(g["z"][iy][ix])
+    eye = Vector((ex, ey, gz + 12.0))
+    # Look WNW across the X=-40 m playable rim toward Kangra valley & distant ridge
+    target = Vector((-240.0, 25.0, gz - 42.0))
+    cam_obj.location = eye
+    cam_obj.rotation_euler = (target - eye).to_track_quat("-Z", "Y").to_euler()
+    cam_obj.data.lens = 24.0
+    scene.render.resolution_x = 1280
+    scene.render.resolution_y = 440
+
+    tmp_v2 = BACKDROP_DIR / "_tmp_seam_v2.png"
+    tmp_v1 = BACKDROP_DIR / "_tmp_seam_v1.png"
+
+    _apply_preview_backface_culling(backdrop_v2_obj)
+    scene.render.filepath = str(tmp_v2)
+    bpy.ops.render.render(write_still=True)
+
+    # Swap in v1 mesh with single-sided culling enabled to match Godot StandardMaterial3D
+    bpy.data.objects.remove(backdrop_v2_obj, do_unlink=True)
+    v1_data = json.loads((BACKDROP_DIR / "dhauladhar_backdrop_mesh_data.json").read_text(encoding="utf-8"))
+    v1_obj = build_backdrop_object(v1_data, backdrop_coll, single_sided=True, assert_upward_normals=False)
+    _apply_preview_backface_culling(v1_obj)
+    scene.render.filepath = str(tmp_v1)
+    bpy.ops.render.render(write_still=True)
+
+    img_v1 = bpy.data.images.load(str(tmp_v1))
+    img_v2 = bpy.data.images.load(str(tmp_v2))
+    w, h = img_v1.size[0], img_v1.size[1]
+    arr_v1 = np.array(img_v1.pixels[:], dtype=np.float32).reshape((h, w, 4))
+    arr_v2 = np.array(img_v2.pixels[:], dtype=np.float32).reshape((h, w, 4))
+    divider = np.ones((4, w, 4), dtype=np.float32) * 0.90
+    divider[:, :, 3] = 1.0
+    # Blender pixel arrays are bottom-up: v2 on bottom, v1 on top
+    combined = np.concatenate([arr_v2, divider, arr_v1], axis=0)
+
+    out_img = bpy.data.images.new(name="Seam_V1_vs_V2", width=w, height=h * 2 + 4, alpha=True)
+    out_img.pixels[:] = combined.ravel().tolist()
+    out_img.filepath_raw = str(COMPARISON_PATH)
+    out_img.file_format = "PNG"
+    out_img.save()
+
+    bpy.data.images.remove(img_v1)
+    bpy.data.images.remove(img_v2)
+    bpy.data.images.remove(out_img)
+    tmp_v1.unlink(missing_ok=True)
+    tmp_v2.unlink(missing_ok=True)
+
+
 def main() -> None:
+    args = parse_args()
+    paths = variant_paths(args.variant)
     clear_scene()
-    mesh_data = json.loads(MESH_DATA_PATH.read_text(encoding="utf-8"))
+    mesh_data = json.loads(paths["mesh_data"].read_text(encoding="utf-8"))
 
     backdrop_coll = bpy.data.collections.new("Backdrop_Export")
     bpy.context.scene.collection.children.link(backdrop_coll)
@@ -242,17 +396,24 @@ def main() -> None:
             if space.type == "VIEW_3D":
                 space.clip_end = 50000.0
 
-    backdrop_obj = build_backdrop_object(mesh_data, backdrop_coll)
-    build_course_proxy_for_preview(preview_coll)
+    backdrop_obj = build_backdrop_object(
+        mesh_data,
+        backdrop_coll,
+        single_sided=(args.variant == "v2"),
+        assert_upward_normals=(args.variant == "v2"),
+    )
+    up_normals = sum(1 for p in backdrop_obj.data.polygons if p.normal.z > 0.0)
+    down_normals = len(backdrop_obj.data.polygons) - up_normals
+    build_course_proxy_for_preview(preview_coll, include_skirt=(args.variant == "v2"))
 
     # Save editable .blend source
-    bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH))
+    bpy.ops.wm.save_as_mainfile(filepath=str(paths["blend"]))
 
     # Export ONLY the backdrop mesh (+Y up, metres) to GLB
     bpy.ops.object.select_all(action="DESELECT")
     backdrop_obj.select_set(True)
     bpy.ops.export_scene.gltf(
-        filepath=str(GLB_PATH),
+        filepath=str(paths["glb"]),
         export_format="GLB",
         use_selection=True,
         export_yup=True,
@@ -260,7 +421,9 @@ def main() -> None:
         export_materials="EXPORT",
     )
 
-    setup_lighting_and_render_views(preview_coll)
+    setup_lighting_and_render_views(preview_coll, paths["preview"])
+    if args.variant == "v2":
+        render_v1_vs_v2_seam_comparison(backdrop_coll, backdrop_obj)
 
     b_min = mesh_data["bounds_blender_z_up_m"]["min"]
     b_max = mesh_data["bounds_blender_z_up_m"]["max"]
@@ -268,17 +431,23 @@ def main() -> None:
     gltf_min = [b_min[0], b_min[2], round(-b_max[1], 2)]
     gltf_max = [b_max[0], b_max[2], round(-b_min[1], 2)]
 
+    cutout_note = (
+        "Inner collar tucked cleanly beneath playable patch [-40, 160] x [-130, 70]: ring0 at r=95 m (edge-2.2 m), ring1 at r=100 m (edge-0.35 m), blending smoothly into Copernicus DEM by r=440 m."
+        if args.variant == "v2"
+        else "Strictly outside the 200x200 m playable patch [-40, 160] x [-130, 70] with -3.8 m inner rim dip."
+    )
     manifest = {
-        "asset_name": "Triund Distant Dhauladhar & Kangra Valley Backdrop",
+        "asset_name": f"Triund Distant Dhauladhar & Kangra Valley Backdrop ({args.variant})",
+        "variant": args.variant,
         "unit": "metres",
         "scale_metres_per_unit": 1.0,
         "local_origin_alignment": {
             "place_at_world_origin": [0.0, 0.0, 0.0],
             "reference_lat_lon_asl": [32.2622609, 76.3531713, 2795.52],
             "playable_patch_cutout_blender_m": {
-                "x_range": [-44.0, 164.0],
-                "y_range": [-134.0, 74.0],
-                "note": "Strictly outside the 200x200 m playable patch [-40, 160] x [-130, 70] with -3.8 m inner rim dip.",
+                "x_range": [-35.0, 155.0] if args.variant == "v2" else [-44.0, 164.0],
+                "y_range": [-125.0, 65.0] if args.variant == "v2" else [-134.0, 74.0],
+                "note": cutout_note,
             },
         },
         "bounds_blender_z_up_m": {"min": b_min, "max": b_max},
@@ -290,6 +459,8 @@ def main() -> None:
             "triangle_count": mesh_data["triangle_count"],
             "n_rad": mesh_data["n_rad"],
             "n_ang": mesh_data["n_ang"],
+            "upward_normal_quads": up_normals,
+            "downward_normal_quads": down_normals,
         },
         "materials": [
             {
@@ -297,24 +468,26 @@ def main() -> None:
                 "albedo_texture": str(ALBEDO_PATH.relative_to(REPO_ROOT)),
                 "roughness": 0.94,
                 "specular": 0.08,
+                "single_sided_backface_culled": args.variant == "v2",
                 "collision": "none (visual backdrop only)",
             }
         ],
         "files": {
-            "blend_file": str(BLEND_PATH.relative_to(REPO_ROOT)),
-            "glb_file": str(GLB_PATH.relative_to(REPO_ROOT)),
+            "blend_file": str(paths["blend"].relative_to(REPO_ROOT)),
+            "glb_file": str(paths["glb"].relative_to(REPO_ROOT)),
             "albedo_texture": str(ALBEDO_PATH.relative_to(REPO_ROOT)),
-            "preview_image": str(PREVIEW_PATH.relative_to(REPO_ROOT)),
-            "mesh_data": str(MESH_DATA_PATH.relative_to(REPO_ROOT)),
+            "preview_image": str(paths["preview"].relative_to(REPO_ROOT)),
+            "comparison_image": str(COMPARISON_PATH.relative_to(REPO_ROOT)) if args.variant == "v2" else None,
+            "mesh_data": str(paths["mesh_data"].relative_to(REPO_ROOT)),
             "dem_source": "research/data/copernicus_glo30_dhauladhar_backdrop.json",
         },
         "godot_integration_notes": {
             "camera_far_clip_m": "Raise Camera3D.far from default 4000 m to >= 45000 m so 7-25 km peaks render without clipping.",
-            "placement": "Instantiate triund_dhauladhar_backdrop.glb at (0, 0, 0) without creating collision shapes.",
+            "placement": f"Instantiate {paths['glb'].name} at (0, 0, 0) without creating collision shapes.",
             "atmosphere": "Optional exponential distance fog matching Color(0.57, 0.72, 0.88) complements the baked horizon haze.",
         },
     }
-    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    paths["manifest"].write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(manifest, indent=2))
 
 

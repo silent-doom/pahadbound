@@ -309,15 +309,44 @@ def build_albedo_texture(dem: Dict[str, object], tex_size: int = 1024) -> None:
     Image.fromarray(srgb, mode="RGB").save(ALBEDO_PATH, optimize=True)
 
 
-def build_radial_mesh_data(dem: Dict[str, object]) -> Dict[str, object]:
-    """Build concentric rectangular-to-circular ring grid strictly outside the playable patch."""
+def sample_terrain_grid_border(terrain_grid: Dict[str, object], x_m: np.ndarray, y_m: np.ndarray) -> np.ndarray:
+    """Bilinearly sample playable triund_mesh_data elevation clamped to [-40,160]x[-130,70]."""
+    xmin, ymin = float(terrain_grid["x_min"]), float(terrain_grid["y_min"])
+    sp = float(terrain_grid["spacing_m"])
+    nx, ny = int(terrain_grid["nx"]), int(terrain_grid["ny"])
+    zg = np.asarray(terrain_grid["z"], dtype=np.float32)
+
+    fx = np.clip((x_m - xmin) / sp, 0.0, nx - 1.0001)
+    fy = np.clip((y_m - ymin) / sp, 0.0, ny - 1.0001)
+    ix = np.floor(fx).astype(np.int32)
+    iy = np.floor(fy).astype(np.int32)
+    dx = fx - ix
+    dy = fy - iy
+    return (
+        zg[iy, ix] * (1.0 - dy) * (1.0 - dx)
+        + zg[iy, ix + 1] * (1.0 - dy) * dx
+        + zg[iy + 1, ix] * dy * (1.0 - dx)
+        + zg[iy + 1, ix + 1] * dy * dx
+    )
+
+
+def build_radial_mesh_data(dem: Dict[str, object], variant: str = "v1") -> Dict[str, object]:
+    """Build concentric rectangular-to-circular ring grid (v2 fixes winding and overlaps seam)."""
     span_m = OUTER_RADIUS_M * 2.0 + 1000.0
     x_min = PATCH_CENTER_X - span_m * 0.5
     y_min = PATCH_CENTER_Y - span_m * 0.5
 
-    # Geometric radial spacing: fine near 104 m patch border, coarse near 25 km horizon
-    t_vals = np.linspace(0.0, 1.0, N_RAD)
-    radii = INNER_HALF_SIZE_M + (OUTER_RADIUS_M - INNER_HALF_SIZE_M) * (t_vals ** 2.15)
+    if variant == "v2":
+        inner_r = 95.0  # overlaps 5 m inside [-40, 160] x [-130, 70]
+        # Pin ring 0 at 95 m, ring 1 at 100 m (exact playable edge), then expand to 25 km
+        t_tail = np.linspace(0.0, 1.0, N_RAD - 1)
+        radii_tail = 100.0 + (OUTER_RADIUS_M - 100.0) * (t_tail ** 2.15)
+        radii = np.concatenate([[inner_r], radii_tail])
+    else:
+        inner_r = INNER_HALF_SIZE_M
+        t_vals = np.linspace(0.0, 1.0, N_RAD)
+        radii = inner_r + (OUTER_RADIUS_M - inner_r) * (t_vals ** 2.15)
+
     thetas = np.linspace(0.0, math.tau, N_ANG, endpoint=False)
 
     verts: List[List[float]] = []
@@ -328,10 +357,9 @@ def build_radial_mesh_data(dem: Dict[str, object]) -> Dict[str, object]:
 
     for r_idx, r in enumerate(radii):
         # Smooth morph from exact square boundary (near patch) to circular ring (by ~900 m)
-        square_blend = max(0.0, min(1.0, 1.0 - (r - INNER_HALF_SIZE_M) / 900.0))
+        square_blend = max(0.0, min(1.0, 1.0 - max(0.0, r - 100.0) / 900.0))
         for a_idx, th in enumerate(thetas):
             ct, st = math.cos(th), math.sin(th)
-            # Rounded-square Chebyshev distance scaling at r_idx=0
             cheb = max(abs(ct), abs(st), 1e-6)
             rx_sq = r * ct / cheb
             ry_sq = r * st / cheb
@@ -342,13 +370,28 @@ def build_radial_mesh_data(dem: Dict[str, object]) -> Dict[str, object]:
             xs_grid[r_idx, a_idx] = x
             ys_grid[r_idx, a_idx] = y
 
-    z_grid = sample_combined_elevation_local(dem, xs_grid, ys_grid)
+    z_dem = sample_combined_elevation_local(dem, xs_grid, ys_grid)
 
-    # Slightly recess the inner 2 rings (-3.8 m at r0 -> 0 m by ~260 m) so the edge skirt
-    # stays strictly beneath/outside the 200x200 m playable patch without poking above it.
-    for r_idx, r in enumerate(radii):
-        skirt_dip = -3.8 * max(0.0, 1.0 - (r - INNER_HALF_SIZE_M) / 160.0)
-        z_grid[r_idx, :] += skirt_dip
+    if variant == "v2":
+        terrain_data = json.loads(TERRAIN_DATA_PATH.read_text(encoding="utf-8"))
+        z_edge = sample_terrain_grid_border(terrain_data["grid"], xs_grid, ys_grid)
+        z_grid = z_dem.copy()
+        for r_idx, r in enumerate(radii):
+            if r <= 96.0:
+                # 5 m inside patch boundary: sit 2.2 m beneath playable terrain (zero poke-through)
+                z_grid[r_idx, :] = z_edge[r_idx, :] - 2.2
+            elif r <= 100.5:
+                # Exact patch edge: tuck 0.35 m strictly beneath edge (zero gap, zero poke-through)
+                z_grid[r_idx, :] = z_edge[r_idx, :] - 0.35
+            elif r < 440.0:
+                u_s = (r - 100.0) / 340.0
+                s_w = u_s * u_s * (3.0 - 2.0 * u_s)
+                z_grid[r_idx, :] = (1.0 - s_w) * (z_edge[r_idx, :] - 0.35) + s_w * z_dem[r_idx, :]
+    else:
+        z_grid = z_dem
+        for r_idx, r in enumerate(radii):
+            skirt_dip = -3.8 * max(0.0, 1.0 - (r - INNER_HALF_SIZE_M) / 160.0)
+            z_grid[r_idx, :] += skirt_dip
 
     for r_idx in range(N_RAD):
         for a_idx in range(N_ANG):
@@ -368,22 +411,28 @@ def build_radial_mesh_data(dem: Dict[str, object]) -> Dict[str, object]:
             v01 = r_idx * N_ANG + a_next
             v11 = (r_idx + 1) * N_ANG + a_next
             v10 = (r_idx + 1) * N_ANG + a_idx
-            faces.append([v00, v01, v11, v10])
+            # v2 fixes inverted winding so (v10-v00) x (v01-v00) points +Z_up (visible top face)
+            if variant == "v2":
+                faces.append([v00, v10, v11, v01])
+            else:
+                faces.append([v00, v01, v11, v10])
 
     z_vals = np.array([v[2] for v in verts])
     x_vals = np.array([v[0] for v in verts])
     y_vals = np.array([v[1] for v in verts])
 
-    # Identify top skyline sectors for verification/documentation
+    out_json = OUT_DIR / ("dhauladhar_backdrop_mesh_data_v2.json" if variant == "v2" else "dhauladhar_backdrop_mesh_data.json")
     payload = {
+        "variant": variant,
         "n_rad": N_RAD,
         "n_ang": N_ANG,
         "vertex_count": len(verts),
         "quad_count": len(faces),
         "triangle_count": len(faces) * 2,
         "patch_center_m": [PATCH_CENTER_X, PATCH_CENTER_Y],
-        "inner_half_size_m": INNER_HALF_SIZE_M,
+        "inner_half_size_m": inner_r,
         "outer_radius_m": OUTER_RADIUS_M,
+        "winding": "CCW_up (+Z_blender / +Y_gltf)" if variant == "v2" else "inverted_down (-Z_blender)",
         "bounds_blender_z_up_m": {
             "min": [round(float(x_vals.min()), 2), round(float(y_vals.min()), 2), round(float(z_vals.min()), 2)],
             "max": [round(float(x_vals.max()), 2), round(float(y_vals.max()), 2), round(float(z_vals.max()), 2)],
@@ -392,25 +441,27 @@ def build_radial_mesh_data(dem: Dict[str, object]) -> Dict[str, object]:
         "uvs": uvs,
         "faces": faces,
     }
-    MESH_DATA_PATH.write_text(json.dumps(payload), encoding="utf-8")
+    out_json.write_text(json.dumps(payload), encoding="utf-8")
     return payload
 
 
 def main() -> None:
+    import argparse, sys
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--variant", choices=("v1", "v2"), default="v1")
+    args = parser.parse_args(sys.argv[1:])
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     if RESEARCH_DATA.exists():
         dem = json.loads(RESEARCH_DATA.read_text(encoding="utf-8"))
     else:
         dem = fetch_copernicus_extract()
 
-    build_albedo_texture(dem, tex_size=1024)
-    mesh_payload = build_radial_mesh_data(dem)
+    if args.variant == "v1" or not ALBEDO_PATH.exists():
+        build_albedo_texture(dem, tex_size=1024)
+    mesh_payload = build_radial_mesh_data(dem, variant=args.variant)
 
-    # Check seam height gap relative to playable terrain outer border
-    terrain_data = json.loads(TERRAIN_DATA_PATH.read_text(encoding="utf-8"))
-    print("Albedo saved:", ALBEDO_PATH)
-    print("Mesh data saved:", MESH_DATA_PATH)
-    print("Mesh verts/quads/tris:", mesh_payload["vertex_count"], mesh_payload["quad_count"], mesh_payload["triangle_count"])
+    print("Variant:", args.variant, "verts/tris:", mesh_payload["vertex_count"], mesh_payload["triangle_count"])
     print("Bounds Blender Z-up (m):", mesh_payload["bounds_blender_z_up_m"])
 
 

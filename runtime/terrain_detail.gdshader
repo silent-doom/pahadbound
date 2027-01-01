@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled;
+render_mode cull_back;
 
 uniform vec4 hillside_turf : source_color = vec4(0.25, 0.34, 0.17, 1.0);
 uniform vec4 hillside_slate : source_color = vec4(0.42, 0.41, 0.39, 1.0);

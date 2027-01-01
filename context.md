@@ -80,5 +80,13 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 ## 2027-01-01 17:08 IST
 - Applied visual-audit adjustments to slate detail, grass slope coverage and low trail-edge stones. Added a terrain rim skirt. Graphical review still shows a blue seam near the left edge, so the backdrop seam needs further work.
 
+## 2027-01-01 17:17 IST
+- Investigated and fixed the backdrop horizon seam in `assets/backdrop/prepare_backdrop_data.py`, `assets/backdrop/build_dhauladhar_backdrop.py`, and non-destructive export `assets/backdrop/triund_dhauladhar_backdrop_v2.glb` (preserving `v1`).
+- Root causes: (1) all `7,920` `v1` quads had inverted downward normals (`0` upward), causing Godot single-sided backface culling to hide the backdrop and reveal sky under `TerrainSkirt`; (2) `v1` started `4 m` outside the playable rim with `-3.8 m` dip and coarse `60 m` DEM, leaving `3.9–15.8 m` elevation deficits.
+- `v2` enforces upward winding (`15,840/15,840` `+Y_up` GLB tris), adds a `5 m` tucked inner collar (`-2.20 m` at `r=95 m`, `-0.35 m` at `r=100 m`, zero poke-through verified), renders `triund_dhauladhar_backdrop_v1_vs_v2.png`, and logs details in `HANDOFF_STATUS.md`. Limitation: `runtime/` sync to `v2` and live Godot capture await Codex.
+
 ## 2027-01-01 17:14 IST
 - Added a reproducible trail-distance texture and narrowed the warm soil blend in the terrain shader. Graphical review passed after correcting palette color space. The backdrop seam remains pending.
+
+## 2027-01-01 17:20 IST
+- Integrated backdrop v2 with corrected winding and overlap. Removed the temporary runtime skirt. The blue seam disappeared in the reviewed starting view; Godot startup passed.

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://diooe0i3t4byu"
-path="res://.godot/imported/triund_dhauladhar_backdrop.glb-9122532b3e6d076ef4abadb2362db4a0.scn"
+uid="uid://c6fdm85yb2oao"
+path="res://.godot/imported/triund_dhauladhar_backdrop_v2.glb-ec15b6c22268114fb85e642280c5a97e.scn"
 
 [deps]
 
-source_file="res://terrain/triund_dhauladhar_backdrop.glb"
-dest_files=["res://.godot/imported/triund_dhauladhar_backdrop.glb-9122532b3e6d076ef4abadb2362db4a0.scn"]
+source_file="res://terrain/triund_dhauladhar_backdrop_v2.glb"
+dest_files=["res://.godot/imported/triund_dhauladhar_backdrop_v2.glb-ec15b6c22268114fb85e642280c5a97e.scn"]
 
 [params]
 

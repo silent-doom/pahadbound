@@ -775,6 +775,41 @@ Added matching C++ and Godot tests with shared reference values. Both passed. Ru
 
 Relaxed grass slope filtering, allowed sparse embedded flat slate near the trail, and increased slate detail. Added a visual terrain skirt. Godot startup and graphical capture passed, but the left blue seam remains visible.
 
+---
+
+## 21. 2027-01-01 17:17 IST — Backdrop Seam Investigation & `v2` Revision
+
+**Task from `ANTIGRAVITY_HANDOFF.md`:** Investigate the left blue horizon seam visible beneath `TerrainSkirt` in `captures/latest.png`, check `triund_dhauladhar_backdrop.glb` face winding and rim elevations against `triund_ridge_terrain.glb`, prepare a non-destructive `v2` Blender/GLB export with a tucked perimeter overlap, and produce a before/after visual comparison.
+
+### Root Causes Verified in Exported Geometry
+1. **Inverted quad winding (`v1` primary cause):** Inspecting `assets/backdrop/triund_dhauladhar_backdrop.blend` and `assets/backdrop/dhauladhar_backdrop_mesh_data.json` in Blender showed all `7,920` quads (`15,840` triangles) in `v1` had downward normals (`UP(z > 0) = 0`, `DOWN(z <= 0) = 7,920`, `mean_z = -0.8822`) because `[v00, v01, v11, v10]` wound clockwise from above. Because Godot renders single-sided glTF materials (`CULL_BACK`, no `doubleSided: true`), the entire `v1` backdrop was backface-culled from above-ground cameras, exposing `Color(0.57, 0.72, 0.88)` sky straight beneath `TerrainSkirt`'s `24 m` downward lip in `captures/latest.png`.
+2. **Horizontal gap & rim elevation deficit (`v1` secondary cause):** `v1` began at Chebyshev half-size `r = 104 m` (`4 m` outside the `[-40, +160] × [-130, +70]` playable patch) with a `-3.8 m` inner dip sampled from coarse `60 m` `Page 1` DEM, leaving `v1` `ring 0` below `Triund_Terrain` edge elevations (`West (-40, -30): -36.643 vs -32.71 m`; `East (+160, -30): -9.856 vs +5.90 m`; `South (+60, -130): -19.273 vs -10.68 m`; `North (+60, +70): +43.971 vs +51.03 m`).
+
+### `v2` Fix & Reproducible Pipeline (Preserving `v1`)
+- Updated `assets/backdrop/prepare_backdrop_data.py` (`--variant v2`) and `assets/backdrop/build_dhauladhar_backdrop.py` (`--variant v2`):
+  - **Upward CCW winding:** `[v00, v10, v11, v01]` enforced and asserted (`7,920 / 7,920` `+Z_up` quads in Blender; `15,840 / 15,840` `+Y_up` triangles with `min_ny = +20.4940` in `triund_dhauladhar_backdrop_v2.glb`, single-sided material `Mat_Dhauladhar_Backdrop`).
+  - **Under-rim tucked overlap collar:** Sampled the exact `1 m` `triund_mesh_data.json` perimeter via `sample_terrain_grid_border()`:
+    - `ring 0` (`r = 95.0 m`, `5 m` inside `[-35, +155] × [-125, +65]`): clamped `2.20 m` below nearest playable perimeter (`-2.201` to `-2.199 m`).
+    - `ring 1` (`r = 100.0 m`, exact `[-40, +160] × [-130, +70]` rim): clamped `0.35 m` below playable perimeter (`-0.351` to `-0.349 m`).
+    - Smoothly cubic-blends (`100 m -> 440 m`) back into Copernicus DEM outside the patch (`bounds_blender_z_up_m: [-24940, -25030, -2261.99]` to `[25060, 24970, 2011.30]`).
+  - **Zero poke-through check:** Across all `288` interior/perimeter backdrop vertices, `max(z_backdrop - z_terrain) = -0.349 m` (`min = -2.201 m`); across all `144` inner collar quad centroids, `min = -1.579 m`, `max = -0.802 m`.
+
+### Files & Visual Verification
+- `assets/backdrop/dhauladhar_backdrop_mesh_data_v2.json` (`8,064` verts, `7,920` quads / `15,840` tris)
+- `assets/backdrop/triund_dhauladhar_backdrop_v2.blend` & `assets/backdrop/triund_dhauladhar_backdrop_v2.glb` (`1.0 MB`, `v1` files preserved untouched)
+- `assets/backdrop/triund_dhauladhar_backdrop_v2.manifest.json`
+- `assets/backdrop/triund_dhauladhar_backdrop_v2_preview.png` (split NNE Dhauladhar Wall & SSW Kangra Valley render)
+- `assets/backdrop/triund_dhauladhar_backdrop_v1_vs_v2.png` (single-sided Godot-parity comparison across the west `-40 m` rim from `(8, -25, gz+12)`: top `v1` shows backface-culled blue sky gap beneath the ridge rim; bottom `v2` seals cleanly with continuous slope out to Kangra Valley)
+
+### Integration Notes for Codex & Limitations
+- Switch `runtime/` backdrop loading/sync (`runtime/sync_terrain.py` / `runtime/course.gd`) from `triund_dhauladhar_backdrop.glb` to `assets/backdrop/triund_dhauladhar_backdrop_v2.glb` at `(0, 0, 0)` (no collision). With `v2` sealed `0.35 m` below the terrain edge, inspect whether `TerrainSkirt` can stay as backup or remain tucked behind `v2`.
+- **Limitations:** Blender preview renders verify EEVEE single-sided parity (`Backfacing -> Transparent`), while live Godot viewport capture still needs Codex's integration run after syncing `v2` into `runtime/`. `runtime/`, `core/`, and `adapters/` remain untouched by Antigravity.
+
+
 ## 2027-01-01 17:14 IST — Trail edge blend
 
 Generated a linear distance texture from the centerline and used it to narrow the visual soil margin. Godot startup and graphical rendering passed. The original terrain mesh and collision remain unchanged. The blue backdrop seam remains under investigation.
+
+## 2027-01-01 17:20 IST — Codex backdrop v2 integration
+
+Switched the runtime and sync script to the corrected v2 backdrop. Removed the temporary skirt and restored backface culling for terrain. Graphical review showed no blue sliver in the starting view.

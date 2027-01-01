@@ -28,7 +28,7 @@ if rock.is_file():
     shutil.copy2(rock, destination / rock.name)
     print(f"Copied {rock.name}")
 
-backdrop = runtime.parent / "assets" / "backdrop" / "triund_dhauladhar_backdrop.glb"
+backdrop = runtime.parent / "assets" / "backdrop" / "triund_dhauladhar_backdrop_v2.glb"
 if backdrop.is_file():
     shutil.copy2(backdrop, destination / backdrop.name)
     print(f"Copied {backdrop.name}")

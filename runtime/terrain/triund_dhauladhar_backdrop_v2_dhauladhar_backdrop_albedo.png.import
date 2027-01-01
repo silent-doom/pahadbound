@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://06wk6s0isi45"
-path="res://.godot/imported/triund_dhauladhar_backdrop_dhauladhar_backdrop_albedo.png-3b7125ac5cec99cf4e1570321a828932.ctex"
+uid="uid://cncmd1ldo3y3w"
+path="res://.godot/imported/triund_dhauladhar_backdrop_v2_dhauladhar_backdrop_albedo.png-dce963075021ee04421005a65cee6c69.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://terrain/triund_dhauladhar_backdrop_dhauladhar_backdrop_albedo.png"
-dest_files=["res://.godot/imported/triund_dhauladhar_backdrop_dhauladhar_backdrop_albedo.png-3b7125ac5cec99cf4e1570321a828932.ctex"]
+source_file="res://terrain/triund_dhauladhar_backdrop_v2_dhauladhar_backdrop_albedo.png"
+dest_files=["res://.godot/imported/triund_dhauladhar_backdrop_v2_dhauladhar_backdrop_albedo.png-dce963075021ee04421005a65cee6c69.ctex"]
 
 [params]
 
