@@ -165,15 +165,171 @@ def add_strap_ribbon(bm, points: list, width: float, thickness: float, mat_index
         f.material_index = mat_index
 
 
+def add_tapered_prism(bm, center: Vector, top_size: Vector, bot_size: Vector, height: float, tilt_x_rad: float = 0.0, mat_index: int = 0) -> None:
+    """Create a beveled tapered pack shell or pocket with rounded corners."""
+    part = bmesh.new()
+    bmesh.ops.create_cube(part, size=1.0)
+    bmesh.ops.bevel(part, geom=list(part.edges), offset=0.16, segments=2, affect="EDGES")
+    rot = Matrix.Rotation(tilt_x_rad, 4, "X")
+    for v in part.verts:
+        p = v.co.copy()
+        t = max(0.0, min(1.0, p.z + 0.5))
+        sx = bot_size.x * (1.0 - t) + top_size.x * t
+        sy = bot_size.y * (1.0 - t) + top_size.y * t
+        p.x *= sx
+        p.y *= sy
+        p.z *= height
+        v.co = (rot @ p) + center
+    for f in part.faces:
+        f.material_index = mat_index
+        f.smooth = True
+    tmp_mesh = bpy.data.meshes.new("_tmp_prism_part")
+    part.to_mesh(tmp_mesh)
+    part.free()
+    bm.from_mesh(tmp_mesh)
+    bpy.data.meshes.remove(tmp_mesh)
+
+
 def create_modest_backpack(rig_obj, scale_factor: float, variant: str = "v1"):
     """Create a ~28 L trekking daypack sized to the 1.75 m character and skinned to spine bones."""
     mat_pack = make_material("Mat_Backpack_Fabric", (0.14, 0.19, 0.13), roughness=0.86)
     mat_trim = make_material("Mat_Backpack_Straps", (0.045, 0.048, 0.052), roughness=0.78)
+    mat_bottle = make_material("Mat_Backpack_Bottle", (0.16, 0.24, 0.30), roughness=0.38)
 
     bm = bmesh.new()
     s = scale_factor
 
-    if variant in ("v2", "v3", "v4"):
+    if variant == "v5":
+        # v5: ergonomic ~28L alpine rucksack flush against jacket spine & iliac crest
+        # Contoured spine-hugging main body (curved rear/front taper, Z=0.96..1.38)
+        pack_rings = [
+            (Vector((0.0, 0.205, 0.960)), 0.122, 0.068, "XY", 0),
+            (Vector((0.0, 0.224, 1.050)), 0.134, 0.084, "XY", 0),
+            (Vector((0.0, 0.232, 1.180)), 0.132, 0.086, "XY", 0),
+            (Vector((0.0, 0.228, 1.300)), 0.125, 0.082, "XY", 0),
+            (Vector((0.0, 0.214, 1.375)), 0.115, 0.072, "XY", 0),
+        ]
+        add_tube_rings(bm, pack_rings, n_seg=16, cap_start=True, cap_end=True)
+
+        # Padded breathable lumbar & shoulder-blade backplate hugging the jacket
+        add_rounded_box(
+            bm,
+            center=Vector((0.0, 0.146, 1.165)),
+            size=Vector((0.205, 0.032, 0.365)),
+            tilt_x_rad=math.radians(-2.0),
+            mat_index=1,
+        )
+        # Angled overhanging top brain lid with front-back slope
+        add_tapered_prism(
+            bm,
+            center=Vector((0.0, 0.220, 1.402)),
+            top_size=Vector((0.228, 0.138, 1.0)),
+            bot_size=Vector((0.244, 0.162, 1.0)),
+            height=0.074,
+            tilt_x_rad=math.radians(8.0),
+            mat_index=0,
+        )
+        # Twin lid compression straps descending over front face
+        for sign in (-1.0, 1.0):
+            lid_strap = [
+                Vector((sign * 0.062, 0.222, 1.438)),
+                Vector((sign * 0.062, 0.298, 1.418)),
+                Vector((sign * 0.062, 0.312, 1.352)),
+                Vector((sign * 0.062, 0.316, 1.275)),
+            ]
+            add_strap_ribbon(bm, lid_strap, width=0.018, thickness=0.008, mat_index=1)
+
+        # Sculpted front stretch stash pocket
+        add_tapered_prism(
+            bm,
+            center=Vector((0.0, 0.308, 1.140)),
+            top_size=Vector((0.182, 0.036, 1.0)),
+            bot_size=Vector((0.168, 0.028, 1.0)),
+            height=0.225,
+            tilt_x_rad=math.radians(-2.0),
+            mat_index=1,
+        )
+        # Contoured side stretch pockets + water bottle tucked into right-side pocket (+X left / -X right)
+        for sign in (-1.0, 1.0):
+            add_tapered_prism(
+                bm,
+                center=Vector((sign * 0.138, 0.225, 1.085)),
+                top_size=Vector((0.032, 0.092, 1.0)),
+                bot_size=Vector((0.026, 0.078, 1.0)),
+                height=0.145,
+                tilt_x_rad=math.radians(-2.0),
+                mat_index=1,
+            )
+        # Water bottle silhouette nestled into right side pocket (-X)
+        bottle_rings = [
+            (Vector((-0.148, 0.226, 1.120)), 0.032, 0.032, "XY", 2),
+            (Vector((-0.148, 0.226, 1.225)), 0.032, 0.032, "XY", 2),
+            (Vector((-0.148, 0.226, 1.242)), 0.021, 0.021, "XY", 1),
+            (Vector((-0.148, 0.226, 1.262)), 0.021, 0.021, "XY", 1),
+        ]
+        add_tube_rings(bm, bottle_rings, n_seg=12, cap_start=True, cap_end=True)
+
+        # Contoured shoulder harness hugging jacket trapezius & chest seamlessly (zero gap)
+        for sign in (-1.0, 1.0):
+            strap_pts = [
+                Vector((sign * 0.072, 0.148, 1.372)),
+                Vector((sign * 0.088, 0.118, 1.428)),
+                Vector((sign * 0.098, 0.020, 1.448)),
+                Vector((sign * 0.100, -0.082, 1.402)),
+                Vector((sign * 0.098, -0.137, 1.320)),
+                Vector((sign * 0.102, -0.135, 1.230)),
+                Vector((sign * 0.134, -0.088, 1.135)),
+                Vector((sign * 0.156, 0.015, 1.045)),
+                Vector((sign * 0.142, 0.108, 0.992)),
+                Vector((sign * 0.118, 0.156, 0.974)),
+            ]
+            add_strap_ribbon(bm, strap_pts, width=0.044, thickness=0.012, mat_index=1)
+
+            # 45-deg load-lifter strap from top of shoulder strap back to upper pack frame
+            lifter_pts = [
+                Vector((sign * 0.095, 0.055, 1.438)),
+                Vector((sign * 0.086, 0.125, 1.425)),
+                Vector((sign * 0.076, 0.185, 1.405)),
+            ]
+            add_strap_ribbon(bm, lifter_pts, width=0.016, thickness=0.007, mat_index=1)
+
+        # Mid-chest sternum strap + center quick-release buckle block
+        sternum_pts = [
+            Vector((-0.100, -0.137, 1.275)),
+            Vector((-0.050, -0.143, 1.275)),
+            Vector((0.0, -0.145, 1.275)),
+            Vector((0.050, -0.143, 1.275)),
+            Vector((0.100, -0.137, 1.275)),
+        ]
+        add_strap_ribbon(bm, sternum_pts, width=0.018, thickness=0.008, mat_index=1)
+        add_rounded_box(bm, center=Vector((0.0, -0.148, 1.275)), size=Vector((0.026, 0.012, 0.024)), mat_index=1)
+
+        # Padded iliac hip belt (Z = 0.945 m) wrapping flush around hip bones + front buckle
+        belt_back_left = [
+            Vector((-0.120, 0.130, 0.960)),
+            Vector((-0.164, 0.065, 0.952)),
+            Vector((-0.164, -0.020, 0.946)),
+            Vector((-0.128, -0.092, 0.942)),
+        ]
+        belt_back_right = [
+            Vector((0.120, 0.130, 0.960)),
+            Vector((0.164, 0.065, 0.952)),
+            Vector((0.164, -0.020, 0.946)),
+            Vector((0.128, -0.092, 0.942)),
+        ]
+        add_strap_ribbon(bm, belt_back_left, width=0.058, thickness=0.015, mat_index=1)
+        add_strap_ribbon(bm, belt_back_right, width=0.058, thickness=0.015, mat_index=1)
+        belt_front_web = [
+            Vector((-0.128, -0.092, 0.942)),
+            Vector((-0.065, -0.116, 0.940)),
+            Vector((0.0, -0.121, 0.940)),
+            Vector((0.065, -0.116, 0.940)),
+            Vector((0.128, -0.092, 0.942)),
+        ]
+        add_strap_ribbon(bm, belt_front_web, width=0.032, thickness=0.012, mat_index=1)
+        add_rounded_box(bm, center=Vector((0.0, -0.125, 0.940)), size=Vector((0.044, 0.016, 0.040)), mat_index=1)
+
+    elif variant in ("v2", "v3", "v4"):
         # v2/v3/v4: closer lumbar/scapula hug, cleared chest straps; v3/v4 add +1.5cm jacket thickness offset
         j_off = 0.015 if variant in ("v3", "v4") else 0.0
         add_rounded_box(
@@ -320,6 +476,8 @@ def create_modest_backpack(rig_obj, scale_factor: float, variant: str = "v1"):
     bpy.context.scene.collection.objects.link(pack_obj)
     pack_obj.data.materials.append(mat_pack)
     pack_obj.data.materials.append(mat_trim)
+    if variant == "v5":
+        pack_obj.data.materials.append(mat_bottle)
 
     # Parent to Rig and skin smoothly to spine bones
     pack_obj.parent = rig_obj
@@ -411,7 +569,7 @@ def assign_smooth_weights_from_rig(obj, rig_obj, bone_rules_fn) -> None:
             vgs[bname].add([v.index], w / tot, "REPLACE")
 
 
-def create_trekking_outfit(rig_obj, mannequin_obj, keep_head: bool = True) -> list:
+def create_trekking_outfit(rig_obj, mannequin_obj, keep_head: bool = True, variant: str = "v4") -> list:
     """Create continuous fitted hiking jacket, trousers, and boots with muted materials."""
     if "M_Main" in bpy.data.materials:
         bsdf = find_bsdf(bpy.data.materials["M_Main"])
@@ -450,6 +608,7 @@ def create_trekking_outfit(rig_obj, mannequin_obj, keep_head: bool = True) -> li
     mat_jacket = make_material("Mat_Hiker_Jacket", (0.12, 0.19, 0.23), roughness=0.84)
     mat_jacket_trim = make_material("Mat_Hiker_Jacket_Trim", (0.055, 0.075, 0.088), roughness=0.80)
     mat_trousers = make_material("Mat_Hiker_Trousers", (0.14, 0.13, 0.11), roughness=0.88)
+    mat_trousers_reinforce = make_material("Mat_Hiker_Trousers_Reinforce", (0.075, 0.072, 0.068), roughness=0.90)
     mat_boot_upper = make_material("Mat_Boot_Upper", (0.11, 0.075, 0.05), roughness=0.78)
     mat_boot_sole = make_material("Mat_Boot_Sole", (0.032, 0.032, 0.035), roughness=0.92)
 
@@ -471,30 +630,91 @@ def create_trekking_outfit(rig_obj, mannequin_obj, keep_head: bool = True) -> li
 
     # 1. Hiker_Jacket (continuous torso + stand collar + two full sleeves)
     bm_j = bmesh.new()
-    torso_rings = [
-        (Vector((0.0, 0.008, 0.875)), 0.172, 0.122, "XY", 0),
-        (Vector((0.0, 0.006, 0.940)), 0.160, 0.120, "XY", 0),
-        (Vector((0.0, -0.008, 1.030)), 0.144, 0.116, "XY", 0),
-        (Vector((0.0, -0.012, 1.130)), 0.146, 0.120, "XY", 0),
-        (Vector((0.0, 0.004, 1.240)), 0.174, 0.138, "XY", 0),
-        (Vector((0.0, 0.014, 1.335)), 0.186, 0.144, "XY", 0),
-        (Vector((0.0, 0.022, 1.410)), 0.176, 0.122, "XY", 0),
-        (Vector((0.0, 0.010, 1.458)), 0.108, 0.106, "XY", 1),
-        (Vector((0.0, 0.002, 1.502)), 0.084, 0.092, "XY", 1),
-    ]
-    add_tube_rings(bm_j, torso_rings, n_seg=20, cap_start=True, cap_end=True)
-
-    for sign in (-1.0, 1.0):
-        sleeve_rings = [
-            (Vector((sign * 0.145, 0.028, 1.380)), 0.080, 0.082, "YZ", 0),
-            (Vector((sign * 0.225, 0.054, 1.384)), 0.074, 0.072, "YZ", 0),
-            (Vector((sign * 0.340, 0.074, 1.372)), 0.064, 0.064, "YZ", 0),
-            (Vector((sign * 0.445, 0.068, 1.374)), 0.056, 0.058, "YZ", 0),
-            (Vector((sign * 0.560, 0.064, 1.370)), 0.055, 0.056, "YZ", 0),
-            (Vector((sign * 0.665, 0.058, 1.368)), 0.048, 0.048, "YZ", 1),
-            (Vector((sign * 0.695, 0.056, 1.368)), 0.044, 0.044, "YZ", 1),
+    if variant == "v5":
+        # v5: tapered raglan trapezius-shoulder silhouette + storm hem, front zip & packed hood collar
+        torso_rings = [
+            (Vector((0.0, 0.006, 0.875)), 0.168, 0.120, "XY", 1),  # hem cinch trim
+            (Vector((0.0, 0.006, 0.905)), 0.166, 0.120, "XY", 0),
+            (Vector((0.0, 0.006, 0.950)), 0.158, 0.118, "XY", 0),
+            (Vector((0.0, -0.006, 1.035)), 0.144, 0.115, "XY", 0),
+            (Vector((0.0, -0.008, 1.135)), 0.148, 0.122, "XY", 0),
+            (Vector((0.0, 0.004, 1.245)), 0.172, 0.138, "XY", 0),
+            (Vector((0.0, 0.012, 1.345)), 0.178, 0.138, "XY", 0),
+            (Vector((0.0, 0.016, 1.408)), 0.156, 0.114, "XY", 0),  # natural shoulder taper
+            (Vector((0.0, 0.014, 1.445)), 0.112, 0.096, "XY", 1),  # packed storm hood collar base
+            (Vector((0.0, 0.004, 1.498)), 0.082, 0.086, "XY", 1),
         ]
-        add_tube_rings(bm_j, sleeve_rings, n_seg=16, cap_start=True, cap_end=True)
+        add_tube_rings(bm_j, torso_rings, n_seg=24, cap_start=True, cap_end=True)
+
+        # Packed rear storm-hood roll at base of neck (keeps clear of Hiker_Head)
+        add_tapered_prism(
+            bm_j,
+            center=Vector((0.0, 0.072, 1.466)),
+            top_size=Vector((0.145, 0.048, 1.0)),
+            bot_size=Vector((0.165, 0.056, 1.0)),
+            height=0.052,
+            tilt_x_rad=math.radians(-18.0),
+            mat_index=1,
+        )
+        # Front full-zip storm flap placket following chest profile flush into collar
+        zip_pts = [
+            Vector((0.0, -0.114, 0.885)),
+            Vector((0.0, -0.113, 0.960)),
+            Vector((0.0, -0.111, 1.045)),
+            Vector((0.0, -0.116, 1.145)),
+            Vector((0.0, -0.132, 1.250)),
+            Vector((0.0, -0.124, 1.345)),
+            Vector((0.0, -0.100, 1.410)),
+            Vector((0.0, -0.084, 1.455)),
+            Vector((0.0, -0.080, 1.492)),
+        ]
+        add_strap_ribbon(bm_j, zip_pts, width=0.022, thickness=0.010, mat_index=1)
+        add_rounded_box(
+            bm_j,
+            center=Vector((0.072, -0.132, 1.265)),
+            size=Vector((0.062, 0.016, 0.092)),
+            tilt_x_rad=math.radians(8.0),
+            mat_index=1,
+        )
+
+        # Smooth raglan sleeve attachment (recessed root inside chest, zero jutting shoulder shelf)
+        for sign in (-1.0, 1.0):
+            sleeve_rings = [
+                (Vector((sign * 0.118, 0.022, 1.345)), 0.066, 0.066, "YZ", 0),
+                (Vector((sign * 0.195, 0.042, 1.352)), 0.068, 0.066, "YZ", 0),
+                (Vector((sign * 0.285, 0.064, 1.362)), 0.062, 0.062, "YZ", 0),
+                (Vector((sign * 0.390, 0.070, 1.368)), 0.056, 0.056, "YZ", 0),
+                (Vector((sign * 0.495, 0.066, 1.370)), 0.053, 0.054, "YZ", 0),
+                (Vector((sign * 0.595, 0.062, 1.368)), 0.050, 0.052, "YZ", 0),
+                (Vector((sign * 0.672, 0.058, 1.368)), 0.046, 0.046, "YZ", 1),
+                (Vector((sign * 0.700, 0.056, 1.368)), 0.043, 0.043, "YZ", 1),
+            ]
+            add_tube_rings(bm_j, sleeve_rings, n_seg=18, cap_start=True, cap_end=True)
+    else:
+        torso_rings = [
+            (Vector((0.0, 0.008, 0.875)), 0.172, 0.122, "XY", 0),
+            (Vector((0.0, 0.006, 0.940)), 0.160, 0.120, "XY", 0),
+            (Vector((0.0, -0.008, 1.030)), 0.144, 0.116, "XY", 0),
+            (Vector((0.0, -0.012, 1.130)), 0.146, 0.120, "XY", 0),
+            (Vector((0.0, 0.004, 1.240)), 0.174, 0.138, "XY", 0),
+            (Vector((0.0, 0.014, 1.335)), 0.186, 0.144, "XY", 0),
+            (Vector((0.0, 0.022, 1.410)), 0.176, 0.122, "XY", 0),
+            (Vector((0.0, 0.010, 1.458)), 0.108, 0.106, "XY", 1),
+            (Vector((0.0, 0.002, 1.502)), 0.084, 0.092, "XY", 1),
+        ]
+        add_tube_rings(bm_j, torso_rings, n_seg=20, cap_start=True, cap_end=True)
+
+        for sign in (-1.0, 1.0):
+            sleeve_rings = [
+                (Vector((sign * 0.145, 0.028, 1.380)), 0.080, 0.082, "YZ", 0),
+                (Vector((sign * 0.225, 0.054, 1.384)), 0.074, 0.072, "YZ", 0),
+                (Vector((sign * 0.340, 0.074, 1.372)), 0.064, 0.064, "YZ", 0),
+                (Vector((sign * 0.445, 0.068, 1.374)), 0.056, 0.058, "YZ", 0),
+                (Vector((sign * 0.560, 0.064, 1.370)), 0.055, 0.056, "YZ", 0),
+                (Vector((sign * 0.665, 0.058, 1.368)), 0.048, 0.048, "YZ", 1),
+                (Vector((sign * 0.695, 0.056, 1.368)), 0.044, 0.044, "YZ", 1),
+            ]
+            add_tube_rings(bm_j, sleeve_rings, n_seg=16, cap_start=True, cap_end=True)
 
     def jacket_weights(co: Vector) -> dict:
         ax = abs(co.x)
@@ -528,26 +748,68 @@ def create_trekking_outfit(rig_obj, mannequin_obj, keep_head: bool = True) -> li
 
     # 2. Hiker_Trousers (continuous pelvis + left & right legs down over boot collars)
     bm_p = bmesh.new()
-    pelvis_rings = [
-        (Vector((0.0, 0.002, 0.775)), 0.145, 0.095, "XY", 0),
-        (Vector((0.0, 0.002, 0.855)), 0.166, 0.112, "XY", 0),
-        (Vector((0.0, 0.006, 0.945)), 0.158, 0.114, "XY", 0),
-    ]
-    add_tube_rings(bm_p, pelvis_rings, n_seg=20, cap_start=True, cap_end=True)
-
-    for sign in (-1.0, 1.0):
-        leg_rings = [
-            (Vector((sign * 0.085, 0.000, 0.875)), 0.086, 0.095, "XY", 0),
-            (Vector((sign * 0.092, -0.006, 0.750)), 0.084, 0.088, "XY", 0),
-            (Vector((sign * 0.090, -0.008, 0.610)), 0.072, 0.078, "XY", 0),
-            (Vector((sign * 0.089, -0.005, 0.545)), 0.068, 0.074, "XY", 0),
-            (Vector((sign * 0.088, -0.002, 0.505)), 0.065, 0.072, "XY", 0),
-            (Vector((sign * 0.088, 0.014, 0.460)), 0.065, 0.072, "XY", 0),
-            (Vector((sign * 0.088, 0.032, 0.375)), 0.065, 0.072, "XY", 0),
-            (Vector((sign * 0.086, 0.030, 0.250)), 0.056, 0.060, "XY", 0),
-            (Vector((sign * 0.086, 0.024, 0.145)), 0.054, 0.056, "XY", 0),
+    if variant == "v5":
+        pelvis_rings = [
+            (Vector((0.0, 0.002, 0.785)), 0.150, 0.098, "XY", 0),
+            (Vector((0.0, 0.002, 0.855)), 0.164, 0.112, "XY", 0),
+            (Vector((0.0, 0.006, 0.945)), 0.156, 0.112, "XY", 0),
         ]
-        add_tube_rings(bm_p, leg_rings, n_seg=16, cap_start=True, cap_end=True)
+        add_tube_rings(bm_p, pelvis_rings, n_seg=22, cap_start=True, cap_end=True)
+
+        # Articulated knee patches (index 1), lower inner-ankle scuff guards (index 1), thigh pocket
+        for sign in (-1.0, 1.0):
+            leg_rings = [
+                (Vector((sign * 0.085, 0.000, 0.875)), 0.086, 0.092, "XY", 0),
+                (Vector((sign * 0.092, -0.005, 0.750)), 0.082, 0.086, "XY", 0),
+                (Vector((sign * 0.090, -0.007, 0.625)), 0.072, 0.076, "XY", 0),
+                (Vector((sign * 0.089, -0.006, 0.560)), 0.068, 0.074, "XY", 1),  # reinforced knee panel
+                (Vector((sign * 0.088, -0.002, 0.505)), 0.066, 0.073, "XY", 1),
+                (Vector((sign * 0.088, 0.014, 0.455)), 0.065, 0.072, "XY", 0),
+                (Vector((sign * 0.088, 0.032, 0.365)), 0.064, 0.070, "XY", 0),
+                (Vector((sign * 0.086, 0.030, 0.245)), 0.056, 0.060, "XY", 1),  # inner ankle scuff cuff
+                (Vector((sign * 0.086, 0.025, 0.150)), 0.055, 0.058, "XY", 1),
+            ]
+            # Keep only front half of knee ring darkened, full lower ankle cuff darkened
+            add_tube_rings(
+                bm_p,
+                leg_rings,
+                n_seg=18,
+                mat_fn=lambda c, m0, m1: 1 if ((m0 == 1 and m1 == 1 and c.z < 0.26) or (m0 == 1 and m1 == 1 and c.y < 0.0)) else 0,
+                cap_start=True,
+                cap_end=True,
+            )
+
+        # Subtle thigh map pocket on left thigh (-X)
+        add_rounded_box(
+            bm_p,
+            center=Vector((-0.172, -0.006, 0.720)),
+            size=Vector((0.016, 0.084, 0.112)),
+            tilt_x_rad=math.radians(4.0),
+            mat_index=1,
+        )
+        trouser_mats = [mat_trousers, mat_trousers_reinforce]
+    else:
+        pelvis_rings = [
+            (Vector((0.0, 0.002, 0.775)), 0.145, 0.095, "XY", 0),
+            (Vector((0.0, 0.002, 0.855)), 0.166, 0.112, "XY", 0),
+            (Vector((0.0, 0.006, 0.945)), 0.158, 0.114, "XY", 0),
+        ]
+        add_tube_rings(bm_p, pelvis_rings, n_seg=20, cap_start=True, cap_end=True)
+
+        for sign in (-1.0, 1.0):
+            leg_rings = [
+                (Vector((sign * 0.085, 0.000, 0.875)), 0.086, 0.095, "XY", 0),
+                (Vector((sign * 0.092, -0.006, 0.750)), 0.084, 0.088, "XY", 0),
+                (Vector((sign * 0.090, -0.008, 0.610)), 0.072, 0.078, "XY", 0),
+                (Vector((sign * 0.089, -0.005, 0.545)), 0.068, 0.074, "XY", 0),
+                (Vector((sign * 0.088, -0.002, 0.505)), 0.065, 0.072, "XY", 0),
+                (Vector((sign * 0.088, 0.014, 0.460)), 0.065, 0.072, "XY", 0),
+                (Vector((sign * 0.088, 0.032, 0.375)), 0.065, 0.072, "XY", 0),
+                (Vector((sign * 0.086, 0.030, 0.250)), 0.056, 0.060, "XY", 0),
+                (Vector((sign * 0.086, 0.024, 0.145)), 0.054, 0.056, "XY", 0),
+            ]
+            add_tube_rings(bm_p, leg_rings, n_seg=16, cap_start=True, cap_end=True)
+        trouser_mats = [mat_trousers]
 
     def trouser_weights(co: Vector) -> dict:
         side = "L" if co.x >= 0.0 else "R"
@@ -566,7 +828,7 @@ def create_trekking_outfit(rig_obj, mannequin_obj, keep_head: bool = True) -> li
             return {f"DEF-thigh.{side}": 1.0 - t, f"DEF-shin.{side}": t}
         return {f"DEF-shin.{side}": 1.0}
 
-    trousers = make_skinned_obj("Hiker_Trousers", bm_p, [mat_trousers], trouser_weights)
+    trousers = make_skinned_obj("Hiker_Trousers", bm_p, trouser_mats, trouser_weights)
 
     # 3. Hiker_Boots (L & R ankle-high boots + lug sole at Z_min = 0.0004 m)
     bm_b = bmesh.new()
@@ -575,9 +837,16 @@ def create_trekking_outfit(rig_obj, mannequin_obj, keep_head: bool = True) -> li
         shaft_rings = [
             (Vector((cx, 0.026, 0.085)), 0.048, 0.056, "XY", 0),
             (Vector((cx, 0.026, 0.130)), 0.046, 0.052, "XY", 0),
-            (Vector((cx, 0.025, 0.175)), 0.045, 0.050, "XY", 0),
+            (Vector((cx, 0.025, 0.175)), 0.045, 0.050, "XY", 1 if variant == "v5" else 0),
         ]
-        add_tube_rings(bm_b, shaft_rings, n_seg=14, cap_start=True, cap_end=True)
+        add_tube_rings(
+            bm_b,
+            shaft_rings,
+            n_seg=14,
+            mat_fn=(lambda c, m0, m1: 1 if (variant == "v5" and (c.z > 0.142 or c.y < -0.015)) else 0),
+            cap_start=True,
+            cap_end=True,
+        )
 
         y_stations = [
             (0.082, 0.044, 0.0004, 0.082),
@@ -603,17 +872,24 @@ def create_trekking_outfit(rig_obj, mannequin_obj, keep_head: bool = True) -> li
                 ring.append(bm_b.verts.new((px, y_pos, pz)))
             foot_rings.append(ring)
 
+        def boot_mat_idx(center_pt: Vector) -> int:
+            if center_pt.z <= 0.022 if variant == "v5" else center_pt.z <= 0.016:
+                return 1
+            if variant == "v5" and (center_pt.y < -0.148 or center_pt.y > 0.062) and center_pt.z < 0.044:
+                return 1  # protective rubber toe cap & heel counter
+            return 0
+
         for i in range(len(foot_rings) - 1):
             r0, r1 = foot_rings[i], foot_rings[i + 1]
             for k in range(12):
                 kn = (k + 1) % 12
                 f = bm_b.faces.new((r0[k], r0[kn], r1[kn], r1[k]))
                 f.smooth = True
-                f.material_index = 1 if f.calc_center_median().z <= 0.016 else 0
+                f.material_index = boot_mat_idx(f.calc_center_median())
         for cap in (foot_rings[0][::-1], foot_rings[-1]):
             f = bm_b.faces.new(cap)
             f.smooth = True
-            f.material_index = 1 if f.calc_center_median().z <= 0.016 else 0
+            f.material_index = boot_mat_idx(f.calc_center_median())
 
     def boot_weights(co: Vector) -> dict:
         side = "L" if co.x >= 0.0 else "R"
@@ -648,7 +924,7 @@ def parse_obj_mesh_group(path: Path, group_name: str = None):
     return verts, faces
 
 
-def create_makehuman_head_and_hair(rig_obj) -> list:
+def create_makehuman_head_and_hair(rig_obj, variant: str = "v4") -> list:
     """Attach MakeHuman hm08 CC0 head + low-poly eyes + fitted short hair onto DEF-neck/DEF-head."""
     s_mh = 0.105
     y_crown_mh = 8.4913
@@ -667,9 +943,10 @@ def create_makehuman_head_and_hair(rig_obj) -> list:
     mat_sclera = make_material("Mat_Eye_Sclera", (0.72, 0.70, 0.68), roughness=0.22)
     mat_iris = make_material("Mat_Eye_Iris", (0.055, 0.038, 0.025), roughness=0.16)
 
-    # 1. Hiker_Head from hm08 g body (y_mh >= 5.65 -> Z_bl >= 1.448 inside jacket collar)
+    # 1. Hiker_Head from hm08 g body (v5 cuts slightly higher y_mh >= 5.98 so trap flare stays inside collar)
+    y_mh_cut = 5.98 if variant == "v5" else 5.65
     raw_v, raw_f = parse_obj_mesh_group(SRC_MH_OBJ, "body")
-    keep_v = {i for f in raw_f for i in f if raw_v[i][1] >= 5.65}
+    keep_v = {i for f in raw_f for i in f if raw_v[i][1] >= y_mh_cut}
     bm_h = bmesh.new()
     vmap = {}
     for i in sorted(keep_v):
@@ -996,7 +1273,7 @@ def main() -> None:
     import sys
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser()
-    parser.add_argument("--variant", choices=("v1", "v2", "v3", "v4"), default="v1")
+    parser.add_argument("--variant", choices=("v1", "v2", "v3", "v4", "v5"), default="v1")
     args = parser.parse_args(argv)
     paths = get_output_paths(args.variant)
 
@@ -1036,12 +1313,12 @@ def main() -> None:
     for act_name in KEEP_ACTIONS:
         scale_action_locations(bpy.data.actions[act_name], scale_factor)
 
-    if args.variant in ("v3", "v4"):
+    if args.variant in ("v3", "v4", "v5"):
         rig.animation_data.action = bpy.data.actions["A_TPose"]
         scene.frame_set(0)
-        outfit_objs = create_trekking_outfit(rig, mannequin, keep_head=(args.variant == "v3"))
-        if args.variant == "v4":
-            outfit_objs.extend(create_makehuman_head_and_hair(rig))
+        outfit_objs = create_trekking_outfit(rig, mannequin, keep_head=(args.variant == "v3"), variant=args.variant)
+        if args.variant in ("v4", "v5"):
+            outfit_objs.extend(create_makehuman_head_and_hair(rig, variant=args.variant))
     else:
         if "M_Main" in bpy.data.materials:
             bsdf = find_bsdf(bpy.data.materials["M_Main"])
@@ -1120,7 +1397,7 @@ def main() -> None:
                     "assets/characters/source/LICENSE_ASSETS_MPFB2_CC0.md",
                 ],
             }
-            if args.variant == "v4"
+            if args.variant in ("v4", "v5")
             else None
         ),
         "dimensions_and_orientation": {

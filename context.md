@@ -41,3 +41,10 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 16:11 IST
 - Integrated soil, turf and slate surface maps with distance fading and macro palette preservation. Reduced slate contrast and normal strength after graphical review. Godot startup and rendering passed; surfaces remain procedural approximations.
+
+## 2027-01-01 16:15 IST (Antigravity)
+- Added trekking apparel/pack research ([research/character_gear.md](research/character_gear.md)) and exported refined hiker `v5` ([hiker_character_v5.glb](assets/characters/hiker_character_v5.glb), `980,932 bytes`, `22,578` tris) with tapered raglan shoulders, front zip/hood/pockets, articulated trouser knees/cuffs, boot soles/toe caps, contoured pack + water bottle, and flush iliac belt while preserving exact `53`-bone rig and `Walk_Loop` gait parity.
+- Limitations: solid PBR material zones without textile normal/weave maps or simulated cloth physics.
+
+## 2027-01-01 16:17 IST
+- Integrated hiker v5 in Godot. Verified 53 joints and imported Idle/Walk clips, then rendered the game view. Clothing deformation still needs review during steep walking.

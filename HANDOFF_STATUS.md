@@ -580,3 +580,49 @@ All surface material scripts, manifests, maps, and previews live under `assets/s
 ## 2027-01-01 16:11 IST — Codex surface integration
 
 Added the three surface sets to the terrain shader and sync script. The shader retains macro colors, blends by terrain palette and fades detail with distance. Graphical review prompted reduced slate contrast and normals. Godot startup and rendering passed.
+
+---
+
+## 16. Hiker Clothing & Equipment Review (`v5`, Replacing `v4` Silhouette Issues)
+
+**Status:** Complete & Verified  
+**Target handoff:** [ANTIGRAVITY_HANDOFF.md](ANTIGRAVITY_HANDOFF.md) ("Next assignment — Hiker clothing and equipment review")  
+**Note:** Preserves all previous `v1`–`v4` character exports, `Rig` hierarchy (`53` bones), `24 fps` actions (`Idle_Loop`, `Walk_Loop`, `A_TPose`), `1.7606 m` scale, and sole clearance (`hiker_gait_contacts.json` remains 100% valid). Preserves all terrain, vegetation, rock, backdrop, and surface assets.
+
+### 16.1 Trekking Gear Research & `v4` Visual Audit
+- **Research & review notes:** [research/character_gear.md](research/character_gear.md)
+- **Visual audit fixes applied from `v4` -> `v5`:**
+  1. **Shoulder & neck clipping (`Hiker_Jacket` + `Hiker_Head`):** Recessed raglan sleeve roots (`X = ±0.118 m, Z = 1.345 m`) inside a tapered trapezius collar (`rx = 0.156 → 0.112 m`), removing the jutting blocky shoulder-pad step, and raised MakeHuman `hm08` neck cut from `y_mh = 5.65` to `5.98` so clavicle geometry stays cleanly inside the collar.
+  2. **Garment construction details:** Added a curved chest storm-zipper placket, left chest zip pocket, packed rear storm-hood roll, lower hem cinch band, articulated knee patches, inner-ankle scuff guards, thigh map pocket, and contrasting rubber boot outsoles + protective toe/heel rands.
+  3. **Ergonomic pack & flush strap/belt fit (`Hiker_Backpack`):** Replaced boxy `add_rounded_box` slabs with a spine-hugging contoured `~28 L` daypack (`add_tube_rings`), overhanging angled lid with twin compression straps, right-side insulated water bottle, 45° load-lifters, centered sternum buckle, and a padded iliac-crest hip belt (`Z = 0.945 m`) wrapping flush around the hip bones with zero floating waist gap.
+
+### 16.2 Exported `v5` Files, Triangle Counts & Rig Parity
+All files live under `assets/characters/`:
+- **Repeatable script (`--variant v5`):** [build_hiker_character.py](assets/characters/build_hiker_character.py)
+- **Editable Blender source:** [hiker_character_v5.blend](assets/characters/hiker_character_v5.blend)
+- **glTF binary (`+Y` up, metres):** [hiker_character_v5.glb](assets/characters/hiker_character_v5.glb) (`980,932 bytes` / `~958 KB`, glTF `2.0`, `22,578` triangles total across `8` skinned meshes)
+- **Manifest:** [hiker_character_v5.manifest.json](assets/characters/hiker_character_v5.manifest.json)
+- **Pre-rendered visual comparisons:**
+  - Before/After `v4` vs `v5` Front/Side/Rear strip: [hiker_comparison_v4_vs_v5.png](assets/characters/hiker_comparison_v4_vs_v5.png)
+  - `v5` Tri-view (`Idle_Loop` f0): [hiker_review_views_v5.png](assets/characters/hiker_review_views_v5.png)
+  - `v5` Rear-3/4 pack & strap closeup: [hiker_preview_angles_v5.png](assets/characters/hiker_preview_angles_v5.png)
+  - `v5` 4-frame `Walk_Loop` strip (`0, 8, 16, 24`): [hiker_walk_cycle_strip_v5.png](assets/characters/hiker_walk_cycle_strip_v5.png)
+
+**Mesh triangle breakdown (`v5`):**
+`Hiker_Backpack` (`1,044`), `Hiker_Jacket` (`1,232`), `Hiker_Trousers` (`828`), `Hiker_Boots` (`440`), `Hiker_Head` (`8,448`), `Hiker_Hair` (`544`), `Hiker_Eyes` (`172`), `Mannequin` hands (`9,870`).
+
+**Rig & gait parity (`v5` measured):**
+- `53` bones, `in_place_root = true`, `tpose_z_min_m = 0.0004 m`, `tpose_height_m = 1.7606 m`, `walk_z_min_m = -0.0210 m`, `walk_cycle_duration_s = 1.3333 s`, `nominal_stride_length_m = 1.3019 m`, `nominal_walk_speed_mps = 0.9764 m/s`.
+
+### 16.3 Integration Note & Limitations for Codex
+- **Godot sync:** Switch `runtime/sync_character.py` from `hiker_character_v4.glb` to `hiker_character_v5.glb`; bone names, animation clip names (`Idle_Loop`, `Walk_Loop`, `A_TPose`), `0.0988 m` ankle clearance, and `hiker_gait_contacts.json` remain completely unchanged.
+- **Limitations:** Solid-zone PBR materials (no woven textile normal/albedo maps or dynamic strap/cloth simulation); minor crease still occurs where rigid elbow skinning bends in extreme poses.
+- **Reproduction command:**
+  ```bash
+  /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/build_hiker_character.py -- --variant v5
+  ```
+
+
+## 2027-01-01 16:17 IST — Codex hiker v5 integration
+
+Updated the runtime character and sync script. Confirmed 53 joints and Godot Idle/Walk animation names; headless startup and graphical capture passed. Steep gait deformation remains to be reviewed.

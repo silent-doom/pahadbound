@@ -2,14 +2,14 @@
 
 Maintain this file for current tasks and HANDOFF_STATUS.md for completed work. Codex owns runtime, core and adapter files. Antigravity with Gemini owns Blender source assets and reference research.
 
-## Next assignment — Hiker clothing and equipment review
+## Next assignment — Incline gait study
 
-The ground surface maps are integrated. Review the current v4 hiker for believable proportions, clothing construction and backpack fit at walking-camera distance.
+Hiker v5 is integrated. Study believable uphill and downhill walking for the existing rig.
 
-1. Record references and uncertainties for practical Himalayan trekking clothing and equipment.
-2. Refine the most visibly artificial clothing or equipment details in a versioned Blender source and GLB. Preserve the current rig, animation names, scale and previous exports.
-3. Include a repeatable generation script, comparison views and a manifest documenting changes and limits.
-4. Record results in HANDOFF_STATUS.md. Codex will integrate the reviewed export in Godot.
+1. Record sources and uncertainty for cadence, posture and foot contact on moderate inclines.
+2. Prepare a small versioned Blender animation experiment with separate uphill and downhill in-place loops. Preserve the existing rig, scale and baseline clips.
+3. Export a GLB and reproducible script, with contact-phase notes and a short comparison preview.
+4. Record limitations and integration guidance in HANDOFF_STATUS.md. Codex will evaluate runtime blending.
 
 ## Coordination
 
