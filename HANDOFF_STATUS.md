@@ -774,3 +774,7 @@ Added matching C++ and Godot tests with shared reference values. Both passed. Ru
 ## 2027-01-01 17:08 IST — Codex visual audit integration
 
 Relaxed grass slope filtering, allowed sparse embedded flat slate near the trail, and increased slate detail. Added a visual terrain skirt. Godot startup and graphical capture passed, but the left blue seam remains visible.
+
+## 2027-01-01 17:14 IST — Trail edge blend
+
+Generated a linear distance texture from the centerline and used it to narrow the visual soil margin. Godot startup and graphical rendering passed. The original terrain mesh and collision remain unchanged. The blue backdrop seam remains under investigation.

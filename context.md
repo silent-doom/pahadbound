@@ -79,3 +79,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 17:08 IST
 - Applied visual-audit adjustments to slate detail, grass slope coverage and low trail-edge stones. Added a terrain rim skirt. Graphical review still shows a blue seam near the left edge, so the backdrop seam needs further work.
+
+## 2027-01-01 17:14 IST
+- Added a reproducible trail-distance texture and narrowed the warm soil blend in the terrain shader. Graphical review passed after correcting palette color space. The backdrop seam remains pending.

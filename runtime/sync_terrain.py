@@ -2,6 +2,7 @@
 from pathlib import Path
 import shutil
 import json
+from build_trail_distance import build
 
 runtime = Path(__file__).resolve().parent
 source = runtime.parent / "assets" / "terrain"
@@ -43,3 +44,5 @@ if surface_dir.is_dir():
 data = json.loads((source / "triund_mesh_data.json").read_text())
 points = [[p["x"], -p["y"]] for p in data["centerline"]]
 (destination / "trail_points.json").write_text(json.dumps(points))
+
+build(source / "triund_mesh_data.json", destination / "trail_distance.png")

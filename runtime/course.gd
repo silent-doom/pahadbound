@@ -127,6 +127,7 @@ func setup_terrain_detail(mesh_node: MeshInstance3D) -> void:
 	detail_material = ShaderMaterial.new()
 	detail_material.shader = TerrainDetail
 	detail_material.set_shader_parameter("base_color", material.albedo_texture)
+	detail_material.set_shader_parameter("trail_distance", preload("res://terrain/trail_distance.png"))
 	for surface in ["soil", "turf", "slate"]:
 		for channel in ["albedo", "normal", "roughness"]:
 			var parameter: String = surface + ("_color" if channel == "albedo" else "_" + channel)

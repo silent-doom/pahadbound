@@ -1,6 +1,9 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+uniform vec4 hillside_turf : source_color = vec4(0.25, 0.34, 0.17, 1.0);
+uniform vec4 hillside_slate : source_color = vec4(0.42, 0.41, 0.39, 1.0);
+uniform sampler2D trail_distance : filter_linear, repeat_disable;
 uniform sampler2D base_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D soil_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D turf_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -14,8 +17,19 @@ uniform sampler2D slate_roughness : filter_linear_mipmap_anisotropic, repeat_ena
 uniform float repeats = 100.0;
 uniform float normal_strength = 0.3;
 
+varying float slope_up;
+
+void vertex() {
+	slope_up = normalize(MODEL_NORMAL_MATRIX * NORMAL).y;
+}
+
 void fragment() {
 	vec3 macro_color = texture(base_color, UV).rgb;
+	float distance_to_trail = texture(trail_distance, UV).r * 3.0;
+	float warm_soil = smoothstep(0.012, 0.065, macro_color.r - macro_color.g);
+	float slope_rock = 1.0 - smoothstep(0.62, 0.88, slope_up);
+	vec3 hillside = mix(hillside_turf.rgb, hillside_slate.rgb, slope_rock);
+	macro_color = mix(macro_color, hillside, warm_soil * smoothstep(0.75, 1.4, distance_to_trail));
 	// The terrain export encodes soil as warm, turf as green, and slate as neutral.
 	float soil = smoothstep(0.012, 0.065, macro_color.r - macro_color.g);
 	float turf = smoothstep(0.004, 0.045, macro_color.g - macro_color.r) * (1.0 - soil);
