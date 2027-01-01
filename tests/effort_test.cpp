@@ -23,10 +23,12 @@ int main() {
     assert(f8 > f0 && f16 > f8);
     assert((f16 - f8) > (f8 - f0));
 
-    // Pole reduction percentages: 15% flat, 20% uphill, 25% downhill.
+    // Pole reduction percentages: 15% flat, 20% uphill, 25% downhill, and 0% when unplanted.
     near(trek::pole_fatigue_factor(0.0, true), 0.85);
     near(trek::pole_fatigue_factor(0.2, true), 0.80);
     near(trek::pole_fatigue_factor(-0.2, true), 0.75);
+    near(trek::pole_fatigue_factor(0.2, true, 0.0), 1.0);
+    near(trek::pole_fatigue_factor(0.2, true, 0.5), 0.90);
 
     // Step fatigue impulse increases with pack weight and decreases 20% with poles.
     assert(trek::step_fatigue_pulse(0.2, 16.0, 75.0, false) > trek::step_fatigue_pulse(0.2, 8.0, 75.0, false));

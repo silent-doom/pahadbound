@@ -25,6 +25,10 @@ func _initialize() -> void:
 		failures += 1
 	if absf(effort.pole_fatigue_factor(-0.2, true) - 0.75) >= 0.00000001:
 		failures += 1
+	if absf(effort.pole_fatigue_factor(0.2, true, 0.0) - 1.0) >= 0.00000001:
+		failures += 1
+	if absf(effort.pole_fatigue_factor(0.2, true, 0.5) - 0.90) >= 0.00000001:
+		failures += 1
 	if effort.step_fatigue_pulse(0.2, 16.0, 75.0, false) <= effort.step_fatigue_pulse(0.2, 8.0, 75.0, false):
 		failures += 1
 	if absf(effort.step_fatigue_pulse(0.2, 8.0, 75.0, true) - 0.80 * effort.step_fatigue_pulse(0.2, 8.0, 75.0, false)) >= 0.00000001:
