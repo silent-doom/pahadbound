@@ -1,0 +1,368 @@
+"""Generate lightweight, seamlessly tileable PBR surface textures for Triund soil, turf, and slate.
+
+Produces under assets/surfaces/:
+- soil_albedo.png (sRGB), soil_normal.png (Linear OpenGL +Y up), soil_roughness.png (Linear)
+- turf_albedo.png (sRGB), turf_normal.png (Linear OpenGL +Y up), turf_roughness.png (Linear)
+- slate_albedo.png (sRGB), slate_normal.png (Linear OpenGL +Y up), slate_roughness.png (Linear)
+- surfaces.manifest.json
+
+Preserves all existing assets/terrain/* exports untouched.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+from typing import Dict, Tuple
+
+import numpy as np
+from PIL import Image
+
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+OUT_DIR = REPO_ROOT / "assets" / "surfaces"
+MANIFEST_PATH = OUT_DIR / "surfaces.manifest.json"
+
+TEX_SIZE = 512
+TILE_WORLD_M = 2.0  # 1 UV tile = 2.0 m x 2.0 m -> 100 repeats across 200 m terrain
+
+
+def periodic_value_noise(size: int, grid_res: int, seed: int) -> np.ndarray:
+    """Smoothstep-interpolated seamless periodic noise on a torus [0, 1)^2."""
+    rng = np.random.default_rng(seed)
+    grid = rng.random((grid_res, grid_res), dtype=np.float32)
+    coords = np.linspace(0.0, float(grid_res), size, endpoint=False, dtype=np.float32)
+    i0 = np.floor(coords).astype(np.int32) % grid_res
+    i1 = (i0 + 1) % grid_res
+    f = coords - np.floor(coords)
+    f = f * f * (3.0 - 2.0 * f)
+    fx = f[None, :]
+    fy = f[:, None]
+    n00 = grid[i0[:, None], i0[None, :]]
+    n01 = grid[i0[:, None], i1[None, :]]
+    n10 = grid[i1[:, None], i0[None, :]]
+    n11 = grid[i1[:, None], i1[None, :]]
+    return (1.0 - fy) * ((1.0 - fx) * n00 + fx * n01) + fy * ((1.0 - fx) * n10 + fx * n11)
+
+
+def periodic_fbm(
+    size: int,
+    octaves: Tuple[Tuple[int, float], ...],
+    seed_base: int,
+) -> np.ndarray:
+    """Combine weighted periodic value noise octaves without low-freq hot spots."""
+    out = np.zeros((size, size), dtype=np.float32)
+    total_w = 0.0
+    for idx, (res, weight) in enumerate(octaves):
+        out += weight * periodic_value_noise(size, res, seed=seed_base + idx * 31)
+        total_w += weight
+    return out / max(total_w, 1e-6)
+
+
+def periodic_angular_grit(size: int, count: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
+    """Generate angular, faceted slate/quartzite gravel chips wrapped toroidally."""
+    rng = np.random.default_rng(seed)
+    xs = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[None, :]
+    ys = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[:, None]
+    height = np.zeros((size, size), dtype=np.float32)
+    mask = np.zeros((size, size), dtype=np.float32)
+
+    for _ in range(count):
+        cx = float(rng.random())
+        cy = float(rng.random())
+        ang = float(rng.uniform(0.0, math.tau))
+        ca, sa = math.cos(ang), math.sin(ang)
+        rx = float(rng.uniform(0.010, 0.030))
+        ry = rx * float(rng.uniform(0.45, 0.85))
+        amp = float(rng.uniform(0.35, 0.90))
+
+        dx = xs - cx
+        dx -= np.round(dx)
+        dy = ys - cy
+        dy -= np.round(dy)
+
+        u = (dx * ca + dy * sa) / rx
+        v = (-dx * sa + dy * ca) / ry
+        # Faceted diamond-elliptical metric gives angular broken stone chips
+        d = 0.60 * np.hypot(u, v) + 0.40 * (np.abs(u) + np.abs(v)) * 0.72
+        chip = np.clip(1.0 - d, 0.0, 1.0)
+        chip_h = amp * np.power(chip, 0.55)
+        height = np.maximum(height, chip_h)
+        mask = np.maximum(mask, np.clip((chip - 0.12) * 3.5, 0.0, 1.0))
+
+    return height, mask
+
+
+def periodic_grass_strands(size: int, count: int, seed: int) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Generate matted criss-crossing alpine turf blade relief and thatch variation."""
+    rng = np.random.default_rng(seed)
+    xs = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[None, :]
+    ys = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[:, None]
+
+    blade_h = np.zeros((size, size), dtype=np.float32)
+    blade_mask = np.zeros((size, size), dtype=np.float32)
+    thatch_mask = np.zeros((size, size), dtype=np.float32)
+
+    for _ in range(count):
+        cx = float(rng.random())
+        cy = float(rng.random())
+        ang = float(rng.uniform(0.0, math.tau))
+        ca, sa = math.cos(ang), math.sin(ang)
+        half_len = float(rng.uniform(0.022, 0.055))
+        half_w = float(rng.uniform(0.0035, 0.0075))
+        is_thatch = rng.random() < 0.28
+        amp = float(rng.uniform(0.35, 0.85))
+
+        dx = xs - cx
+        dx -= np.round(dx)
+        dy = ys - cy
+        dy -= np.round(dy)
+
+        along = dx * ca + dy * sa
+        across = -dx * sa + dy * ca
+        # Slight curve along blade length
+        across_curved = across - 0.28 * (along / half_len) ** 2 * half_w * 2.5
+
+        u = np.abs(along) / half_len
+        taper_w = half_w * np.clip(1.0 - 0.65 * u, 0.15, 1.0)
+        v = np.abs(across_curved) / taper_w
+
+        dist = np.maximum(u, v)
+        # Crowned ridge down blade midrib
+        strand = np.clip(1.0 - np.hypot(np.maximum(0.0, u - 0.45) * 1.8, v), 0.0, 1.0)
+        val = amp * strand
+        blade_h = np.maximum(blade_h, val)
+        m = np.clip((1.0 - dist) * 2.5, 0.0, 1.0)
+        if is_thatch:
+            thatch_mask = np.maximum(thatch_mask, m)
+        else:
+            blade_mask = np.maximum(blade_mask, m)
+
+    return blade_h, blade_mask, thatch_mask
+
+
+def periodic_slate_cleavage(size: int, seed: int) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Generate natural irregular toroidal Voronoi fractured slate plates + cleavage steps."""
+    rng = np.random.default_rng(seed)
+    xs = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)
+    ys = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)
+    gx, gy = np.meshgrid(xs, ys)
+
+    # Organic domain warp (strictly periodic via FBM) breaks up straight cellular lines
+    wx = (periodic_fbm(size, ((4, 0.45), (8, 0.35), (16, 0.20)), seed_base=seed) - 0.5) * 0.095
+    wy = (periodic_fbm(size, ((4, 0.45), (8, 0.35), (16, 0.20)), seed_base=seed + 77) - 0.5) * 0.095
+    px = (gx + wx) % 1.0
+    py = (gy + wy) % 1.0
+
+    # Anisotropic metric favors elongated slate slabs roughly aligned along regional strike (~25 deg)
+    ang = math.radians(24.0)
+    ca, sa = math.cos(ang), math.sin(ang)
+
+    n_cells = 26
+    d1 = np.full((size, size), 1e6, dtype=np.float32)
+    d2 = np.full((size, size), 1e6, dtype=np.float32)
+    cell_tilt_h = np.zeros((size, size), dtype=np.float32)
+    cell_tone = np.zeros((size, size), dtype=np.float32)
+
+    for _ in range(n_cells):
+        cx = float(rng.random())
+        cy = float(rng.random())
+        base_z = float(rng.uniform(0.32, 0.88))
+        tilt_u = float(rng.uniform(-0.35, 0.35))
+        tilt_v = float(rng.uniform(-0.22, 0.22))
+        tone = float(rng.uniform(0.0, 1.0))
+
+        dx = px - cx
+        dx -= np.round(dx)
+        dy = py - cy
+        dy -= np.round(dy)
+
+        u = dx * ca + dy * sa
+        v = -dx * sa + dy * ca
+        # Stretched elliptical distance makes tabular/platy slate plates
+        dist = np.hypot(u * 0.72, v * 1.38)
+
+        closer_than_1 = dist < d1
+        between_1_2 = (~closer_than_1) & (dist < d2)
+        d2 = np.where(closer_than_1, d1, np.where(between_1_2, dist, d2))
+        d1 = np.where(closer_than_1, dist, d1)
+
+        slab_h = base_z + u * tilt_u + v * tilt_v
+        cell_tilt_h = np.where(closer_than_1, slab_h, cell_tilt_h)
+        cell_tone = np.where(closer_than_1, tone, cell_tone)
+
+    edge_dist = d2 - d1
+    seam_mask = np.clip(1.0 - edge_dist / 0.022, 0.0, 1.0) ** 1.4
+    bevel_step = np.clip(edge_dist / 0.032, 0.0, 1.0) ** 0.65
+
+    micro = periodic_fbm(size, ((16, 0.25), (32, 0.30), (64, 0.25), (128, 0.20)), seed_base=seed + 300)
+    # Fine foliation striations along cleavage strike
+    stria = periodic_fbm(size, ((8, 0.25), (24, 0.45), (48, 0.30)), seed_base=seed + 450)
+    height = np.clip(0.58 * cell_tilt_h * bevel_step + 0.28 * micro + 0.14 * stria - 0.32 * seam_mask, 0.0, 1.0)
+    return height, seam_mask, cell_tone
+
+
+def height_to_opengl_normal_u8(height: np.ndarray, strength: float) -> np.ndarray:
+    """Convert periodic [0,1] heightfield to OpenGL tangent-space normal RGB uint8."""
+    dh_dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 0.5 * strength
+    # Image row increases downward -> +Y tangent (upward) corresponds to (row - 1) - (row + 1)
+    dh_dy_up = (np.roll(height, 1, axis=0) - np.roll(height, -1, axis=0)) * 0.5 * strength
+
+    nx = -dh_dx
+    ny = -dh_dy_up
+    nz = np.ones_like(height, dtype=np.float32)
+    inv_len = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz)
+
+    rgb = np.stack([nx * inv_len, ny * inv_len, nz * inv_len], axis=-1)
+    return np.clip((rgb * 0.5 + 0.5) * 255.0, 0.0, 255.0).astype(np.uint8)
+
+
+def save_surface_maps(
+    prefix: str,
+    albedo_srgb_float: np.ndarray,
+    height: np.ndarray,
+    normal_strength: float,
+    roughness_float: np.ndarray,
+) -> Dict[str, object]:
+    """Save sRGB albedo, Linear OpenGL normal, and Linear grayscale roughness PNGs."""
+    alb_path = OUT_DIR / f"{prefix}_albedo.png"
+    nrm_path = OUT_DIR / f"{prefix}_normal.png"
+    rgh_path = OUT_DIR / f"{prefix}_roughness.png"
+
+    alb_u8 = np.clip(albedo_srgb_float * 255.0, 0.0, 255.0).astype(np.uint8)
+    nrm_u8 = height_to_opengl_normal_u8(height, strength=normal_strength)
+    rgh_u8 = np.clip(roughness_float * 255.0, 0.0, 255.0).astype(np.uint8)
+
+    Image.fromarray(alb_u8, mode="RGB").save(alb_path, optimize=True)
+    Image.fromarray(nrm_u8, mode="RGB").save(nrm_path, optimize=True)
+    Image.fromarray(rgh_u8, mode="L").save(rgh_path, optimize=True)
+
+    return {
+        "albedo": {
+            "file": str(alb_path.relative_to(REPO_ROOT)),
+            "color_space": "sRGB",
+            "bytes": alb_path.stat().st_size,
+            "mean_srgb": [round(float(albedo_srgb_float[..., c].mean()), 3) for c in range(3)],
+        },
+        "normal": {
+            "file": str(nrm_path.relative_to(REPO_ROOT)),
+            "color_space": "Linear (OpenGL +X right, +Y up, +Z out)",
+            "bytes": nrm_path.stat().st_size,
+        },
+        "roughness": {
+            "file": str(rgh_path.relative_to(REPO_ROOT)),
+            "color_space": "Linear grayscale",
+            "bytes": rgh_path.stat().st_size,
+            "range": [round(float(roughness_float.min()), 3), round(float(roughness_float.max()), 3)],
+        },
+    }
+
+
+def generate_soil() -> Dict[str, object]:
+    """Generate compacted Triund trail dirt & dust-embedded slate-grit textures."""
+    base_fbm = periodic_fbm(TEX_SIZE, ((4, 0.12), (8, 0.22), (16, 0.26), (32, 0.22), (64, 0.18)), seed_base=1101)
+    fine_grain = periodic_fbm(TEX_SIZE, ((32, 0.30), (64, 0.35), (128, 0.35)), seed_base=1201)
+    grit_h, grit_mask = periodic_angular_grit(TEX_SIZE, count=150, seed=1301)
+
+    # Partially bury grit under soil dust so pebbles look naturally embedded
+    dust_cover = np.clip((fine_grain - 0.25) * 1.4, 0.25, 0.90)
+    visible_grit = grit_mask * dust_cover
+    height = np.clip(0.52 * base_fbm + 0.22 * fine_grain + 0.26 * grit_h, 0.0, 1.0)
+
+    # Warm dusty mountain trail loam matched to triund_terrain_albedo.png (mean ~ (0.45, 0.36, 0.26))
+    loam_dark = np.array([0.38, 0.30, 0.22], dtype=np.float32)
+    loam_mid = np.array([0.50, 0.40, 0.29], dtype=np.float32)
+    gravel_col = np.array([0.46, 0.42, 0.37], dtype=np.float32)
+
+    mix_t = np.clip((base_fbm - 0.22) * 1.65, 0.0, 1.0)[..., None]
+    albedo = loam_dark * (1.0 - mix_t) + loam_mid * mix_t
+    albedo = albedo * (0.88 + 0.24 * fine_grain[..., None])
+    albedo = albedo * (1.0 - 0.72 * visible_grit[..., None]) + gravel_col * (0.72 * visible_grit[..., None])
+
+    roughness = 0.89 + 0.06 * (1.0 - base_fbm) - 0.08 * visible_grit
+    roughness = np.clip(roughness, 0.81, 0.96)
+
+    return save_surface_maps("soil", albedo, height, normal_strength=5.2, roughness_float=roughness)
+
+
+def generate_turf() -> Dict[str, object]:
+    """Generate dense Triund subalpine pasture turf + dry straw thatch textures."""
+    soil_under = periodic_fbm(TEX_SIZE, ((4, 0.12), (8, 0.24), (16, 0.28), (32, 0.22), (64, 0.14)), seed_base=2101)
+    blade_h, blade_mask, thatch_mask = periodic_grass_strands(TEX_SIZE, count=2200, seed=2201)
+
+    height = np.clip(0.30 * soil_under + 0.70 * blade_h, 0.0, 1.0)
+
+    # Lush-yet-muted subalpine turf harmonized with triund_terrain_albedo.png (mean ~ (0.28, 0.34, 0.18))
+    moss_under = np.array([0.24, 0.29, 0.15], dtype=np.float32)
+    green_deep = np.array([0.25, 0.34, 0.17], dtype=np.float32)
+    green_olive = np.array([0.33, 0.39, 0.21], dtype=np.float32)
+    straw_col = np.array([0.41, 0.37, 0.23], dtype=np.float32)
+
+    t_grass = np.clip(soil_under * 1.4 - 0.18, 0.0, 1.0)[..., None]
+    blade_col = green_deep * (1.0 - t_grass) + green_olive * t_grass
+    albedo = moss_under * (1.0 - 0.85 * blade_mask[..., None]) + blade_col * (0.85 * blade_mask[..., None])
+    albedo = albedo * (1.0 - 0.65 * thatch_mask[..., None]) + straw_col * (0.65 * thatch_mask[..., None])
+    albedo = albedo * (0.88 + 0.22 * blade_h[..., None])
+
+    roughness = 0.90 - 0.10 * blade_mask + 0.03 * thatch_mask
+    roughness = np.clip(roughness, 0.78, 0.95)
+
+    return save_surface_maps("turf", albedo, height, normal_strength=5.4, roughness_float=roughness)
+
+
+def generate_slate() -> Dict[str, object]:
+    """Generate natural fractured Kangra / Dhauladhar slate slab textures."""
+    height, seam_mask, cell_tone = periodic_slate_cleavage(TEX_SIZE, seed=3101)
+    mineral_var = periodic_fbm(TEX_SIZE, ((8, 0.20), (16, 0.30), (32, 0.30), (64, 0.20)), seed_base=3401)
+
+    # Restrained slate charcoal + chloritic greenish-grey + dusty fracture seams
+    slate_dark = np.array([0.33, 0.35, 0.36], dtype=np.float32)
+    slate_green = np.array([0.42, 0.44, 0.42], dtype=np.float32)
+    seam_dust = np.array([0.25, 0.24, 0.22], dtype=np.float32)
+    edge_rust = np.array([0.45, 0.41, 0.35], dtype=np.float32)
+
+    mix_s = np.clip(0.55 * cell_tone + 0.45 * mineral_var, 0.0, 1.0)[..., None]
+    albedo = slate_dark * (1.0 - mix_s) + slate_green * mix_s
+    albedo = albedo * (0.90 + 0.20 * height[..., None])
+    # Warm soil/iron tint along fracture borders
+    rim = np.clip(seam_mask * 1.4 - seam_mask * seam_mask, 0.0, 1.0)[..., None]
+    albedo = albedo * (1.0 - 0.30 * rim) + edge_rust * (0.30 * rim)
+    albedo = albedo * (1.0 - 0.72 * seam_mask[..., None]) + seam_dust * (0.72 * seam_mask[..., None])
+
+    roughness = 0.69 + 0.07 * mineral_var + 0.17 * seam_mask
+    roughness = np.clip(roughness, 0.66, 0.91)
+
+    return save_surface_maps("slate", albedo, height, normal_strength=5.8, roughness_float=roughness)
+
+
+def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    surfaces = {
+        "soil": generate_soil(),
+        "turf": generate_turf(),
+        "slate": generate_slate(),
+    }
+
+    manifest = {
+        "name": "Triund Ground Surface Material Pack (Soil, Alpine Turf, Kangra Slate)",
+        "license": "Project-original procedural assets (CC0-compatible)",
+        "resolution_px": [TEX_SIZE, TEX_SIZE],
+        "tile_world_scale_m": TILE_WORLD_M,
+        "recommended_godot_repeats_on_200m_terrain": 100.0,
+        "normal_convention": "OpenGL tangent-space (+X right, +Y up, +Z out)",
+        "color_spaces": {
+            "albedo": "sRGB (Godot hint source_color)",
+            "normal": "Linear RGB (Godot hint_normal)",
+            "roughness": "Linear grayscale (sampled directly in shader or StandardMaterial3D roughness_texture)",
+        },
+        "surfaces": surfaces,
+        "preview_script": "assets/surfaces/render_surfaces_preview.py",
+        "preview_image": "assets/surfaces/surfaces_comparison_preview.png",
+    }
+    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(manifest, indent=2))
+
+
+if __name__ == "__main__":
+    main()

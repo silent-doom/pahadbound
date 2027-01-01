@@ -2,14 +2,14 @@
 
 Maintain this file for current tasks and HANDOFF_STATUS.md for completed work. Codex owns runtime, core and adapter files. Antigravity with Gemini owns Blender source assets and reference research.
 
-## Next assignment — Ground surface materials
+## Next assignment — Hiker clothing and equipment review
 
-The distant backdrop is integrated. The close trail and hillside still look smooth and repetitive. Prepare lightweight, tileable surface textures for soil, alpine turf and slate.
+The ground surface maps are integrated. Review the current v4 hiker for believable proportions, clothing construction and backpack fit at walking-camera distance.
 
-1. Record reference sources and uncertainties for the Triund surface palette.
-2. Produce repeatable original albedo and normal textures at metre scale. Include roughness where useful and document tiling and color spaces.
-3. Keep existing terrain exports unchanged. Include generation scripts and a preview comparing the three surfaces.
-4. Record integration guidance and limitations in HANDOFF_STATUS.md. Codex will handle the Godot shader integration.
+1. Record references and uncertainties for practical Himalayan trekking clothing and equipment.
+2. Refine the most visibly artificial clothing or equipment details in a versioned Blender source and GLB. Preserve the current rig, animation names, scale and previous exports.
+3. Include a repeatable generation script, comparison views and a manifest documenting changes and limits.
+4. Record results in HANDOFF_STATUS.md. Codex will integrate the reviewed export in Godot.
 
 ## Coordination
 

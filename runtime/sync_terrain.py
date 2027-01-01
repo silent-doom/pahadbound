@@ -32,6 +32,14 @@ if backdrop.is_file():
     shutil.copy2(backdrop, destination / backdrop.name)
     print(f"Copied {backdrop.name}")
 
+surface_dir = runtime.parent / "assets" / "surfaces"
+if surface_dir.is_dir():
+    (destination / "surfaces").mkdir(exist_ok=True)
+    for surface in ("soil", "turf", "slate"):
+        for channel in ("albedo", "normal", "roughness"):
+            name = f"{surface}_{channel}.png"
+            shutil.copy2(surface_dir / name, destination / "surfaces" / name)
+
 data = json.loads((source / "triund_mesh_data.json").read_text())
 points = [[p["x"], -p["y"]] for p in data["centerline"]]
 (destination / "trail_points.json").write_text(json.dumps(points))

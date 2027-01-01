@@ -9,8 +9,6 @@ const ShrubScatter = preload("res://shrub_scatter.gd")
 const GrassScatter = preload("res://grass_scatter.gd")
 const RockScatter = preload("res://rock_scatter.gd")
 const TerrainDetail = preload("res://terrain_detail.gdshader")
-const DetailNormal = preload("res://terrain/detail_soil_rock_normal.png")
-const DetailRoughness = preload("res://terrain/detail_soil_rock_roughness.png")
 
 var effort := Effort.new()
 var player: CharacterBody3D
@@ -128,8 +126,11 @@ func setup_terrain_detail(mesh_node: MeshInstance3D) -> void:
 	detail_material = ShaderMaterial.new()
 	detail_material.shader = TerrainDetail
 	detail_material.set_shader_parameter("base_color", material.albedo_texture)
-	detail_material.set_shader_parameter("detail_normal", DetailNormal)
-	detail_material.set_shader_parameter("detail_roughness", DetailRoughness)
+	for surface in ["soil", "turf", "slate"]:
+		for channel in ["albedo", "normal", "roughness"]:
+			var parameter: String = surface + ("_color" if channel == "albedo" else "_" + channel)
+			var texture: Texture2D = load("res://terrain/surfaces/%s_%s.png" % [surface, channel])
+			detail_material.set_shader_parameter(parameter, texture)
 	mesh_node.material_override = detail_material
 
 func _physics_process(dt: float) -> void:

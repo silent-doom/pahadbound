@@ -1,0 +1,98 @@
+{
+  "name": "Triund Ground Surface Material Pack (Soil, Alpine Turf, Kangra Slate)",
+  "license": "Project-original procedural assets (CC0-compatible)",
+  "resolution_px": [
+    512,
+    512
+  ],
+  "tile_world_scale_m": 2.0,
+  "recommended_godot_repeats_on_200m_terrain": 100.0,
+  "normal_convention": "OpenGL tangent-space (+X right, +Y up, +Z out)",
+  "color_spaces": {
+    "albedo": "sRGB (Godot hint source_color)",
+    "normal": "Linear RGB (Godot hint_normal)",
+    "roughness": "Linear grayscale (sampled directly in shader or StandardMaterial3D roughness_texture)"
+  },
+  "surfaces": {
+    "soil": {
+      "albedo": {
+        "file": "assets/surfaces/soil_albedo.png",
+        "color_space": "sRGB",
+        "bytes": 173500,
+        "mean_srgb": [
+          0.436,
+          0.348,
+          0.255
+        ]
+      },
+      "normal": {
+        "file": "assets/surfaces/soil_normal.png",
+        "color_space": "Linear (OpenGL +X right, +Y up, +Z out)",
+        "bytes": 254371
+      },
+      "roughness": {
+        "file": "assets/surfaces/soil_roughness.png",
+        "color_space": "Linear grayscale",
+        "bytes": 35087,
+        "range": [
+          0.841,
+          0.94
+        ]
+      }
+    },
+    "turf": {
+      "albedo": {
+        "file": "assets/surfaces/turf_albedo.png",
+        "color_space": "sRGB",
+        "bytes": 318514,
+        "mean_srgb": [
+          0.264,
+          0.306,
+          0.164
+        ]
+      },
+      "normal": {
+        "file": "assets/surfaces/turf_normal.png",
+        "color_space": "Linear (OpenGL +X right, +Y up, +Z out)",
+        "bytes": 594048
+      },
+      "roughness": {
+        "file": "assets/surfaces/turf_roughness.png",
+        "color_space": "Linear grayscale",
+        "bytes": 119556,
+        "range": [
+          0.8,
+          0.93
+        ]
+      }
+    },
+    "slate": {
+      "albedo": {
+        "file": "assets/surfaces/slate_albedo.png",
+        "color_space": "sRGB",
+        "bytes": 134324,
+        "mean_srgb": [
+          0.367,
+          0.383,
+          0.375
+        ]
+      },
+      "normal": {
+        "file": "assets/surfaces/slate_normal.png",
+        "color_space": "Linear (OpenGL +X right, +Y up, +Z out)",
+        "bytes": 296967
+      },
+      "roughness": {
+        "file": "assets/surfaces/slate_roughness.png",
+        "color_space": "Linear grayscale",
+        "bytes": 54642,
+        "range": [
+          0.7,
+          0.91
+        ]
+      }
+    }
+  },
+  "preview_script": "assets/surfaces/render_surfaces_preview.py",
+  "preview_image": "assets/surfaces/surfaces_comparison_preview.png"
+}

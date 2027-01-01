@@ -534,3 +534,49 @@ All backdrop assets live under `assets/backdrop/`:
 ## 2027-01-01 16:03 IST — Codex backdrop integration
 
 Imported the visual-only backdrop at the origin and set the camera far clip to 45 km. Godot startup and graphical rendering passed. The starting view remains dominated by the near hillside.
+
+---
+
+## 15. Ground Surface Material Pack — Soil, Alpine Turf & Kangra Slate
+
+**Status:** Complete & Verified  
+**Target handoff:** [ANTIGRAVITY_HANDOFF.md](ANTIGRAVITY_HANDOFF.md) ("Next assignment — Ground surface materials")  
+**Note:** Preserves all existing `assets/terrain/*` exports (including `triund_ridge_terrain.glb` and `detail_soil_rock_*`), `assets/characters/*`, `assets/vegetation/*`, `assets/rocks/*`, `assets/backdrop/*`, and `runtime/`, `core/`, `adapters/`.
+
+### 15.1 Surface Palette Research & Uncertainty
+- **Research report:** [research/surfaces.md](research/surfaces.md)
+- **Palette & physical basis:** Tuned directly to match `assets/terrain/triund_terrain_albedo.png`, `research/geology.md` (Kangra/Himachal Slate), and `research/ground_cover.md` (*Poa*–*Carex* pasture turf) around the `2,800 m` Triund ridge transition.
+- **Uncertainty:** Textures are project-original procedural toroidal fields rather than field-calibrated site macro photogrammetry; exact gravel fraction, thatch ratio, and moisture darkening are representative estimates.
+
+### 15.2 Exported Files, Tiling & Color Spaces
+All surface material scripts, manifests, maps, and previews live under `assets/surfaces/`:
+- **Texture generator script:** [generate_surface_textures.py](assets/surfaces/generate_surface_textures.py)
+- **Comparison preview renderer:** [render_surfaces_preview.py](assets/surfaces/render_surfaces_preview.py)
+- **Metadata manifest:** [surfaces.manifest.json](assets/surfaces/surfaces.manifest.json)
+- **3-surface comparison preview (`1440×640`, `3.0 × 3.0 m` panels at `1.5×` UV across wrap borders + `1.0 m` scale bar):** [surfaces_comparison_preview.png](assets/surfaces/surfaces_comparison_preview.png)
+
+| Surface | Albedo (`sRGB`, `512×512`) | Normal (`Linear OpenGL +Y up`, `512×512`) | Roughness (`Linear`, `512×512`) | Mean Albedo `sRGB` | Roughness Range |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| **Soil** | [soil_albedo.png](assets/surfaces/soil_albedo.png) (`174 KB`) | [soil_normal.png](assets/surfaces/soil_normal.png) (`254 KB`) | [soil_roughness.png](assets/surfaces/soil_roughness.png) (`35 KB`) | `(0.436, 0.348, 0.255)` | `0.841–0.940` |
+| **Alpine Turf** | [turf_albedo.png](assets/surfaces/turf_albedo.png) (`319 KB`) | [turf_normal.png](assets/surfaces/turf_normal.png) (`594 KB`) | [turf_roughness.png](assets/surfaces/turf_roughness.png) (`120 KB`) | `(0.264, 0.306, 0.164)` | `0.800–0.930` |
+| **Kangra Slate** | [slate_albedo.png](assets/surfaces/slate_albedo.png) (`134 KB`) | [slate_normal.png](assets/surfaces/slate_normal.png) (`297 KB`) | [slate_roughness.png](assets/surfaces/slate_roughness.png) (`55 KB`) | `(0.367, 0.383, 0.375)` | `0.700–0.910` |
+
+- **Physical tile scale & wrap check:** `1.0` UV tile = **`2.0 m × 2.0 m`** (`3.9 mm/texel`). Toroidal border discontinuities (`wrap_max_step`) are strictly bounded below interior 1-pixel steps across all 9 PNGs (zero border seams).
+
+### 15.3 Godot Shader Integration Guidance & Limitations for Codex
+- **Recommended `terrain_detail.gdshader` integration:**
+  1. **UV scale:** Multiply terrain `UV` (`200 m` patch) by **`100.0`** (`vec2 uv_tile = UV * 100.0;`) to sample `soil_*`, `turf_*`, and `slate_*` at true **`2.0 m`** metre scale (`filter_linear_mipmap_anisotropic, repeat_enable`).
+  2. **Surface weight derivation without changing `triund_ridge_terrain.glb`:** Blend the 3 surface weights in `fragment()` using macro `base_color` hue/warmth (`R - B` separates warm soil from cool/olive turf & slate) plus world/mesh normal slope (`1.0 - NORMAL.y` or world-space steepness threshold near `> 42%` slope for `slate`, warm trail mask for `soil`, remainder `turf`), OR keep a subtle multiply/overlay blend against `triund_terrain_albedo.png` (`base_color`) so macro trail edges and rock shading stay anchored while micro-grain/grass/slate detail pops up close!
+  3. **Anti-tiling break-up:** Optionally blend a rotated/offset second sample (`mat2(vec2(0.8,-0.6), vec2(0.6,0.8)) * uv_tile * 0.43`) or fade high-frequency detail albedo smoothly beyond `~35–60 m` camera distance so the macro `2048×2048` terrain albedo reads cleanly at ridge scale without visible far-field moiré or repetition.
+  4. **Color spaces:** Sample `*_albedo.png` with `: source_color`, `*_normal.png` with `: hint_normal` (OpenGL `+X, +Y, +Z` matches Godot natively), and `*_roughness.png` as default linear (`r` channel).
+- **Limitations:** No height/parallax map or triplanar projection is required/bundled for gentle/moderate slopes, though extreme `> 60%` slate cliffs using top-down terrain UVs will slightly stretch vertically unless triplanar world XZ/XY/YZ mapping is used in shader.
+- **Reproduction commands:**
+  ```bash
+  python3 assets/surfaces/generate_surface_textures.py
+  /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/surfaces/render_surfaces_preview.py
+  ```
+
+
+## 2027-01-01 16:11 IST — Codex surface integration
+
+Added the three surface sets to the terrain shader and sync script. The shader retains macro colors, blends by terrain palette and fades detail with distance. Graphical review prompted reduced slate contrast and normals. Godot startup and rendering passed.

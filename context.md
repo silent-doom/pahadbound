@@ -34,3 +34,10 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 16:03 IST
 - Integrated the DEM-derived distant Dhauladhar backdrop at the local origin and raised the camera far clip. Godot startup and graphical capture passed. The close hillside still obscures much of the skyline at the initial view.
+
+## 2027-01-01 16:06 IST (Antigravity)
+- Added Triund surface material research ([research/surfaces.md](research/surfaces.md)) and 3 seamlessly tileable `512×512` PBR texture sets (`albedo` sRGB, `normal` Linear OpenGL `+Y` up, `roughness` Linear; `2.0 m` tile scale) for compacted soil, alpine turf, and fractured Kangra slate under `assets/surfaces/` with [surfaces_comparison_preview.png](assets/surfaces/surfaces_comparison_preview.png).
+- Limitations: procedural textures tuned to match `triund_terrain_albedo.png` without site macro photogrammetry; steep cliff walls using top-down UVs stretch slightly without triplanar blending in Godot.
+
+## 2027-01-01 16:11 IST
+- Integrated soil, turf and slate surface maps with distance fading and macro palette preservation. Reduced slate contrast and normal strength after graphical review. Godot startup and rendering passed; surfaces remain procedural approximations.
