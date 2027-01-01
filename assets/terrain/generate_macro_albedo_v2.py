@@ -18,6 +18,7 @@ Shader compatibility contract (runtime/terrain_detail.gdshader):
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 from pathlib import Path
@@ -29,9 +30,9 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 TERRAIN_DIR = ROOT / "assets" / "terrain"
-MESH_DATA_IN = TERRAIN_DIR / "triund_mesh_data.json"
-ALBEDO_V2_OUT = TERRAIN_DIR / "triund_terrain_albedo_v2.png"
-STATS_V2_OUT = TERRAIN_DIR / "triund_terrain_albedo_v2.stats.json"
+DEFAULT_MESH_DATA_IN = TERRAIN_DIR / "triund_mesh_data.json"
+DEFAULT_ALBEDO_OUT = TERRAIN_DIR / "triund_terrain_albedo_v2.png"
+DEFAULT_STATS_OUT = TERRAIN_DIR / "triund_terrain_albedo_v2.stats.json"
 
 
 def smoothstep(edge0: float, edge1: float, x: np.ndarray) -> np.ndarray:
@@ -132,8 +133,13 @@ def compute_trail_distance_grid(gx: np.ndarray, gy: np.ndarray, centerline: list
     return min_dist.reshape(gx.shape).astype(np.float32)
 
 
-def generate_macro_albedo_v2(tex_size: int = 2048) -> Dict[str, object]:
-    payload = json.loads(MESH_DATA_IN.read_text(encoding="utf-8"))
+def generate_macro_albedo_v2(
+    tex_size: int = 2048,
+    mesh_data_in: Path = DEFAULT_MESH_DATA_IN,
+    albedo_out: Path = DEFAULT_ALBEDO_OUT,
+    stats_out: Path = DEFAULT_STATS_OUT,
+) -> Dict[str, object]:
+    payload = json.loads(mesh_data_in.read_text(encoding="utf-8"))
     g = payload["grid"]
     z_grid = np.array(g["z"], dtype=np.float64)
     xmin, xmax = float(g["x_min"]), float(g["x_max"])
@@ -279,7 +285,7 @@ def generate_macro_albedo_v2(tex_size: int = 2048) -> Dict[str, object]:
 
     # Flip Y so v=0 aligns with y_min (identical UV orientation to triund_terrain_albedo.png)
     img_out = albedo_u8[::-1, :, :]
-    Image.fromarray(img_out, mode="RGB").save(ALBEDO_V2_OUT, optimize=True)
+    Image.fromarray(img_out, mode="RGB").save(albedo_out, optimize=True)
 
     # Compute verification metrics in linear RGB matching runtime/terrain_detail.gdshader
     lin = (albedo_srgb.astype(np.float64)) ** 2.2
@@ -295,10 +301,10 @@ def generate_macro_albedo_v2(tex_size: int = 2048) -> Dict[str, object]:
     c0, c1 = int((-30.0 - xmin) / (xmax - xmin) * tex_size), int((40.0 - xmin) / (xmax - xmin) * tex_size)
     r0, r1 = int((-10.0 - ymin) / (ymax - ymin) * tex_size), int((60.0 - ymin) / (ymax - ymin) * tex_size)
     stats = {
-        "output_texture": str(ALBEDO_V2_OUT.relative_to(ROOT)),
+        "output_texture": str(albedo_out.resolve().relative_to(ROOT)),
         "resolution": [tex_size, tex_size],
         "texel_scale_cm": round((xmax - xmin) / tex_size * 100.0, 2),
-        "source_mesh_data": str(MESH_DATA_IN.relative_to(ROOT)),
+        "source_mesh_data": str(mesh_data_in.resolve().relative_to(ROOT)),
         "full_patch_class_fractions": {
             "soil": round(float(soil_w.mean()), 4),
             "turf": round(float(turf_w.mean()), 4),
@@ -313,10 +319,15 @@ def generate_macro_albedo_v2(tex_size: int = 2048) -> Dict[str, object]:
         },
         "srgb_mean_off_trail": [round(float(albedo_srgb[dist_hi > 2.0, c].mean()), 3) for c in range(3)],
     }
-    STATS_V2_OUT.write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
+    stats_out.write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
     return stats
 
 
 if __name__ == "__main__":
-    result = generate_macro_albedo_v2()
+    parser = argparse.ArgumentParser(description="Generate v2/v3 macro hillside albedo from terrain mesh data.")
+    parser.add_argument("--mesh-in", type=Path, default=DEFAULT_MESH_DATA_IN)
+    parser.add_argument("--out-albedo", type=Path, default=DEFAULT_ALBEDO_OUT)
+    parser.add_argument("--out-stats", type=Path, default=DEFAULT_STATS_OUT)
+    args = parser.parse_args()
+    result = generate_macro_albedo_v2(mesh_data_in=args.mesh_in, albedo_out=args.out_albedo, stats_out=args.out_stats)
     print(json.dumps(result, indent=2))
