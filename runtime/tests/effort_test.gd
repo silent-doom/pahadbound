@@ -4,13 +4,31 @@ func _initialize() -> void:
 	var effort = load("res://effort_model.gd").new()
 	var grades := [-0.2, 0.0, 0.2]
 	var speeds := [0.672404136, 0.954186889, 0.473835186]
-	var fatigue := [0.311136, 0.309280, 0.316704]
+	var fatigue_no_poles := [0.3116834987, 0.3097362489, 0.3175252480]
+	var fatigue_with_poles := [0.3087626240, 0.3082758116, 0.3140201984]
 	var failures := 0
 	for i in range(grades.size()):
 		if absf(effort.speed(grades[i], 8, 75, 0.3) - speeds[i]) >= 0.00000001:
 			failures += 1
-		if absf(effort.next_fatigue(0.3, 10, true, grades[i], 8, 75) - fatigue[i]) >= 0.00000001:
+		if absf(effort.next_fatigue(0.3, 10, true, grades[i], 8, 75, false) - fatigue_no_poles[i]) >= 0.00000001:
 			failures += 1
+		if absf(effort.next_fatigue(0.3, 10, true, grades[i], 8, 75, true) - fatigue_with_poles[i]) >= 0.00000001:
+			failures += 1
+	var f0: float = effort.next_fatigue(0.0, 60.0, true, 0.15, 0.0, 75.0, false)
+	var f8: float = effort.next_fatigue(0.0, 60.0, true, 0.15, 8.0, 75.0, false)
+	var f16: float = effort.next_fatigue(0.0, 60.0, true, 0.15, 16.0, 75.0, false)
+	if not (f8 > f0 and f16 > f8 and (f16 - f8) > (f8 - f0)):
+		failures += 1
+	if absf(effort.pole_fatigue_factor(0.0, true) - 0.85) >= 0.00000001:
+		failures += 1
+	if absf(effort.pole_fatigue_factor(0.2, true) - 0.80) >= 0.00000001:
+		failures += 1
+	if absf(effort.pole_fatigue_factor(-0.2, true) - 0.75) >= 0.00000001:
+		failures += 1
+	if effort.step_fatigue_pulse(0.2, 16.0, 75.0, false) <= effort.step_fatigue_pulse(0.2, 8.0, 75.0, false):
+		failures += 1
+	if absf(effort.step_fatigue_pulse(0.2, 8.0, 75.0, true) - 0.80 * effort.step_fatigue_pulse(0.2, 8.0, 75.0, false)) >= 0.00000001:
+		failures += 1
 	if absf(effort.next_fatigue(0.3, -10, true, 0, 8) - 0.3) >= 0.00000001:
 		failures += 1
 	if effort.next_fatigue(0, 10, false, 0, 8) != 0:
