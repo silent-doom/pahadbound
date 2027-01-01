@@ -667,3 +667,45 @@ All files live under `assets/characters/`:
 ## 2027-01-01 16:32 IST — Codex incline gait integration
 
 Added the phase-locked incline clips to a Godot blend space driven by signed grade, with speed scaling and existing foot terrain correction. Headless uphill blend test passed. Full slope traversal and contact quality still need visual review.
+
+---
+
+## 18. Loaded Walking Study — `Walk_Loaded_Loop` (`v5` Load-Carriage Experiment)
+
+**Status:** Complete & Verified  
+**Target handoff:** [ANTIGRAVITY_HANDOFF.md](ANTIGRAVITY_HANDOFF.md) ("Next assignment — Loaded walking study")  
+**Note:** Preserves all previous character exports (`v1`–`v5` and `v5_incline_gait`), the `53`-bone `Rig`, `1.7606 m` scale, and all baseline/incline clips (`Idle_Loop`, `Walk_Loop`, `Walk_Uphill_Loop`, `Walk_Downhill_Loop`, `A_TPose`).
+
+### 18.1 Biomechanical Evidence & Load Distribution Findings
+- **Research report:** [research/load_carriage.md](research/load_carriage.md) (citing `PubMed 27705050`, `PMC5862447`, `PMC9180465`, `PMC9931482`, `PMC12567753`).
+- **Load mass & distribution thresholds:**
+  - **Light daypack (`~10%` BW, e.g. `8 kg` / `75 kg` in `course.gd`):** Properly fitted mid-thoracic (`~T12`) packs with a hip belt and sternum strap induce only subtle acute postural changes (`~1°–2°` forward lean).
+  - **Moderate-to-heavy posterior loads (`15%–20%+` BW):** Consistently provoke compensatory forward trunk lean, restricted transverse spinal rotation (`torso twist`), slightly shortened stride length, and mild early-stance knee flexion cushioning. High placement (`~T7`) increases cervical neck strain/head tilt, whereas low sagging placement (`~L3`) increases lumbosacral backward-torque moment arm.
+- **Modeling choice:** Built `Walk_Loaded_Loop` around a restrained **`~18%` BW (`~13.5 kg`)** reference endpoint so Godot can blend subtly (`~0.35–0.45`) for `8 kg` or stronger (`up to 1.0`) for heavier `15+ kg` pack configurations.
+
+### 18.2 Exported Files & Measured Comparison
+All files live under `assets/characters/`:
+- **Repeatable script:** [build_loaded_gait_study.py](assets/characters/build_loaded_gait_study.py)
+- **Editable Blender source:** [hiker_character_v5_loaded_gait.blend](assets/characters/hiker_character_v5_loaded_gait.blend)
+- **glTF binary (`+Y` up, metres, all 6 animations):** [hiker_character_v5_loaded_gait.glb](assets/characters/hiker_character_v5_loaded_gait.glb) (`1,113,480 bytes`, animations `['A_TPose', 'Idle_Loop', 'Walk_Downhill_Loop', 'Walk_Loaded_Loop', 'Walk_Loop', 'Walk_Uphill_Loop']`)
+- **Manifest:** [hiker_character_v5_loaded_gait.manifest.json](assets/characters/hiker_character_v5_loaded_gait.manifest.json)
+- **2×4 Comparison preview (`f = 0, 8, 16, 24`):** [hiker_loaded_gait_comparison.png](assets/characters/hiker_loaded_gait_comparison.png)
+
+| Clip | Trunk Pitch (`deg`) | Hip Height `Z (m)` | Sole `min_z (m)` | Nominal Stride `(m)` | Nominal Speed `(m/s)` | Left Hand `Y` Sweep `(m)` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Walk_Loop`** (unloaded baseline) | `10.37°` | `0.829–0.878` | `-0.0210..+0.0021` | `1.3019` | `0.9764` | `0.3473` |
+| **`Walk_Loaded_Loop`** (`~18%` BW pack) | `12.24°` (`+1.87°`) | `0.819–0.868` | `-0.0292..-0.0015` | `1.1823` (`-9.2%`) | `0.8867` | `0.3605` |
+
+*(Note: `left_hand_y_sweep_m` reflects forward carry bias + slightly reduced shoulder twist rather than wild back-swing; shoulder extension behind the torso is damped `0.78×`.)*
+
+### 18.3 Runtime Integration Guidance & Limitations for Codex
+- **Godot blending suggestion:** Because `Walk_Loaded_Loop` uses the exact same `32`-frame phase (`0 = Left HS`, `16 = Right HS`) as `Walk_Loop`, `Walk_Uphill_Loop`, and `Walk_Downhill_Loop`, Codex can either layer `Walk_Loaded_Loop` in a `2D` blend space `(grade, load_weight)` or blend it over `Walk_Loop` proportionally to `clamp((load_kg / 75.0) / 0.18, 0.0, 1.0)` (around `~0.59` for `8 kg` or `~0.40` weighted for mild daypack response).
+- **Limitations:** Literature values carry inter-subject spread on flat labs vs steep trails; `Hiker_Backpack` remains rigidly weighted to `DEF-spine.001..003` without dynamic strap bounce (`spring physics`), and steep incline + heavy load combined relies on blending with `Walk_Uphill_Loop` + `foot_terrain_modifier.gd`.
+- **Reproduction command:**
+  ```bash
+  /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/characters/build_loaded_gait_study.py
+  ```
+
+## 2027-01-01 16:45 IST — Codex loaded gait integration
+
+Added phase-aligned loaded walking to the Godot animation graph. The level-ground loaded clip blends with pack weight and fades out toward ±20% grade to retain incline posture. Headless tests verified blend weights. Combined load and grade motion remains approximate.

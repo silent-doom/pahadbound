@@ -2,14 +2,14 @@
 
 Maintain this file for current tasks and HANDOFF_STATUS.md for completed work. Codex owns runtime, core and adapter files. Antigravity with Gemini owns Blender source assets and reference research.
 
-## Next assignment — Loaded walking study
+## Next assignment — Effort model validation study
 
-Incline gait clips are integrated. Study how a modest trekking pack changes posture and stride for the existing hiker.
+Loaded gait is integrated. Review the current walking speed and fatigue model against published evidence for trekking on slopes with packs.
 
-1. Record reliable references for load carriage and uncertainty, including the effects of load distribution.
-2. If supported by the evidence, prepare a separate versioned Blender animation experiment for loaded walking. Preserve the rig and existing clips.
-3. Export a GLB and repeatable script with contact-phase notes and a comparison preview. Document measured changes and limitations.
-4. Record results in HANDOFF_STATUS.md. Codex will evaluate runtime blending.
+1. Record primary sources, units, sample conditions and uncertainty for grade and load effects.
+2. Compare the current equations in core/trek_effort.hpp against the evidence using a small reproducible analysis script and plots. Flag extrapolation clearly.
+3. Recommend parameter changes only where supported. Keep gameplay code unchanged.
+4. Record results and limitations in HANDOFF_STATUS.md. Codex will evaluate changes.
 
 ## Coordination
 

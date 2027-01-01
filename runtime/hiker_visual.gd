@@ -9,6 +9,7 @@ var tree: AnimationTree
 var heading := 0.0
 var grade_blend := 0.0
 var walk_blend := 0.0
+var load_blend := 0.0
 var gait_phase := 0.0
 var feet: TerrainFeet
 var excluded_body := RID()
@@ -29,7 +30,7 @@ func _ready() -> void:
 		push_warning("Hiker asset has no AnimationPlayer")
 		return
 	animation = players[0] as AnimationPlayer
-	for clip in ["Idle", "Walk", "Walk_Uphill", "Walk_Downhill"]:
+	for clip in ["Idle", "Walk", "Walk_Uphill", "Walk_Downhill", "Walk_Loaded"]:
 		if not animation.has_animation(clip):
 			push_warning("Missing hiker animation: " + clip)
 			return
@@ -45,16 +46,24 @@ func _ready() -> void:
 			walk.call("add_blend_point", clip, entry[1], -1, entry[0])
 		else:
 			walk.call("add_blend_point", clip, entry[1])
+	var loaded := AnimationNodeAnimation.new()
+	loaded.animation = "Walk_Loaded"
+	var load_mix := AnimationNodeBlend2.new()
+	load_mix.sync = true
 	var idle := AnimationNodeAnimation.new()
 	idle.animation = "Idle"
 	var blend := AnimationNodeBlend2.new()
 	blend.sync = true
 	var graph := AnimationNodeBlendTree.new()
 	graph.add_node("Walk", walk)
+	graph.add_node("Loaded", loaded)
+	graph.add_node("LoadMix", load_mix)
 	graph.add_node("Pace", AnimationNodeTimeScale.new())
 	graph.add_node("Idle", idle)
 	graph.add_node("Mix", blend)
-	graph.connect_node("Pace", 0, "Walk")
+	graph.connect_node("LoadMix", 0, "Walk")
+	graph.connect_node("LoadMix", 1, "Loaded")
+	graph.connect_node("Pace", 0, "LoadMix")
 	graph.connect_node("Mix", 0, "Idle")
 	graph.connect_node("Mix", 1, "Pace")
 	graph.connect_node("output", 0, "Mix")
@@ -65,9 +74,9 @@ func _ready() -> void:
 	tree.tree_root = graph
 	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 	tree.active = true
-	set_motion(Vector3.ZERO, 0.0, 0.0, 0.0)
+	set_motion(Vector3.ZERO, 0.0, 0.0, 0.0, 0.0)
 
-func set_motion(velocity: Vector3, speed: float, dt: float, grade: float) -> void:
+func set_motion(velocity: Vector3, speed: float, dt: float, grade: float, load_kg: float) -> void:
 	if velocity.length_squared() > 0.0025:
 		var target := atan2(-velocity.x, -velocity.z)
 		heading = lerp_angle(heading, target, 1.0 - exp(-10.0 * dt))
@@ -77,9 +86,15 @@ func set_motion(velocity: Vector3, speed: float, dt: float, grade: float) -> voi
 	var smoothing := 1.0 - exp(-5.0 * dt)
 	grade_blend = lerpf(grade_blend, clampf(grade, -0.2, 0.2), smoothing)
 	walk_blend = move_toward(walk_blend, 1.0 if speed > 0.1 else 0.0, dt * 5.0)
-	var nominal := lerpf(0.9764, 0.733 if grade_blend < 0.0 else 0.8021, absf(grade_blend) / 0.2)
+	# The loaded clip is level-ground only. Fade its contribution on steeper grades.
+	var target_load := clampf(load_kg / 13.5, 0.0, 1.0) * (1.0 - absf(grade_blend) / 0.2)
+	load_blend = lerpf(load_blend, target_load, smoothing)
+	var effective_grade := clampf(grade_blend / maxf(1.0 - load_blend, 0.001), -0.2, 0.2)
+	var nominal := lerpf(0.9764, 0.733 if effective_grade < 0.0 else 0.8021, absf(effective_grade) / 0.2)
+	nominal = lerpf(nominal, 0.8867, load_blend)
 	var pace := clampf(speed / nominal, 0.25, 2.0) if speed > 0.1 else 1.0
-	tree.set("parameters/Walk/blend_position", grade_blend)
+	tree.set("parameters/Walk/blend_position", effective_grade)
+	tree.set("parameters/LoadMix/blend_amount", load_blend)
 	tree.set("parameters/Pace/scale", pace)
 	tree.set("parameters/Mix/blend_amount", walk_blend)
 	gait_phase = fposmod(gait_phase + dt * pace / CYCLE_SECONDS, 1.0)

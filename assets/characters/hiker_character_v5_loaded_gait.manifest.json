@@ -1,0 +1,70 @@
+{
+  "asset_name": "Triund Hiker v5 - Loaded Walking Gait Study",
+  "source_blend": "assets/characters/hiker_character_v5_incline_gait.blend",
+  "blender_source": "assets/characters/hiker_character_v5_loaded_gait.blend",
+  "glb_export": "assets/characters/hiker_character_v5_loaded_gait.glb",
+  "preview_comparison": "assets/characters/hiker_loaded_gait_comparison.png",
+  "fps": 24,
+  "exported_clips": [
+    "A_TPose",
+    "Idle_Loop",
+    "Walk_Downhill_Loop",
+    "Walk_Loaded_Loop",
+    "Walk_Loop",
+    "Walk_Uphill_Loop"
+  ],
+  "new_clip": "Walk_Loaded_Loop",
+  "phase_contract": {
+    "cycle_frames": [
+      0,
+      32
+    ],
+    "left_heel_strike_frame": 0,
+    "right_swing_peak_frame": 8,
+    "right_heel_strike_frame": 16,
+    "left_swing_peak_frame": 24,
+    "note": "Phase-locked 32-frame loop for smooth BlendSpace/crossfade blending with Walk_Loop, Walk_Uphill_Loop, and Walk_Downhill_Loop."
+  },
+  "measured_clip_metrics": {
+    "Walk_Loop": {
+      "action_name": "Walk_Loop",
+      "frames": [
+        0,
+        32
+      ],
+      "duration_s": 1.3333,
+      "mean_trunk_forward_pitch_deg": 10.37,
+      "hip_height_range_m": [
+        0.829,
+        0.878
+      ],
+      "sole_min_z_range_m": [
+        -0.021,
+        0.0021
+      ],
+      "nominal_stride_length_m": 1.3019,
+      "nominal_speed_mps": 0.9764,
+      "left_hand_y_sweep_m": 0.3473
+    },
+    "Walk_Loaded_Loop": {
+      "action_name": "Walk_Loaded_Loop",
+      "frames": [
+        0,
+        32
+      ],
+      "duration_s": 1.3333,
+      "mean_trunk_forward_pitch_deg": 12.24,
+      "hip_height_range_m": [
+        0.819,
+        0.868
+      ],
+      "sole_min_z_range_m": [
+        -0.0292,
+        -0.0015
+      ],
+      "nominal_stride_length_m": 1.1823,
+      "nominal_speed_mps": 0.8867,
+      "left_hand_y_sweep_m": 0.3605
+    }
+  }
+}

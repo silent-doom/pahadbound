@@ -55,3 +55,10 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 16:32 IST
 - Integrated phase-aligned uphill and downhill gait clips with grade-driven animation blending and speed scaling. Tested uphill blend weights in Godot. Synthetic gait still needs visual traversal review.
+
+## 2027-01-01 16:37 IST (Antigravity)
+- Added load-carriage research ([research/load_carriage.md](research/load_carriage.md)) and loaded gait experiment GLB ([hiker_character_v5_loaded_gait.glb](assets/characters/hiker_character_v5_loaded_gait.glb), `1,113,480 bytes`, all 6 clips) adding phase-locked `Walk_Loaded_Loop` (`~18%` BW reference: `12.24°` lean, `1.1823 m` stride, damped spinal twist, subtle knee cushioning).
+- Limitations: restrained synthetic adjustments suited for blending down to `8 kg` (`~10.7%` BW); no secondary pack bounce physics.
+
+## 2027-01-01 16:45 IST
+- Integrated loaded gait blending. An 8 kg pack produces approximately 0.59 loaded weight on level ground; the loaded clip fades out on steep grades. Headless blend tests passed.
