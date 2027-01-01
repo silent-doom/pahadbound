@@ -1,0 +1,13 @@
+{
+  "asset": "trekking_pole.glb",
+  "coordinate_system": "Y_up_metres_1to1",
+  "grip_origin": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "pommel_y_m": 0.09,
+  "tip_y_m": -1.13,
+  "length_m": 1.22,
+  "triangles": 356
+}
