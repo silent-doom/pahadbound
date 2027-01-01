@@ -70,5 +70,12 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 ## 2027-01-01 16:53 IST
 - Applied the proposed load-speed adjustment and body-mass-normalized fatigue multiplier in C++ and GDScript. Kept the base fatigue rate as a tuning choice. C++ and Godot outputs matched on three grades; refreshed the game preview.
 
+## 2027-01-01 17:02 IST (Antigravity)
+- Added visual reference audit ([research/visual_audit.md](research/visual_audit.md)) comparing `captures/latest.png` and scatter scripts against 4 dated, geotagged Wikimedia Commons photos (`Cloud_toching_THe_Mountains.jpg` on-segment, `Triund_Hill_Trek.jpg`, `Accident_prone_areas...jpg`, `Climbing_up_from_Triund.jpg`) and OSM/DEM data (runtime code untouched).
+- Key mismatches & targets: left-edge sky gap at backdrop seam (`P0`), over-attenuated slate detail / flat grey slope (`P0`), too-strict `28.8°` grass slope cutoff & swept `2.1 m` rock clearance vs `~1.0–1.5 m` boulder-lined tread (`P1`), and missing sparse ridge-flank trees (`P2`).
+
 ## 2027-01-01 16:59 IST
 - Added repeatable C++ and Godot effort regression tests for grade, load, rest, clamping and body mass. Both suites passed.
+
+## 2027-01-01 17:08 IST
+- Applied visual-audit adjustments to slate detail, grass slope coverage and low trail-edge stones. Added a terrain rim skirt. Graphical review still shows a blue seam near the left edge, so the backdrop seam needs further work.

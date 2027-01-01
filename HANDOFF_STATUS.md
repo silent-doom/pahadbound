@@ -744,3 +744,33 @@ Adopted the proposed speed load factor and mass-normalized fatigue multiplier in
 ## 2027-01-01 16:59 IST — Effort regression checks
 
 Added matching C++ and Godot tests with shared reference values. Both passed. Run commands are in PORTING.md.
+
+---
+
+## 20. Triund Visual Reference Audit (`captures/latest.png` vs. Dated Commons Photos)
+
+**Status:** Complete & Verified (`runtime/`, `core/`, `adapters/`, and existing exports untouched)  
+**Target handoff:** [ANTIGRAVITY_HANDOFF.md](ANTIGRAVITY_HANDOFF.md) ("Next assignment — Triund visual reference audit")  
+**Full report:** [research/visual_audit.md](research/visual_audit.md)
+
+### 20.1 Attributed References Inspected (Dates, Coordinates & Rights)
+- **Directly at segment (`32.2622° N, 76.3545° E`, `~40 m` from end junction):** `File:Cloud toching THe Mountains.jpg` (2015-05-26, Harminderkurala, CC BY-SA 4.0) — dark conifer/oak ridge flank + grey rock pockets foregrounding snow-couloir Dhauladhar peaks.
+- **Trail ~`450 m`–`950 m` west along Triund route:** `File:Triund Hill Trek.jpg` (2019-06-09, `32.261867° N, 76.348397° E`, CC BY 4.0) and `File:Accident prone areas on Triund trail (22357534708).jpg` (2015-10-24, `32.258622° N, 76.344166° E`, CC BY 2.0) — **`~1.0–1.5 m`** rocky boulder-lined footpath surrounded by grass tussocks up to `~35°–45°`.
+- **Ridge above Triund (`~430 m` north):** `File:Climbing up from Triund (8680905196).jpg` (2013-04-23, `32.266166° N, 76.353438° E`, CC BY-SA 2.0) — *Quercus semecarpifolia* oaks + dry leaf litter.
+- **Regional inferences preserved:** Species-level IDs (*Cotoneaster*, *Poa alpina*) and slate outcrop proportions remain regional Dhauladhar inferences.
+
+### 20.2 Key Mismatches Flagged in `captures/latest.png`
+1. **Smooth light-grey hillside (`P0`):** `terrain_detail.gdshader` scales `grain` down to `0.20` and `NORMAL_MAP_DEPTH` down to `0.25×` on `slate`, while `prepare_terrain_data.py` switches to flat grey above `slope > 0.42`, erasing hillside rock relief and leaving a stark bright-green border around an overly smooth trail.
+2. **Left-edge blue sky seam gap (`P0`):** A diagonal sky sliver appears beneath the left (`-X`) terrain boundary where `triund_dhauladhar_backdrop.glb`'s `±104 m` cutout (`-3.8 m` dip) clears the `±100 m` playable terrain edge.
+3. **Barren slopes & swept trail edges (`P1`):** `grass_scatter.gd` (`normal.y < 0.876` = `28.8°` cutoff) strips grass from visible slopes, and `rock_scatter.gd` (`nearest >= 2.1 m`) keeps trail shoulders artificially swept compared to `~1.0–1.5 m` boulder-edged tread in `Triund Hill Trek.jpg`.
+4. **No ridge tree silhouettes (`P2`):** Lacks sparse dark oak/conifer ridge silhouettes seen in `Cloud toching THe Mountains.jpg`.
+
+### 20.3 Prioritized Visual Recommendations (Measurable Targets)
+- **P0 — Seal backdrop seam & restore hillside detail:** Pull backdrop cutout edge inside `99.0 m` (or add a `-15 m` vertical boundary skirt on playable terrain) for **`0` visible sky-sliver pixels**; restore `slate` detail normal (`0.55–0.75 × normal_strength`) and grain (`0.45`) in `terrain_detail.gdshader`, and push terrain turf slope upper bound (`0.42..0.78` -> `0.58..0.92`) in a future terrain albedo pass.
+- **P1 — Widen grass slope tolerance & narrow dirt tread visual margin:** Relax `grass_scatter.gd` to `normal.y >= 0.78` (`~38.7°`, `3800` attempts), narrow visual soil feather (`~1.2–1.5 m` total path width), and allow low `Triund_Slate_01` plates down to `0.85–1.60 m` from centerline.
+- **P2 — Add sparse upper-ridge oak/conifer tree clusters** (`12–30 m` off-trail) in a follow-up asset pass.
+
+
+## 2027-01-01 17:08 IST — Codex visual audit integration
+
+Relaxed grass slope filtering, allowed sparse embedded flat slate near the trail, and increased slate detail. Added a visual terrain skirt. Godot startup and graphical capture passed, but the left blue seam remains visible.

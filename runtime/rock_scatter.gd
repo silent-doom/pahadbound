@@ -6,9 +6,12 @@ func _physics_process(_dt: float) -> void:
 	set_physics_process(false)
 	var source := Rocks.instantiate()
 	var meshes: Array[Mesh] = []
+	var flat_index := -1
 	for node in source.find_children("*", "MeshInstance3D", true, false):
 		var item := node as MeshInstance3D
 		if str(item.name).begins_with("Triund_Slate") and item.mesh != null:
+			if str(item.name).begins_with("Triund_Slate_01"):
+				flat_index = meshes.size()
 			meshes.append(item.mesh)
 	source.free()
 	if meshes.is_empty():
@@ -35,7 +38,8 @@ func _physics_process(_dt: float) -> void:
 			var start := Vector2(points[i][0], points[i][1])
 			var end := Vector2(points[i + 1][0], points[i + 1][1])
 			nearest = minf(nearest, p.distance_to(Geometry2D.get_closest_point_to_segment(p, start, end)))
-		if nearest < 2.1:
+		var trail_plate := nearest < 2.1
+		if trail_plate and (nearest < 1.05 or flat_index < 0 or rng.randf() > 0.25):
 			continue
 		var ray := PhysicsRayQueryParameters3D.create(Vector3(p.x, 150, p.y), Vector3(p.x, -150, p.y))
 		var hit := space.intersect_ray(ray)
@@ -57,7 +61,9 @@ func _physics_process(_dt: float) -> void:
 		var basis := Basis(Quaternion(Vector3.UP, normal))
 		basis = basis.rotated(normal, 0.6 + rng.randf_range(-0.44, 0.44))
 		basis = basis.scaled_local(Vector3.ONE * rng.randf_range(0.75, 1.2))
-		groups[rng.randi_range(0, meshes.size() - 1)].append(Transform3D(basis, pos - normal * 0.035))
+		var variant := flat_index if trail_plate else rng.randi_range(0, meshes.size() - 1)
+		var embed := 0.09 if trail_plate else 0.035
+		groups[variant].append(Transform3D(basis, pos - normal * embed))
 	for i in range(meshes.size()):
 		var multimesh := MultiMesh.new()
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D

@@ -2,14 +2,14 @@
 
 Maintain this file for current tasks and HANDOFF_STATUS.md for completed work. Codex owns runtime, core and adapter files. Antigravity with Gemini owns Blender source assets and reference research.
 
-## Next assignment — Triund visual reference audit
+## Next assignment — Backdrop seam investigation
 
-The effort model has been adjusted. Review the current scene against verifiable references for the selected trail segment.
+The visual audit is complete. A runtime skirt and scatter adjustments were integrated, but the blue sliver at the left edge of the game view remains.
 
-1. Identify usable, properly attributed references for trail width, ground cover, exposed rock and nearby skyline. Record source dates, locations and rights.
-2. Separate observations at the selected segment from regional inference. Flag mismatches in the current scene.
-3. Recommend a small, prioritized set of visual changes with measurable targets where evidence permits. Avoid changing runtime files.
-4. Record findings and limitations in HANDOFF_STATUS.md. Codex will integrate supported changes.
+1. Investigate the backdrop and playable terrain boundary using the actual exported geometry and the current capture. Check face winding and rim elevations.
+2. If the source geometry needs correction, prepare a reproducible Blender/export revision that overlaps the playable patch without poking through it.
+3. Document the cause, coordinates and verification in HANDOFF_STATUS.md. Preserve previous exports and provide a comparison view.
+4. Leave runtime changes to Codex.
 
 ## Coordination
 

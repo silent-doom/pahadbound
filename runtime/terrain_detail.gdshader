@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_back;
+render_mode cull_disabled;
 
 uniform sampler2D base_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D soil_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -28,11 +28,11 @@ void fragment() {
 	float reference_luma = 0.11 * soil + 0.068 * turf + 0.119 * slate;
 	float grain = clamp(surface_luma / max(reference_luma, 0.01), 0.65, 1.35);
 	float detail = 1.0 - smoothstep(25.0, 55.0, length(VERTEX));
-	ALBEDO = macro_color * mix(1.0, grain, (0.5 - 0.3 * slate) * detail);
+	ALBEDO = macro_color * mix(1.0, grain, (0.5 - 0.05 * slate) * detail);
 	vec3 normal = texture(soil_normal, tile).rgb * soil
 		+ texture(turf_normal, tile).rgb * turf + texture(slate_normal, tile).rgb * slate;
 	NORMAL_MAP = normal;
-	NORMAL_MAP_DEPTH = normal_strength * detail * (1.0 - 0.75 * slate);
+	NORMAL_MAP_DEPTH = normal_strength * detail * (1.0 - 0.35 * slate);
 	ROUGHNESS = texture(soil_roughness, tile).r * soil
 		+ texture(turf_roughness, tile).r * turf + texture(slate_roughness, tile).r * slate;
 	SPECULAR = 0.25;

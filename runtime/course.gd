@@ -8,6 +8,7 @@ const HikerVisual = preload("res://hiker_visual.gd")
 const ShrubScatter = preload("res://shrub_scatter.gd")
 const GrassScatter = preload("res://grass_scatter.gd")
 const RockScatter = preload("res://rock_scatter.gd")
+const TerrainSkirt = preload("res://terrain_skirt.gd")
 const TerrainDetail = preload("res://terrain_detail.gdshader")
 
 var effort := Effort.new()
@@ -132,6 +133,7 @@ func setup_terrain_detail(mesh_node: MeshInstance3D) -> void:
 			var texture: Texture2D = load("res://terrain/surfaces/%s_%s.png" % [surface, channel])
 			detail_material.set_shader_parameter(parameter, texture)
 	mesh_node.material_override = detail_material
+	TerrainSkirt.add_to(mesh_node, detail_material)
 
 func _physics_process(dt: float) -> void:
 	var direction := Vector3(

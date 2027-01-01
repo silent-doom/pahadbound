@@ -23,7 +23,7 @@ func _physics_process(_dt: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 85291
 	var space := get_world_3d().direct_space_state
-	for _attempt in range(2200):
+	for _attempt in range(3800):
 		var index := rng.randi_range(0, points.size() - 2)
 		var a := Vector2(points[index][0], points[index][1])
 		var b := Vector2(points[index + 1][0], points[index + 1][1])
@@ -42,7 +42,7 @@ func _physics_process(_dt: float) -> void:
 		if hit.is_empty() or not hit["collider"].has_meta("terrain_surface"):
 			continue
 		var normal: Vector3 = hit["normal"]
-		if normal.y < 0.876:
+		if normal.y < 0.78:
 			continue
 		var pos: Vector3 = hit["position"]
 		var basis := Basis(Quaternion(Vector3.UP, normal)).rotated(normal, rng.randf_range(0.0, TAU))
