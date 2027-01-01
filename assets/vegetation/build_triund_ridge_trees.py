@@ -17,9 +17,11 @@ Run cleanly with:
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import random
+import sys
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
@@ -30,10 +32,29 @@ from mathutils import Euler, Matrix, Vector
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO_ROOT / "assets" / "vegetation"
-BLEND_PATH = OUT_DIR / "triund_ridge_trees.blend"
-GLB_PATH = OUT_DIR / "triund_ridge_trees.glb"
-MANIFEST_PATH = OUT_DIR / "triund_ridge_trees.manifest.json"
-PREVIEW_PATH = OUT_DIR / "triund_ridge_trees_closeup.png"
+
+
+def parse_args() -> argparse.Namespace:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description="Build Triund Ridge subalpine trees.")
+    parser.add_argument("--variant", choices=("v1", "v2"), default="v1")
+    return parser.parse_args(argv)
+
+
+def variant_paths(variant: str) -> Dict[str, Path]:
+    if variant == "v1":
+        return {
+            "blend": OUT_DIR / "triund_ridge_trees.blend",
+            "glb": OUT_DIR / "triund_ridge_trees.glb",
+            "manifest": OUT_DIR / "triund_ridge_trees.manifest.json",
+            "preview": OUT_DIR / "triund_ridge_trees_closeup.png",
+        }
+    return {
+        "blend": OUT_DIR / "triund_ridge_trees_v2.blend",
+        "glb": OUT_DIR / "triund_ridge_trees_v2.glb",
+        "manifest": OUT_DIR / "triund_ridge_trees_v2.manifest.json",
+        "preview": OUT_DIR / "triund_ridge_trees_v2_closeup.png",
+    }
 
 
 def clear_scene() -> None:
@@ -295,12 +316,61 @@ def build_rhododendron_01(mats: Dict[str, int]) -> bpy.types.Mesh:
     return mesh
 
 
-def create_scale_posts(coll: bpy.types.Collection, mats_ref: bpy.types.Material) -> None:
-    """Create 1.75 m hiker silhouette and 5 m / 10 m height posts ONLY in PreviewRig."""
-    # 1.75 m Hiker reference post at X=-7.2
+def build_himalayan_fir_01(mats: Dict[str, int]) -> bpy.types.Mesh:
+    """Tall narrow Western Himalayan Silver Fir (Abies pindrow, ~10.8 m tall, tiered dark evergreen spire)."""
+    rng = random.Random(704)
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=12, radius1=0.22, radius2=0.19, depth=1.45, matrix=Matrix.Translation((-7.2, 0.0, 0.725)))
-    bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.12, matrix=Matrix.Translation((-7.2, 0.0, 1.63)))
+
+    trunk = [
+        Vector((0.00, 0.00, -0.85)),
+        Vector((0.01, 0.00, 0.00)),
+        Vector((0.03, -0.02, 2.40)),
+        Vector((0.01, 0.02, 5.20)),
+        Vector((-0.02, 0.03, 7.90)),
+        Vector((0.00, 0.00, 10.10)),
+    ]
+    add_branch_tube(bm, trunk, [0.30, 0.23, 0.17, 0.12, 0.07, 0.025], sides=6, mat_idx=mats["bark"])
+
+    # Overlapping tiered conifer bough whorls tapering naturally to a continuous spire crown (~10.8 m)
+    tiers = [
+        (2.55, 1.55, 0.72, 5, "fir_core"),
+        (3.55, 1.44, 0.68, 5, "fir_core"),
+        (4.55, 1.30, 0.65, 5, "fir_core"),
+        (5.55, 1.15, 0.62, 4, "fir_tip"),
+        (6.50, 0.98, 0.58, 4, "fir_core"),
+        (7.45, 0.82, 0.55, 4, "fir_tip"),
+        (8.35, 0.64, 0.52, 4, "fir_core"),
+        (9.20, 0.46, 0.50, 3, "fir_tip"),
+    ]
+    for z_tier, rad_xy, rad_z, n_lobes, mkey in tiers:
+        ang0 = rng.uniform(0.0, math.tau)
+        for k in range(n_lobes):
+            ang = ang0 + (math.tau * k) / n_lobes + rng.uniform(-0.22, 0.22)
+            dist = rad_xy * rng.uniform(0.40, 0.58)
+            cx = math.cos(ang) * dist
+            cy = math.sin(ang) * dist
+            cz = z_tier - 0.10 + rng.uniform(-0.08, 0.10)
+            rx = rad_xy * rng.uniform(0.56, 0.74)
+            ry = rad_xy * rng.uniform(0.54, 0.70)
+            euler = (rng.uniform(-0.22, 0.22), rng.uniform(-0.22, 0.22), ang)
+            add_canopy_cluster(bm, Vector((cx, cy, cz)), (rx, ry, rad_z), euler, rng, mats[mkey], subdivisions=1, jitter=0.24)
+
+    # Overlapping terminal spire crown (~9.8-10.7 m)
+    add_canopy_cluster(bm, Vector((0.0, 0.0, 9.85)), (0.46, 0.44, 0.82), (0.0, 0.0, 0.4), rng, mats["fir_tip"], subdivisions=1, jitter=0.18)
+
+    bm.normal_update()
+    mesh = bpy.data.meshes.new("Triund_Tree_Fir_01_Mesh")
+    bm.to_mesh(mesh)
+    bm.free()
+    return mesh
+
+
+def create_scale_posts(coll: bpy.types.Collection, mats_ref: bpy.types.Material, variant: str = "v1") -> None:
+    """Create 1.75 m hiker silhouette and dark ground plane ONLY in PreviewRig."""
+    hx = -9.5 if variant == "v2" else -7.2
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=12, radius1=0.22, radius2=0.19, depth=1.45, matrix=Matrix.Translation((hx, 0.0, 0.725)))
+    bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.12, matrix=Matrix.Translation((hx, 0.0, 1.63)))
     mesh = bpy.data.meshes.new("Preview_ScaleRef_Hiker")
     bm.to_mesh(mesh)
     bm.free()
@@ -310,7 +380,7 @@ def create_scale_posts(coll: bpy.types.Collection, mats_ref: bpy.types.Material)
 
     # Dark ground plane at Z=0
     bm_g = bmesh.new()
-    bmesh.ops.create_grid(bm_g, x_segments=4, y_segments=4, size=14.0)
+    bmesh.ops.create_grid(bm_g, x_segments=4, y_segments=4, size=18.0)
     mesh_g = bpy.data.meshes.new("Preview_Ground")
     bm_g.to_mesh(mesh_g)
     bm_g.free()
@@ -320,7 +390,7 @@ def create_scale_posts(coll: bpy.types.Collection, mats_ref: bpy.types.Material)
     coll.objects.link(obj_g)
 
 
-def setup_preview_and_render(preview_coll: bpy.types.Collection) -> None:
+def setup_preview_and_render(preview_coll: bpy.types.Collection, preview_path: Path, variant: str = "v1") -> None:
     sun_data = bpy.data.lights.new("Preview_Sun", type="SUN")
     sun_data.energy = 3.2
     sun_data.angle = math.radians(1.8)
@@ -336,11 +406,11 @@ def setup_preview_and_render(preview_coll: bpy.types.Collection) -> None:
     bg.inputs["Strength"].default_value = 0.75
 
     cam_data = bpy.data.cameras.new("Preview_Cam")
-    cam_data.lens = 30.0
+    cam_data.lens = 28.0 if variant == "v2" else 30.0
     cam_obj = bpy.data.objects.new("Preview_Cam", cam_data)
     preview_coll.objects.link(cam_obj)
-    eye = Vector((0.2, -20.5, 4.7))
-    target = Vector((0.2, 0.0, 4.2))
+    eye = Vector((0.0, -25.0, 5.4)) if variant == "v2" else Vector((0.2, -20.5, 4.7))
+    target = Vector((0.0, 0.0, 4.8)) if variant == "v2" else Vector((0.2, 0.0, 4.2))
     cam_obj.location = eye
     cam_obj.rotation_euler = (target - eye).to_track_quat("-Z", "Y").to_euler()
     bpy.context.scene.camera = cam_obj
@@ -354,11 +424,13 @@ def setup_preview_and_render(preview_coll: bpy.types.Collection) -> None:
     scene.render.resolution_x = 1280
     scene.render.resolution_y = 640
     scene.render.image_settings.file_format = "PNG"
-    scene.render.filepath = str(PREVIEW_PATH)
+    scene.render.filepath = str(preview_path)
     bpy.ops.render.render(write_still=True)
 
 
 def main() -> None:
+    args = parse_args()
+    paths = variant_paths(args.variant)
     clear_scene()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     bpy.context.scene.unit_settings.system = "METRIC"
@@ -369,7 +441,7 @@ def main() -> None:
     preview_coll = bpy.data.collections.new("PreviewRig")
     bpy.context.scene.collection.children.link(preview_coll)
 
-    # Restrained Dhauladhar colors calibrated in linear RGB against April/June site references
+    # Restrained Dhauladhar colors calibrated in linear RGB against April/May/June site references
     material_defs = [
         ("Mat_Tree_OakBark", (0.068, 0.056, 0.048), 0.92, 0.16),
         ("Mat_Oak_Foliage_Core", (0.052, 0.072, 0.028), 0.84, 0.18),
@@ -377,6 +449,8 @@ def main() -> None:
         ("Mat_Rhodo_Foliage_Core", (0.038, 0.068, 0.026), 0.72, 0.26),
         ("Mat_Rhodo_Foliage_Tip", (0.062, 0.102, 0.038), 0.66, 0.28),
         ("Mat_Rhodo_Bloom", (0.340, 0.032, 0.042), 0.56, 0.25),
+        ("Mat_Fir_Foliage_Core", (0.024, 0.044, 0.024), 0.86, 0.14),
+        ("Mat_Fir_Foliage_Tip", (0.038, 0.066, 0.032), 0.80, 0.18),
     ]
     mat_objs = [create_material(name, col, r, sp) for name, col, r, sp in material_defs]
     mats = {
@@ -386,13 +460,23 @@ def main() -> None:
         "rhodo_leaf": 3,
         "rhodo_tip": 4,
         "rhodo_bloom": 5,
+        "fir_core": 6,
+        "fir_tip": 7,
     }
 
-    specs = [
-        ("Triund_Tree_KharsuOak_01", build_kharsu_oak_01(mats), (-3.8, 0.0, 0.0)),
-        ("Triund_Tree_KharsuOak_02", build_kharsu_oak_02(mats), (1.8, 0.0, 0.0)),
-        ("Triund_Tree_Rhododendron_01", build_rhododendron_01(mats), (6.0, 0.0, 0.0)),
-    ]
+    if args.variant == "v2":
+        specs = [
+            ("Triund_Tree_Fir_01", build_himalayan_fir_01(mats), (-6.2, 0.0, 0.0)),
+            ("Triund_Tree_KharsuOak_01", build_kharsu_oak_01(mats), (-1.2, 0.0, 0.0)),
+            ("Triund_Tree_KharsuOak_02", build_kharsu_oak_02(mats), (4.0, 0.0, 0.0)),
+            ("Triund_Tree_Rhododendron_01", build_rhododendron_01(mats), (7.8, 0.0, 0.0)),
+        ]
+    else:
+        specs = [
+            ("Triund_Tree_KharsuOak_01", build_kharsu_oak_01(mats), (-3.8, 0.0, 0.0)),
+            ("Triund_Tree_KharsuOak_02", build_kharsu_oak_02(mats), (1.8, 0.0, 0.0)),
+            ("Triund_Tree_Rhododendron_01", build_rhododendron_01(mats), (6.0, 0.0, 0.0)),
+        ]
 
     export_objs = []
     manifest_variants = []
@@ -427,17 +511,17 @@ def main() -> None:
         })
 
     ref_mat = create_material("Mat_Preview_HikerRef", (0.20, 0.45, 0.68), 0.60, 0.25)
-    create_scale_posts(preview_coll, ref_mat)
+    create_scale_posts(preview_coll, ref_mat, args.variant)
 
-    bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH))
+    bpy.ops.wm.save_as_mainfile(filepath=str(paths["blend"]))
 
-    # Export ONLY the 3 tree variants (+Y up, metres) to GLB
+    # Export ONLY the tree variants (+Y up, metres) to GLB
     bpy.ops.object.select_all(action="DESELECT")
     for obj in export_objs:
         obj.select_set(True)
     bpy.context.view_layer.objects.active = export_objs[0]
     bpy.ops.export_scene.gltf(
-        filepath=str(GLB_PATH),
+        filepath=str(paths["glb"]),
         export_format="GLB",
         use_selection=True,
         export_yup=True,
@@ -445,26 +529,27 @@ def main() -> None:
         export_materials="EXPORT",
     )
 
-    setup_preview_and_render(preview_coll)
-    bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH))
+    setup_preview_and_render(preview_coll, paths["preview"], args.variant)
+    bpy.ops.wm.save_as_mainfile(filepath=str(paths["blend"]))
 
     manifest = {
-        "asset_name": "Triund Ridge Subalpine Trees (Kharsu Oak & Rhododendron)",
+        "asset_name": f"Triund Ridge Subalpine Trees ({args.variant})",
+        "variant": args.variant,
         "unit": "metres",
         "up_axis": "+Y (glTF export_yup=True)",
-        "blend_file": str(BLEND_PATH.relative_to(REPO_ROOT)),
-        "glb_file": str(GLB_PATH.relative_to(REPO_ROOT)),
-        "preview_image": str(PREVIEW_PATH.relative_to(REPO_ROOT)),
+        "blend_file": str(paths["blend"].relative_to(REPO_ROOT)),
+        "glb_file": str(paths["glb"].relative_to(REPO_ROOT)),
+        "preview_image": str(paths["preview"].relative_to(REPO_ROOT)),
         "total_vertices": total_verts,
         "total_triangles": total_tris,
         "variants": manifest_variants,
         "placement_guidance": {
             "orientation": "Keep trunks upright (+Y world up, max wind tilt <= 6 deg), NOT aligned to steep slope normals; root collars extend 0.70-0.85 m below origin so sinking 0.15 m hides trunk bases on slopes up to ~42 deg.",
-            "supported_zones": "Lower-to-mid approach flanks and downslope hollows (Z_world < +22 m / < ~2,817 m ASL), >= 5.5 m from trail centerline, normal.y >= 0.72, >= 9.0 m spacing; target 8-14 sparse trees across patch.",
+            "supported_zones": "Lower-to-mid approach flanks and downslope hollows (Z_world < +22 m / < ~2,817 m ASL), >= 5.5 m from trail centerline, normal.y >= 0.72, >= 9.0 m spacing; prefer Abies pindrow (Fir_01) slightly further off-trail (>= 10 m) on steep flank shoulders framing distant ridge views.",
             "tree_free_zone": "Keep the upper wind-exposed Triund meadow crest (Z_world >= +26 m / > ~2,821 m ASL near trail end) clear of trees, consistent with OSM way/56688966 and Triund (22357041548).jpg.",
         },
     }
-    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    paths["manifest"].write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(manifest, indent=2))
 
 

@@ -45,12 +45,13 @@ Crucially, **Triund Top (`~2,825–2,875 m`) is a local topographic/anthropogeni
 
 ---
 
-## 3. Recommended Tree Variants & Scale (`assets/vegetation/triund_ridge_trees.glb`)
+## 3. Recommended Tree Variants & Scale (`assets/vegetation/triund_ridge_trees.glb` / `triund_ridge_trees_v2.glb`)
 
-All 3 lightweight meshes represent weathered subalpine ridge specimens with buried root skirts (`0.70–0.85 m` below local `Y = 0`) so upright (`+Y` world up) placements on `30°–40°` slopes never leave exposed floating bases:
+All lightweight meshes represent weathered subalpine ridge specimens with buried root skirts (`0.70–0.86 m` below local `Y = 0`) so upright (`+Y` world up) placements on `30°–40°` slopes never leave exposed floating bases:
 
 | Variant Node Name | Species & Habit | Total Height Above `Y=0` | Root Collar Depth | Crown Footprint | Poly Count | Role |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| `Triund_Tree_Fir_01` (`v2`) | *Abies pindrow* (Western Himalayan Silver Fir spire, dark evergreen whorls) | `10.74 m` | `0.85 m` | `3.20 × 3.31 m` | `764 tris` | Outer steep flank / ridge shoulder framing (`ref_cloud_84m`, `ref_triund_186m`) |
 | `Triund_Tree_KharsuOak_01` | *Quercus semecarpifolia* (mature wind-trimmed ridge oak) | `8.41 m` | `0.86 m` | `5.60 × 4.46 m` | `489 tris` | Downslope / shoulder sentinel |
 | `Triund_Tree_KharsuOak_02` | *Quercus semecarpifolia* (gnarled dual-stem subalpine oak) | `6.00 m` | `0.85 m` | `4.69 × 3.25 m` | `300 tris` | Steep flanking pocket / transition tree |
 | `Triund_Tree_Rhododendron_01` | *Rhododendron arboreum* (multi-stem crooked subcanopy tree, sparse spring blooms) | `4.06 m` | `0.70 m` | `3.33 × 2.88 m` | `409 tris` | Understory edge near lower approach |
@@ -64,7 +65,7 @@ Only place trees where site imagery supports them (`~8–16` total specimens acr
    - **Lower-to-mid zone (`Z_world < +22 m`, i.e., `< ~2,817 m` ASL; lower switchback & bench flanks):** Sparse `KharsuOak_01`, `KharsuOak_02`, and `Rhododendron_01` allowed (`~8–12` trees).
    - **Upper wind-exposed crest (`Z_world >= +26 m`, `> ~2,821 m` ASL near segment end `(88.5, 42.4)`):** Keep the convex upper crest **tree-free** (`grass` / low `Cotoneaster` only), except far down on the deep flanking drop-offs (`Z_world < +20 m` / `dist > 22 m`) matching `Triund (22357041548).jpg` and `Cloud toching THe Mountains.jpg`.
 2. **Trail & steepness clearances:**
-   - Minimum distance from trail centerline: **`>= 5.5 m`** (prefer `7–38 m` off-trail on flanks so branches never encroach on the `~1.3 m` walking path).
+   - Minimum distance from trail centerline: **`>= 5.5 m`** (prefer `7–38 m` off-trail on flanks so branches never encroach on the `~1.3 m` walking path; keep tall `Triund_Tree_Fir_01` spires `>= 10 m` off-trail framing flank ridges).
    - Slope normal filter: `normal.y >= 0.72` (`<= 44°`); trees stand **vertically upright (`+Y` world up)** with `<= 6°` random wind-lean and `0.85–1.15×` scale jitter, sunk `0.15 m` into ground (`Y = pos.y - 0.15`) so their `-0.85 m` root collar stays buried.
    - Inter-tree minimum spacing: **`>= 9.0 m`** (sparse parkland/edge spacing rather than dense dark canopy); use `StaticBody3D` cylinder trunk collider (`radius ~0.22–0.30 m`) only if collision near playable flank is desired.
 
