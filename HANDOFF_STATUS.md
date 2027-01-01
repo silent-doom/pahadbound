@@ -709,3 +709,34 @@ All files live under `assets/characters/`:
 ## 2027-01-01 16:45 IST — Codex loaded gait integration
 
 Added phase-aligned loaded walking to the Godot animation graph. The level-ground loaded clip blends with pack weight and fades out toward ±20% grade to retain incline posture. Headless tests verified blend weights. Combined load and grade motion remains approximate.
+
+---
+
+## 19. Effort Model Validation Study (`core/trek_effort.hpp` vs. Published Literature)
+
+**Status:** Complete & Verified (`core/`, `runtime/`, and `adapters/` kept untouched)  
+**Target handoff:** [ANTIGRAVITY_HANDOFF.md](ANTIGRAVITY_HANDOFF.md) ("Next assignment — Effort model validation study")
+
+### 19.1 Deliverables & Reproduction
+- **Validation report:** [research/effort_validation.md](research/effort_validation.md) (primary citations, units, sample conditions, extrapolation flags, and uncertainties across Tobler 1993, Pandolf 1977 `PubMed 908672`, Santee 2001 `PubMed 11396562`, Minetti 2002 `PubMed 12183501`, Looney 2019 `PubMed 30921027`, Abaraogu 2016 `PubMed 27780769`, Potter 2021 `PubMed 33652153`).
+- **Reproducible analysis script:** [research/validate_effort_model.py](research/validate_effort_model.py) (`python3 research/validate_effort_model.py`)
+- **4-panel comparison plot:** [research/effort_validation_plots.png](research/effort_validation_plots.png)
+
+### 19.2 Measured Comparison Highlights & Extrapolation Flags
+- **Trail pacing baseline (`trail_factor = 0.80`):** Produces `1.119 m/s` (`4.03 km/h`) at `0%` unloaded (plausible between Tobler smooth path `1.40 m/s` and off-path `0.84 m/s`).
+- **Uphill effort scaling (`+4.0 * max(grade, 0)`):** Yields `1.40×` (`+10%`), `1.80×` (`+20%`), `2.12×` (`+28%`), aligning closely with **Looney (2019)** evaluated at Tobler self-paced uphill speed (`1.50×`, `1.75×`, `1.76×`).
+- **Identified discrepancies & extrapolations:**
+  1. `load_factor = 1 / (1 + r + 2r^2)` in `walking_speed` over-penalizes light/moderate packs: **`-11.46%` at `8 kg` (`10.7%` BW)** and **`-21.88%` at `15 kg` (`20%` BW)** vs. `< 5%` and `10%–15%` in empirical SSWS studies (`PubMed 27780769`, `33652153`).
+  2. `+ load_kg / 20.0` in `next_fatigue` ignores `body_kg` and adds `+40%` at `0%` (`8 kg`), shrinking relatively to `+22.2%` at `+20%`, whereas **Pandolf (1977)** rises mildly from `1.064×` (`0%`) to `1.094×` (`+20%`).
+  3. On the actual `341.7 m` Triund centerline (`8 kg`, `75 kg`), current `core/trek_effort.hpp` finishes in `702.5 s` (`0.487 m/s` mean) and **saturates at `fatigue = 1.0`** before the end.
+  4. Downhill grades `< -20%`, climbs `> +25%`, heavy packs `> 35%` BW, and `~2,800 m` altitude effects are unmodeled extrapolations.
+
+### 19.3 Supported Parameter Recommendations for Codex
+1. **`load_factor` (strongly supported):** Change `1.0 / (1.0 + ratio + 2.0 * ratio * ratio)` -> **`1.0 / (1.0 + 0.35 * ratio + 1.1 * ratio * ratio)`** (`-4.75%` at `8 kg`, `-10.23%` at `15 kg`; brings Triund traversal from `702.5 s` to `642.0 s` / `0.532 m/s`).
+2. **Fatigue load & ceiling scaling (supported):** Replace additive `+ load_kg / 20.0` with a body-mass-normalized multiplicative factor `(1.0 + 1.5 * ratio)` (`1.16×` at `8 kg`, `1.30×` at `15 kg`), and optionally trim base rate `0.0008 -> ~0.00055` if Codex prefers `fatigue` peaking around `~0.7` instead of `1.0` on a single `342 m` climb.
+3. **Keep unchanged:** `trail_factor = 0.80` and uphill grade term `max(grade, 0.0) * 4.0`.
+
+
+## 2027-01-01 16:53 IST — Codex effort calibration
+
+Adopted the proposed speed load factor and mass-normalized fatigue multiplier in the shared core and Godot fallback. Kept the base rate at 0.0008 as a gameplay parameter. Standalone C++ and Godot outputs matched for three grades. The native Godot adapter was updated but has not been built in this workspace.

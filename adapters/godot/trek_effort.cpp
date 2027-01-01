@@ -10,14 +10,14 @@ class TrekEffort : public RefCounted {
 protected:
     static void _bind_methods() {
         ClassDB::bind_method(D_METHOD("speed", "grade", "load_kg", "body_kg", "fatigue"), &TrekEffort::speed);
-        ClassDB::bind_method(D_METHOD("next_fatigue", "current", "dt", "moving", "grade", "load_kg"), &TrekEffort::next_fatigue);
+        ClassDB::bind_method(D_METHOD("next_fatigue", "current", "dt", "moving", "grade", "load_kg", "body_kg"), &TrekEffort::next_fatigue);
     }
 public:
     double speed(double grade, double load_kg, double body_kg, double fatigue) const {
         return trek::walking_speed(grade, load_kg, body_kg, fatigue);
     }
-    double next_fatigue(double current, double dt, bool moving, double grade, double load_kg) const {
-        return trek::next_fatigue(current, dt, moving, grade, load_kg);
+    double next_fatigue(double current, double dt, bool moving, double grade, double load_kg, double body_kg) const {
+        return trek::next_fatigue(current, dt, moving, grade, load_kg, body_kg);
     }
 };
 

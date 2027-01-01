@@ -62,3 +62,10 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 16:45 IST
 - Integrated loaded gait blending. An 8 kg pack produces approximately 0.59 loaded weight on level ground; the loaded clip fades out on steep grades. Headless blend tests passed.
+
+## 2027-01-01 16:50 IST (Antigravity)
+- Added effort-model validation study ([research/effort_validation.md](research/effort_validation.md)), reproducible script ([validate_effort_model.py](research/validate_effort_model.py)), and 4-panel plots ([effort_validation_plots.png](research/effort_validation_plots.png)) comparing `core/trek_effort.hpp` against Tobler, Pandolf, Santee, Minetti, Looney, and SSWS pack-load literature (gameplay code untouched).
+- Findings & limits: `trail_factor=0.80` and uphill `+4.0*grade` align with self-paced uphill cost, while `load_factor` (`-11.5%` at `8 kg`) and additive `load_kg/20` over-penalize light packs and saturate `fatigue=1.0` within the `342 m` Triund climb; downhill `<-20%` and `2,800 m` altitude remain unmodeled extrapolations.
+
+## 2027-01-01 16:53 IST
+- Applied the proposed load-speed adjustment and body-mass-normalized fatigue multiplier in C++ and GDScript. Kept the base fatigue rate as a tuning choice. C++ and Godot outputs matched on three grades; refreshed the game preview.

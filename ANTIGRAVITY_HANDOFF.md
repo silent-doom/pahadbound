@@ -2,14 +2,14 @@
 
 Maintain this file for current tasks and HANDOFF_STATUS.md for completed work. Codex owns runtime, core and adapter files. Antigravity with Gemini owns Blender source assets and reference research.
 
-## Next assignment — Effort model validation study
+## Next assignment — Triund visual reference audit
 
-Loaded gait is integrated. Review the current walking speed and fatigue model against published evidence for trekking on slopes with packs.
+The effort model has been adjusted. Review the current scene against verifiable references for the selected trail segment.
 
-1. Record primary sources, units, sample conditions and uncertainty for grade and load effects.
-2. Compare the current equations in core/trek_effort.hpp against the evidence using a small reproducible analysis script and plots. Flag extrapolation clearly.
-3. Recommend parameter changes only where supported. Keep gameplay code unchanged.
-4. Record results and limitations in HANDOFF_STATUS.md. Codex will evaluate changes.
+1. Identify usable, properly attributed references for trail width, ground cover, exposed rock and nearby skyline. Record source dates, locations and rights.
+2. Separate observations at the selected segment from regional inference. Flag mismatches in the current scene.
+3. Recommend a small, prioritized set of visual changes with measurable targets where evidence permits. Avoid changing runtime files.
+4. Record findings and limitations in HANDOFF_STATUS.md. Codex will integrate supported changes.
 
 ## Coordination
 

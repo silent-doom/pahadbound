@@ -7,7 +7,7 @@ struct FTrekEffortAdapter {
     static double SpeedCmPerSecond(double grade, double loadKg, double bodyKg, double fatigue) {
         return trek::walking_speed(grade, loadKg, bodyKg, fatigue) * 100.0;
     }
-    static double NextFatigue(double current, double dtSeconds, bool moving, double grade, double loadKg) {
-        return trek::next_fatigue(current, dtSeconds, moving, grade, loadKg);
+    static double NextFatigue(double current, double dtSeconds, bool moving, double grade, double loadKg, double bodyKg = 75.0) {
+        return trek::next_fatigue(current, dtSeconds, moving, grade, loadKg, bodyKg);
     }
 };
