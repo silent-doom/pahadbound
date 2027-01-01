@@ -2,14 +2,14 @@
 
 Maintain this file for current tasks and HANDOFF_STATUS.md for completed work. Codex owns runtime, core and adapter files. Antigravity with Gemini owns Blender source assets and reference research.
 
-## Next assignment — Distant Dhauladhar landscape
+## Next assignment — Ground surface materials
 
-Slate rocks are integrated. The playable patch currently ends against a flat sky. Prepare a lightweight distant mountain backdrop for the Triund viewpoint.
+The distant backdrop is integrated. The close trail and hillside still look smooth and repetitive. Prepare lightweight, tileable surface textures for soil, alpine turf and slate.
 
-1. Research the visible direction and regional skyline, documenting sources, data rights and uncertainty. Use licensed elevation data where practical and label any illustrative shapes.
-2. Create a separate low-detail backdrop in Blender with sensible metre scale and atmospheric distance. Keep it outside the playable patch and avoid changing existing terrain exports.
-3. Export a Y-up GLB, editable Blender source and repeatable generation script. Include a preview from the course viewpoint and document placement coordinates and bounds.
-4. Record limitations and placement recommendations in HANDOFF_STATUS.md. Codex will integrate the backdrop in Godot.
+1. Record reference sources and uncertainties for the Triund surface palette.
+2. Produce repeatable original albedo and normal textures at metre scale. Include roughness where useful and document tiling and color spaces.
+3. Keep existing terrain exports unchanged. Include generation scripts and a preview comparing the three surfaces.
+4. Record integration guidance and limitations in HANDOFF_STATUS.md. Codex will handle the Godot shader integration.
 
 ## Coordination
 

@@ -27,6 +27,11 @@ if rock.is_file():
     shutil.copy2(rock, destination / rock.name)
     print(f"Copied {rock.name}")
 
+backdrop = runtime.parent / "assets" / "backdrop" / "triund_dhauladhar_backdrop.glb"
+if backdrop.is_file():
+    shutil.copy2(backdrop, destination / backdrop.name)
+    print(f"Copied {backdrop.name}")
+
 data = json.loads((source / "triund_mesh_data.json").read_text())
 points = [[p["x"], -p["y"]] for p in data["centerline"]]
 (destination / "trail_points.json").write_text(json.dumps(points))

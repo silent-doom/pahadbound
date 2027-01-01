@@ -1,6 +1,7 @@
 extends Node3D
 
 const Effort = preload("res://effort_model.gd")
+const Backdrop = preload("res://terrain/triund_dhauladhar_backdrop.glb")
 const Visual = preload("res://terrain/triund_ridge_terrain.glb")
 const Collision = preload("res://terrain/triund_ridge_collision.glb")
 const HikerVisual = preload("res://hiker_visual.gd")
@@ -35,6 +36,8 @@ var grass: Node3D
 var rocks: Node3D
 
 func _ready() -> void:
+	var backdrop := Backdrop.instantiate()
+	add_child(backdrop)
 	var visual := Visual.instantiate()
 	add_child(visual)
 	for node in visual.find_children("*", "Node3D", true, false):
@@ -104,6 +107,8 @@ func _ready() -> void:
 	sky.environment = environment
 	add_child(sky)
 	camera = Camera3D.new()
+	camera.far = 45000.0
+	camera.near = 0.2
 	add_child(camera)
 	var ui := CanvasLayer.new()
 	add_child(ui)

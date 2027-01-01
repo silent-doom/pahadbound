@@ -437,22 +437,22 @@ Added restrained grit-driven albedo variation to the runtime shader. Graphical r
 ## 13. Regional Slate Rocks — Kangra / Dhauladhar Foliated Slate (Triund Ridge)
 
 **Status:** Complete & Verified  
-**Target handoff:** [ANTIGRAVITY_HANDOFF.md](file:///Users/faizanchoudhary/Documents/the_trekking_game/ANTIGRAVITY_HANDOFF.md) ("Next assignment — Triund slate rocks")  
+**Target handoff:** [ANTIGRAVITY_HANDOFF.md](ANTIGRAVITY_HANDOFF.md) ("Next assignment — Triund slate rocks")  
 **Note:** Preserves all existing terrain (`assets/terrain/*`), character (`assets/characters/*`), and vegetation (`assets/vegetation/*`) exports, as well as `runtime/`, `core/`, and `adapters/`. Complements the 8 large anchor boulders baked into `triund_ridge_terrain.glb` with smaller scatterable trailside scree, plates, and outcrop ledges.
 
 ### 13.1 Geological Research & Uncertainty
-- **Research report:** [research/geology.md](file:///Users/faizanchoudhary/Documents/the_trekking_game/research/geology.md)
+- **Research report:** [research/geology.md](research/geology.md)
 - **Representative lithology:** **Kangra / Himachal Slate** (proterozoic–paleozoic metasedimentary slates/phyllites of the southern Dhauladhar escarpment / Chamba–Katarigali–Chail series, designated an IUGS Global Heritage Stone Resource from Khaniyara & Dari just downslope of Triund).
 - **Physical form & palette:** Foliated metamorphic rock with planar slaty cleavage splitting into flat stepping plates, tilted talus slabs, and stepped dipping outcrop ledges (`< 0.25 mm` grain size, matte-to-faint chloritic mica luster, charcoal/dark-grey, greenish-grey, and warm weathered edge seams).
 - **Explicit uncertainty:** While Kangra slate outcrops directly on the southern Dhauladhar flank below Triund, Triund Ridge (`~2,800 m`) sits near the transition toward the intrusive Dhauladhar granitoids; exact proportions of slate vs. phyllite, quartzite veins, or granitoid boulders along this specific `346.10 m` OSM trail segment (`triund_segment_data.json`) are inferred regionally rather than mapped by site fieldwork.
 
 ### 13.2 Exported Files & Dimensions / Polygon Specs
 All files live under `assets/rocks/`:
-- **Repeatable Blender script:** [build_triund_slate_rocks.py](file:///Users/faizanchoudhary/Documents/the_trekking_game/assets/rocks/build_triund_slate_rocks.py)
-- **Editable Blender source:** [triund_slate_rocks.blend](file:///Users/faizanchoudhary/Documents/the_trekking_game/assets/rocks/triund_slate_rocks.blend) (`103 KB`)
-- **glTF binary (`+Y` up, metres):** [triund_slate_rocks.glb](file:///Users/faizanchoudhary/Documents/the_trekking_game/assets/rocks/triund_slate_rocks.glb) (`32,172 bytes`, glTF `2.0`, 4 named variation nodes)
-- **Metadata manifest:** [triund_slate_rocks.manifest.json](file:///Users/faizanchoudhary/Documents/the_trekking_game/assets/rocks/triund_slate_rocks.manifest.json)
-- **Closeup preview (`1280×720` with `1.0 m` scale bar):** [triund_slate_rocks_closeup.png](file:///Users/faizanchoudhary/Documents/the_trekking_game/assets/rocks/triund_slate_rocks_closeup.png)
+- **Repeatable Blender script:** [build_triund_slate_rocks.py](assets/rocks/build_triund_slate_rocks.py)
+- **Editable Blender source:** [triund_slate_rocks.blend](assets/rocks/triund_slate_rocks.blend) (`103 KB`)
+- **glTF binary (`+Y` up, metres):** [triund_slate_rocks.glb](assets/rocks/triund_slate_rocks.glb) (`32,172 bytes`, glTF `2.0`, 4 named variation nodes)
+- **Metadata manifest:** [triund_slate_rocks.manifest.json](assets/rocks/triund_slate_rocks.manifest.json)
+- **Closeup preview (`1280×720` with `1.0 m` scale bar):** [triund_slate_rocks_closeup.png](assets/rocks/triund_slate_rocks_closeup.png)
 
 | Variation Node | Geological Form | Dimensions `W × D × H (m)` | Height Above Ground (`m`) | Embedded Base Skirt (`m`) | Vertices | Triangles |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -481,3 +481,56 @@ All files live under `assets/rocks/`:
 ## 2027-01-01 15:48 IST — Codex slate integration
 
 Integrated slate variants with deterministic placement, slope filtering and convex collision. N toggles rocks and collision. Godot import and headless startup passed. Visual placement remains to be reviewed.
+
+---
+
+## 14. Distant Dhauladhar & Kangra Valley Backdrop (Triund Horizon)
+
+**Status:** Complete & Verified  
+**Target handoff:** [ANTIGRAVITY_HANDOFF.md](ANTIGRAVITY_HANDOFF.md) ("Next assignment — Distant Dhauladhar landscape")  
+**Note:** Preserves all existing terrain (`assets/terrain/*`), character (`assets/characters/*`), vegetation (`assets/vegetation/*`), and rock (`assets/rocks/*`) exports, as well as `runtime/`, `core/`, and `adapters/`. Keeps strictly outside the playable `200 × 200 m` patch.
+
+### 14.1 Skyline Research, Data Rights & Uncertainty
+- **Research report:** [research/skyline.md](research/skyline.md)
+- **Raw regional DEM extract:** [research/data/copernicus_glo30_dhauladhar_backdrop.json](research/data/copernicus_glo30_dhauladhar_backdrop.json)
+- **Elevation source & license:** Sampled directly from `Copernicus_DSM_COG_10_N32_00_E076_00_DEM.tif` (`Page 1` ~`52–62 m` near-field SW quadrant + `Page 2` ~`105–123 m` `50 × 50 km` regional overview) under the **Copernicus Data Policy** (DLR / Airbus Defence and Space / ESA) via AWS Open Data.
+- **Measured skyline relief (`25 km` radial vista around `(60, -30) m`):**
+  - **North to East–Northeast (`0°–90°` az — Dhauladhar Crest):** Rises steeply `7–12 km` behind Triund to **`4,543 m` ASL (`~359°`, `7.3 km`)**, **`4,643 m` ASL (`~18°`, `7.8 km`)**, and **`4,727 m` ASL (`~86°`, `11.7 km`)** across the Indrahar Pass / Moon Peak ridge complex.
+  - **South to Southwest (`170°–240°` az — Kangra Valley):** Drops roughly `2,300 m` below the playable ridge down to **`~499 m` ASL (`25 km`)**.
+- **Explicit uncertainty & illustrative labels:** Relief is measured Copernicus GLO-30 DSM downsampled onto a `15,840`-triangle concentric ring grid (`~35 m` inner step widening to `~1 km` at `25 km`). The `-3.8 m` inner rim dip (`104–260 m`) and the `1024 × 1024` elevation/slope/snowline/haze albedo (`dhauladhar_backdrop_albedo.png`) are illustrative/procedural rather than site photography or satellite imagery.
+
+### 14.2 Exported Files, Coordinates, Bounds & Polygon Specs
+All backdrop assets live under `assets/backdrop/`:
+- **DEM data prep script:** [prepare_backdrop_data.py](assets/backdrop/prepare_backdrop_data.py)
+- **Repeatable Blender build script:** [build_dhauladhar_backdrop.py](assets/backdrop/build_dhauladhar_backdrop.py)
+- **Editable Blender source:** [triund_dhauladhar_backdrop.blend](assets/backdrop/triund_dhauladhar_backdrop.blend) (`1.1 MB`)
+- **glTF binary (`+Y` up, `1:1` metres):** [triund_dhauladhar_backdrop.glb](assets/backdrop/triund_dhauladhar_backdrop.glb) (`1,058,404 bytes` / `~1.0 MB`, glTF `2.0`, single mesh node `Triund_Dhauladhar_Backdrop` with packed `1024 × 1024` albedo texture)
+- **Procedural albedo texture:** [dhauladhar_backdrop_albedo.png](assets/backdrop/dhauladhar_backdrop_albedo.png) (`687 KB`)
+- **Mesh intermediate JSON:** [dhauladhar_backdrop_mesh_data.json](assets/backdrop/dhauladhar_backdrop_mesh_data.json) (`620 KB`)
+- **Manifest:** [triund_dhauladhar_backdrop.manifest.json](assets/backdrop/triund_dhauladhar_backdrop.manifest.json)
+- **Course viewpoint preview (top: NNE Dhauladhar Wall; bottom: SSW Kangra Valley):** [triund_dhauladhar_backdrop_preview.png](assets/backdrop/triund_dhauladhar_backdrop_preview.png)
+
+| Property | Value |
+| :--- | :--- |
+| **Mesh node** | `Triund_Dhauladhar_Backdrop` |
+| **Geometry** | `8,064` vertices, `7,920` quads / **`15,840` triangles** (`56` radial rings × `144` angular steps) |
+| **Placement world origin** | `(0.0, 0.0, 0.0)` (same local origin `32.2622609° N, 76.3531713° E, 2795.52 m` ASL as `triund_ridge_terrain.glb`) |
+| **Playable patch cutout (Blender Z-up)** | Strictly outside `X ∈ [-44.0, +164.0] m`, `Y ∈ [-134.0, +74.0] m` (playable patch is `[-40, +160] × [-130, +70] m`) |
+| **Bounds (Blender Z-up, m)** | `min = [-24940.0, -25030.0, -2261.66]`, `max = [+25060.0, +24970.0, +2039.00]` |
+| **Bounds (glTF Y-up, m)** | `min = [-24940.0, -2261.66, -24970.0]`, `max = [+25060.0, +2039.00, +25030.0]` |
+| **Material** | `Mat_Dhauladhar_Backdrop` (`Roughness = 0.94`, `Specular = 0.08`, packed `dhauladhar_backdrop_albedo.png`) |
+
+### 14.3 Integration & Placement Recommendations for Codex
+- **World placement:** Instantiate `triund_dhauladhar_backdrop.glb` directly at `(0.0, 0.0, 0.0)` (`scale = (1, 1, 1)`) with **no physics collision shapes** (`visual only`). Its inner rectangular rim (`X ∈ [-44, +164]`, `Y_blender ∈ [-134, +74]`) clears the entire `200 × 200 m` playable terrain and dips `-3.8 m` along the seam so edges stay tucked underneath without poking through.
+- **Required camera clip adjustment:** Godot's default `Camera3D.far` (`4000.0 m`) will clip the `7–25 km` Dhauladhar ridges! Raise `camera.far = 45000.0` (or `>= 40000.0`) in `runtime/course.gd`.
+- **Atmosphere & limitations:** `dhauladhar_backdrop_albedo.png` already bakes subtle horizon aerial haze toward `Color(0.57, 0.72, 0.88)` beyond `2.8 km`; optional exponential distance fog in Godot `Environment` can soften the outer `25 km` cutoff rim further. Beyond `25 km` (`R > 25,000 m`), the mesh ends against the sky dome.
+- **Reproduction commands:**
+  ```bash
+  python3 assets/backdrop/prepare_backdrop_data.py
+  /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/backdrop/build_dhauladhar_backdrop.py
+  ```
+
+
+## 2027-01-01 16:03 IST — Codex backdrop integration
+
+Imported the visual-only backdrop at the origin and set the camera far clip to 45 km. Godot startup and graphical rendering passed. The starting view remains dominated by the near hillside.

@@ -27,3 +27,10 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 15:48 IST
 - Integrated four slate rock variants with terrain sampling, trail clearance and convex collision. N toggles rocks and their collision. Godot import and headless startup passed; placement still needs visual review.
+
+## 2027-01-01 15:58 IST (Antigravity)
+- Added Triund skyline research ([research/skyline.md](research/skyline.md)) and distant Dhauladhar & Kangra Valley backdrop in [triund_dhauladhar_backdrop.glb](assets/backdrop/triund_dhauladhar_backdrop.glb) (`15,840` tris, `±25 km` around patch at `1:1` metre scale, `+Y` up, sampled from licensed Copernicus DEM GLO-30) with packed procedural snow/forest/haze texture and viewpoint preview.
+- Limitations: coarse `~60–123 m` backdrop grid omits micro-crags, procedural snowline/haze texture is illustrative, rim ends at `25 km`, and Godot needs `Camera3D.far >= 45000 m` (default `4000 m` clips peaks).
+
+## 2027-01-01 16:03 IST
+- Integrated the DEM-derived distant Dhauladhar backdrop at the local origin and raised the camera far clip. Godot startup and graphical capture passed. The close hillside still obscures much of the skyline at the initial view.

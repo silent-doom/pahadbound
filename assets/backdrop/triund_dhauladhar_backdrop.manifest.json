@@ -1,0 +1,82 @@
+{
+  "asset_name": "Triund Distant Dhauladhar & Kangra Valley Backdrop",
+  "unit": "metres",
+  "scale_metres_per_unit": 1.0,
+  "local_origin_alignment": {
+    "place_at_world_origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "reference_lat_lon_asl": [
+      32.2622609,
+      76.3531713,
+      2795.52
+    ],
+    "playable_patch_cutout_blender_m": {
+      "x_range": [
+        -44.0,
+        164.0
+      ],
+      "y_range": [
+        -134.0,
+        74.0
+      ],
+      "note": "Strictly outside the 200x200 m playable patch [-40, 160] x [-130, 70] with -3.8 m inner rim dip."
+    }
+  },
+  "bounds_blender_z_up_m": {
+    "min": [
+      -24940.0,
+      -25030.0,
+      -2261.66
+    ],
+    "max": [
+      25060.0,
+      24970.0,
+      2039.0
+    ]
+  },
+  "bounds_gltf_y_up_m": {
+    "min": [
+      -24940.0,
+      -2261.66,
+      -24970.0
+    ],
+    "max": [
+      25060.0,
+      2039.0,
+      25030.0
+    ]
+  },
+  "mesh_stats": {
+    "object_name": "Triund_Dhauladhar_Backdrop",
+    "vertex_count": 8064,
+    "quad_count": 7920,
+    "triangle_count": 15840,
+    "n_rad": 56,
+    "n_ang": 144
+  },
+  "materials": [
+    {
+      "name": "Mat_Dhauladhar_Backdrop",
+      "albedo_texture": "assets/backdrop/dhauladhar_backdrop_albedo.png",
+      "roughness": 0.94,
+      "specular": 0.08,
+      "collision": "none (visual backdrop only)"
+    }
+  ],
+  "files": {
+    "blend_file": "assets/backdrop/triund_dhauladhar_backdrop.blend",
+    "glb_file": "assets/backdrop/triund_dhauladhar_backdrop.glb",
+    "albedo_texture": "assets/backdrop/dhauladhar_backdrop_albedo.png",
+    "preview_image": "assets/backdrop/triund_dhauladhar_backdrop_preview.png",
+    "mesh_data": "assets/backdrop/dhauladhar_backdrop_mesh_data.json",
+    "dem_source": "research/data/copernicus_glo30_dhauladhar_backdrop.json"
+  },
+  "godot_integration_notes": {
+    "camera_far_clip_m": "Raise Camera3D.far from default 4000 m to >= 45000 m so 7-25 km peaks render without clipping.",
+    "placement": "Instantiate triund_dhauladhar_backdrop.glb at (0, 0, 0) without creating collision shapes.",
+    "atmosphere": "Optional exponential distance fog matching Color(0.57, 0.72, 0.88) complements the baked horizon haze."
+  }
+}
