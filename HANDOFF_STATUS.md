@@ -985,3 +985,20 @@ Placed embedded steps, shoulder curbs and wash cobbles using local grade and slo
 
 
 
+
+
+---
+
+## 30. 2027-01-01 20:30 IST — Triund Trailside Landmarks, Dry-Stone Retaining Walls & Deadfall Obstacles
+
+Added authentic regional infrastructure and obstacle props (`assets/props/`, documented in `research/trail_props.md`) aligned with `plan.md` (*"Include a slope transition and a few obstacles"*):
+
+- **Research & Specs (`research/trail_props.md`):** Grounded Triund upper switchback ("22 Curves") infrastructure in HP Forest Department / Kangra hill trail documentation (`himtrails.in`, `thenorthnews.in`, `travellingslacker.com`), defining metric bounds, buried ground footings (`-0.073` to `-0.354 m`), low-frequency placement (`5–8` instances total), and collision recommendations.
+- **Blender Source & Export (`assets/props/build_triund_trail_props.py`):** Generated `triund_trail_props.blend`, `triund_trail_props.glb` (`264 KB`, `1,084` tris total, `+Y` up, metres), `triund_trail_props.manifest.json`, and `triund_trail_props_closeup.png`:
+  - `Triund_Prop_RetainingWall_01` (`348` tris, `2.441 × 0.656 × 0.688 m` exposed, `-0.242 m` footing): straight 5-course unmortared dry-stone Kangra slate `danga` retaining wall.
+  - `Triund_Prop_RetainingWall_Curved_02` (`348` tris, `2.753 × 0.751 × 0.686 m` exposed, `-0.243 m` footing): `34°` arc switchback parapet wall.
+  - `Triund_Prop_SlateCairn_01` (`84` tris, `0.734 × 0.750 × 0.780 m` exposed, `-0.144 m` base): 7-tablet stacked slate route/grazing cairn.
+  - `Triund_Prop_TrailSignpost_01` (`72` tris, `0.837 × 0.441 × 1.662 m` exposed, `-0.354 m` base): weathered deodar timber post + packed `512×256` procedural forest-green `"TRIUND ->"` directional board.
+  - `Triund_Prop_FallenLog_01` (`232` tris, `2.650 × 0.417 × 0.270 m` exposed, `-0.073 m` belly): tapered weathered deadfall obstacle (~`0.17 m` midspan height compatible with bounded `step_climb.gd` or detour).
+- **Verified in Full-Slice Preview & Animated Walkthrough:** Updated `assets/terrain/render_full_slice_check.py`, `assets/terrain/render_v3_demo.py`, and `research/provenance_and_acceptance.md`; re-rendered and visually inspected `triund_trail_props_closeup.png`, `triund_full_slice_v3_preview.png`, and `triund_v3_demo_storyboard.png` + `triund_v3_demo.mp4` (`408 KB`).
+- **Limitations:** Exact retaining wall heights, cairn frequencies, and signpost placement are regionally inferred rather than surveyed per-metre at `32.262° N`; `runtime/` integration awaits Codex.

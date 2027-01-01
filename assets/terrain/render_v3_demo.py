@@ -120,7 +120,8 @@ def main() -> None:
     shrub_protos = [o for o in import_glb(ROOT / "assets" / "vegetation" / "triund_shrub.glb") if o.type == "MESH"]
     grass_protos = [o for o in import_glb(ROOT / "assets" / "vegetation" / "triund_grass_tuft.glb") if o.type == "MESH"]
     step_protos = [o for o in import_glb(ROOT / "assets" / "rocks" / "triund_trail_steps.glb") if o.type == "MESH"]
-    for o in tree_protos + shrub_protos + grass_protos + step_protos:
+    prop_protos = [o for o in import_glb(ROOT / "assets" / "props" / "triund_trail_props.glb") if o.type == "MESH"]
+    for o in tree_protos + shrub_protos + grass_protos + step_protos + prop_protos:
         o.location = (0.0, 0.0, -500.0)
         o.hide_render = True
 
@@ -177,6 +178,38 @@ def main() -> None:
         oy = cy + math.cos(cyaw) * 0.75
         cz = sample_grid_z(grid, ox, oy)
         instance_mesh_at(curb, (ox, oy, cz - 0.03), cyaw, 1.0, inst_coll)
+
+    # Authentic Triund trail landmarks, dry-stone retaining walls, cairn, signpost & fallen log
+    wall_straight = next(o for o in prop_protos if "RetainingWall_01" in o.name)
+    wall_curved = next(o for o in prop_protos if "RetainingWall_Curved_02" in o.name)
+    cairn = next(o for o in prop_protos if "SlateCairn_01" in o.name)
+    signpost = next(o for o in prop_protos if "TrailSignpost_01" in o.name)
+    fallen_log = next(o for o in prop_protos if "FallenLog_01" in o.name)
+
+    # Curved dry-stone danga wall stabilizing the switchback apex at s ~ 12.8 m
+    wx, wy, _, wyaw = sample_centerline_at_s(centerline, 12.8)
+    wx_out, wy_out = wx - math.sin(wyaw) * 1.15, wy + math.cos(wyaw) * 1.15
+    instance_mesh_at(wall_curved, (wx_out, wy_out, sample_grid_z(grid, wx_out, wy_out) - 0.05), wyaw + math.pi, 1.0, inst_coll)
+
+    # Straight dry-stone retaining wall along upper traverse outer bank (s ~ 18.2 m)
+    w2x, w2y, _, w2yaw = sample_centerline_at_s(centerline, 18.2)
+    w2x_out, w2y_out = w2x - math.sin(w2yaw) * 1.25, w2y + math.cos(w2yaw) * 1.25
+    instance_mesh_at(wall_straight, (w2x_out, w2y_out, sample_grid_z(grid, w2x_out, w2y_out) - 0.06), w2yaw, 1.0, inst_coll)
+
+    # HPFD directional signpost at switchback bend entry (s ~ 9.5 m) pointing right along turn
+    sx, sy, _, syaw = sample_centerline_at_s(centerline, 9.5)
+    sx_l, sy_l = sx - math.sin(syaw) * 1.45, sy + math.cos(syaw) * 1.45
+    instance_mesh_at(signpost, (sx_l, sy_l, sample_grid_z(grid, sx_l, sy_l) - 0.02), -0.35, 1.0, inst_coll)
+
+    # Slate route cairn perched on the hairpin crest shoulder (s ~ 14.5 m)
+    kx, ky, _, kyaw = sample_centerline_at_s(centerline, 14.5)
+    kx_s, ky_s = kx - math.sin(kyaw) * 1.55, ky + math.cos(kyaw) * 1.55
+    instance_mesh_at(cairn, (kx_s, ky_s, sample_grid_z(grid, kx_s, ky_s) - 0.03), 0.4, 1.0, inst_coll)
+
+    # Weathered fallen deadfall log settled obliquely onto right trail shoulder at s ~ 6.2 m
+    lx, ly, _, lyaw = sample_centerline_at_s(centerline, 6.2)
+    lx_r, ly_r = lx + math.sin(lyaw) * 1.10, ly - math.cos(lyaw) * 1.10
+    instance_mesh_at(fallen_log, (lx_r, ly_r, sample_grid_z(grid, lx_r, ly_r) - 0.05), 0.45, 1.0, inst_coll)
 
     # 3. Hiker walking along v3 trail centerline in repeating Walk_Uphill_Loop
     hiker_objs = import_glb(ROOT / "assets" / "characters" / "hiker_character_v5_fatigued_gait.glb")

@@ -99,7 +99,8 @@ def main() -> None:
     tree_protos = [o for o in import_glb(ROOT / "assets" / "vegetation" / "triund_ridge_trees_v2.glb") if o.type == "MESH"]
     shrub_protos = [o for o in import_glb(ROOT / "assets" / "vegetation" / "triund_shrub.glb") if o.type == "MESH"]
     step_protos = [o for o in import_glb(ROOT / "assets" / "rocks" / "triund_trail_steps.glb") if o.type == "MESH"]
-    for o in tree_protos + shrub_protos + step_protos:
+    prop_protos = [o for o in import_glb(ROOT / "assets" / "props" / "triund_trail_props.glb") if o.type == "MESH"]
+    for o in tree_protos + shrub_protos + step_protos + prop_protos:
         o.location = (0.0, 0.0, -500.0)
         o.hide_render = True
 
@@ -137,13 +138,23 @@ def main() -> None:
         tz = sample_grid_z(grid, pt["x"] - 0.7, pt["y"])
         instance_mesh_at(curb, (pt["x"] - 0.7, pt["y"], tz - 0.03), 1.5, 1.0, inst_coll)
 
+    wall_curved = next(o for o in prop_protos if "RetainingWall_Curved_02" in o.name)
+    signpost = next(o for o in prop_protos if "TrailSignpost_01" in o.name)
+    cairn = next(o for o in prop_protos if "SlateCairn_01" in o.name)
+    fallen_log = next(o for o in prop_protos if "FallenLog_01" in o.name)
+    instance_mesh_at(signpost, (-2.8, 9.2, sample_grid_z(grid, -2.8, 9.2) - 0.02), -0.35, 1.0, inst_coll)
+    instance_mesh_at(wall_curved, (-1.2, 13.4, sample_grid_z(grid, -1.2, 13.4) - 0.05), math.pi, 1.0, inst_coll)
+    instance_mesh_at(cairn, (1.4, 13.2, sample_grid_z(grid, 1.4, 13.2) - 0.03), 0.4, 1.0, inst_coll)
+    instance_mesh_at(fallen_log, (0.7, 5.9, sample_grid_z(grid, 0.7, 5.9) - 0.05), 0.45, 1.0, inst_coll)
+
     # 3. Import hiker v5 upright at (0, 0, 0) in Idle_Loop facing +Y uphill
     hiker_objs = import_glb(ROOT / "assets" / "characters" / "hiker_character_v5_fatigued_gait.glb")
     for o in hiker_objs:
         if o.type == "ARMATURE" and o.animation_data and "Idle_Loop" in bpy.data.actions:
             o.animation_data.action = bpy.data.actions["Idle_Loop"]
         if o.parent is None:
-            o.rotation_euler = (math.radians(90.0), 0.0, 0.0) if abs(o.rotation_euler.x) > 1.0 else (0.0, 0.0, 0.0)
+            o.rotation_mode = "XYZ"
+            o.rotation_euler = (0.0, 0.0, math.pi)
 
     # 4. Match Godot sky + directional sun & render 2-panel verification PNG
     sun_data = bpy.data.lights.new("Verify_Sun", type="SUN")
