@@ -427,3 +427,57 @@ All files reside under `assets/vegetation/`:
 ## 2027-01-01 15:34 IST — Codex grass integration
 
 Added deterministic MultiMesh grass placement along the trail, filtered by terrain slope and tread clearance. B toggles grass. Godot import and headless startup passed, with sandbox log and certificate warnings. Visual density remains to be reviewed.
+
+## 2027-01-01 15:41 IST — Terrain detail
+
+Added restrained grit-driven albedo variation to the runtime shader. Graphical rendering succeeded; reduced contrast after reviewing the first capture. Final visual tuning remains.
+
+---
+
+## 13. Regional Slate Rocks — Kangra / Dhauladhar Foliated Slate (Triund Ridge)
+
+**Status:** Complete & Verified  
+**Target handoff:** [ANTIGRAVITY_HANDOFF.md](file:///Users/faizanchoudhary/Documents/the_trekking_game/ANTIGRAVITY_HANDOFF.md) ("Next assignment — Triund slate rocks")  
+**Note:** Preserves all existing terrain (`assets/terrain/*`), character (`assets/characters/*`), and vegetation (`assets/vegetation/*`) exports, as well as `runtime/`, `core/`, and `adapters/`. Complements the 8 large anchor boulders baked into `triund_ridge_terrain.glb` with smaller scatterable trailside scree, plates, and outcrop ledges.
+
+### 13.1 Geological Research & Uncertainty
+- **Research report:** [research/geology.md](file:///Users/faizanchoudhary/Documents/the_trekking_game/research/geology.md)
+- **Representative lithology:** **Kangra / Himachal Slate** (proterozoic–paleozoic metasedimentary slates/phyllites of the southern Dhauladhar escarpment / Chamba–Katarigali–Chail series, designated an IUGS Global Heritage Stone Resource from Khaniyara & Dari just downslope of Triund).
+- **Physical form & palette:** Foliated metamorphic rock with planar slaty cleavage splitting into flat stepping plates, tilted talus slabs, and stepped dipping outcrop ledges (`< 0.25 mm` grain size, matte-to-faint chloritic mica luster, charcoal/dark-grey, greenish-grey, and warm weathered edge seams).
+- **Explicit uncertainty:** While Kangra slate outcrops directly on the southern Dhauladhar flank below Triund, Triund Ridge (`~2,800 m`) sits near the transition toward the intrusive Dhauladhar granitoids; exact proportions of slate vs. phyllite, quartzite veins, or granitoid boulders along this specific `346.10 m` OSM trail segment (`triund_segment_data.json`) are inferred regionally rather than mapped by site fieldwork.
+
+### 13.2 Exported Files & Dimensions / Polygon Specs
+All files live under `assets/rocks/`:
+- **Repeatable Blender script:** [build_triund_slate_rocks.py](file:///Users/faizanchoudhary/Documents/the_trekking_game/assets/rocks/build_triund_slate_rocks.py)
+- **Editable Blender source:** [triund_slate_rocks.blend](file:///Users/faizanchoudhary/Documents/the_trekking_game/assets/rocks/triund_slate_rocks.blend) (`103 KB`)
+- **glTF binary (`+Y` up, metres):** [triund_slate_rocks.glb](file:///Users/faizanchoudhary/Documents/the_trekking_game/assets/rocks/triund_slate_rocks.glb) (`32,172 bytes`, glTF `2.0`, 4 named variation nodes)
+- **Metadata manifest:** [triund_slate_rocks.manifest.json](file:///Users/faizanchoudhary/Documents/the_trekking_game/assets/rocks/triund_slate_rocks.manifest.json)
+- **Closeup preview (`1280×720` with `1.0 m` scale bar):** [triund_slate_rocks_closeup.png](file:///Users/faizanchoudhary/Documents/the_trekking_game/assets/rocks/triund_slate_rocks_closeup.png)
+
+| Variation Node | Geological Form | Dimensions `W × D × H (m)` | Height Above Ground (`m`) | Embedded Base Skirt (`m`) | Vertices | Triangles |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `Triund_Slate_01` | Flat trailside stepping slab | `0.613 × 0.540 × 0.242` | `0.163` | `-0.078` | `33` | `58` |
+| `Triund_Slate_02` | Canted twin cleavage scree block | `0.744 × 0.539 × 0.493` | `0.308` | `-0.185` | `45` | `82` |
+| `Triund_Slate_03` | Stepped 3-strata ridge outcrop ledge | `1.139 × 0.866 × 0.663` | `0.423` | `-0.240` | `57` | `102` |
+| `Triund_Slate_04` | Steeply dipping fractured slate fin | `0.648 × 0.517 × 0.529` | `0.348` | `-0.181` | `33` | `58` |
+| **Total (all 4)** | — | — | — | — | **`168`** | **`300`** |
+
+**Materials (restrained matte Principled BSDF, zero image texture overhead):**
+1. `Mat_KangraSlate_Dark` — charcoal cleaved strata (`linear (0.095, 0.102, 0.112)`, `roughness = 0.76`).
+2. `Mat_KangraSlate_GreenGrey` — subtle greenish-grey chloritic cleavage faces (`linear (0.145, 0.162, 0.148)`, `roughness = 0.68`).
+3. `Mat_KangraSlate_WeatheredEdge` — iron-oxide / soil-dusted joint rims & undersides (`linear (0.185, 0.166, 0.138)`, `roughness = 0.88`).
+
+### 13.3 Placement Recommendations & Limitations for Codex
+- **Where to scatter:** Cluster lightly along steep exposed rocky slopes (`> 32%` grade) and trailside shoulders (`> 1.15 m` lateral clearance from the `1.9 m` tread centerline). Flat `Triund_Slate_01` slabs can occasionally sit almost flush near rocky trail margins (`0.85–1.35 m` off-center) as natural trailside stones.
+- **Where to avoid:** Avoid placing `Triund_Slate_02/03/04` inside the active walkable `1.9 m` trail corridor without matching collision geometry, avoid overhanging edges on vertical drops where underside skirts could poke out, and avoid uniform grid spacing. Favor a shared dominant azimuth bias (mimicking coherent bedrock dip) with small random jitter (`±25°` yaw).
+- **Ground alignment & transform note:** Each variation mesh has local origin near `(0, 0, 0)` with an embedded lower skirt (`-0.078 m` to `-0.240 m` below `Z = 0`) so tilted slope placement stays grounded cleanly. Extract each mesh directly or zero the showcase node offsets (`X = -1.72, -0.62, +0.64, +1.82 m`) when instancing in Godot.
+- **Known limitations:** Low-poly planar geometry relies on clean facet shading and restrained flat PBR tones without normal/detail maps or bespoke convex collision shapes.
+- **Reproduction command:**
+  ```bash
+  /Applications/Blender.app/Contents/MacOS/Blender --background --python assets/rocks/build_triund_slate_rocks.py
+  ```
+
+
+## 2027-01-01 15:48 IST — Codex slate integration
+
+Integrated slate variants with deterministic placement, slope filtering and convex collision. N toggles rocks and collision. Godot import and headless startup passed. Visual placement remains to be reviewed.

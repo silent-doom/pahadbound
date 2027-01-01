@@ -17,3 +17,13 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-01 15:34 IST
 - Integrated three grass tuft variants with deterministic slope and trail clearance filtering. Toggle with B. Godot import and headless startup passed; visual density still needs review.
+
+## 2027-01-01 15:41 IST
+- Added subtle terrain color variation from the grit map. Graphical Godot rendering passed. The effect is clamped to reduce visible spots; further visual tuning remains.
+
+## 2027-01-01 15:44 IST (Antigravity)
+- Added Dhauladhar/Kangra slate geology research ([research/geology.md](research/geology.md)) and 4 lightweight cleaved slate variations in [triund_slate_rocks.glb](assets/rocks/triund_slate_rocks.glb) (`300` tris total across 3 matte slate materials, `+Y` up, metres, `-0.078` to `-0.240 m` embedded bases) with closeup render and manifest.
+- Limitations: regional geological inference without site outcrop thin-section mapping at `2,800 m`; clean low-poly faceted strata have no detail normal maps or dedicated collision meshes.
+
+## 2027-01-01 15:48 IST
+- Integrated four slate rock variants with terrain sampling, trail clearance and convex collision. N toggles rocks and their collision. Godot import and headless startup passed; placement still needs visual review.

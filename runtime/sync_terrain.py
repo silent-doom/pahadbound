@@ -22,6 +22,11 @@ for name in ("triund_shrub.glb", "triund_grass_tuft.glb"):
         shutil.copy2(vegetation, destination / name)
         print(f"Copied {name}")
 
+rock = runtime.parent / "assets" / "rocks" / "triund_slate_rocks.glb"
+if rock.is_file():
+    shutil.copy2(rock, destination / rock.name)
+    print(f"Copied {rock.name}")
+
 data = json.loads((source / "triund_mesh_data.json").read_text())
 points = [[p["x"], -p["y"]] for p in data["centerline"]]
 (destination / "trail_points.json").write_text(json.dumps(points))
