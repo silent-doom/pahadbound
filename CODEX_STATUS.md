@@ -2,10 +2,16 @@
 
 ## Active assignments
 
-1. **Route profiling** — Measure traversal frame time at later steep bends and record the limits of the sample.
-2. **Terrain review** — Inspect distant terrain transitions at route viewpoints and identify the next measurable improvement.
+1. **Boulder clearance** — Audit the large slate boulder near waypoint 135 for route obstruction and camera clearance.
+2. **Route profiling** — Repeat the waypoint 90 sample to assess frame-time variability.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 15:45 IST — Backdrop integration and later route review
+
+Integrated backdrop v4 and reviewed five graphical route viewpoints. The mountain flanks show more forest coloration and sharper snow transitions. All 20 checks passed. The backdrop remains procedurally textured at landscape scale.
+
+Two 30-second graphical samples on Apple M4, 1280×720, GL Compatibility and VSync on recorded frame interval p95 of 21.48 ms at waypoint 90 and 14.80 ms at waypoint 135. Physics monitor p95 was 0.80 and 0.78 ms respectively. These are individual samples with different terrain and camera views. The 90 sample needs repetition before attributing its spikes.
 
 ## 2027-01-02 15:38 IST — Tree integration and camera controls
 

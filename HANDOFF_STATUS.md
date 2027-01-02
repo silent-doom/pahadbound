@@ -1411,3 +1411,24 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail-side tree surfaces"*), pr
 ## 2027-01-02 15:38 IST — Codex integration of trees v3
 
 Integrated tree v3 and verified 14 instances with 14 trunk colliders. Graphical review and all 20 checks passed. One short start-area walk recorded 12.90 ms p95 frame interval on M4 at 1280×720. This does not isolate tree cost.
+
+---
+
+## 48. 2027-01-02 15:45 IST — Distant Dhauladhar World-Metric Surface, Rock/Snow Transitions & Normal Relief (`triund_dhauladhar_backdrop_v4`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Distant Dhauladhar surface review"*), preserving `triund_dhauladhar_backdrop.*` (`v1`), `_v2.*` (`v2`), `_v3.*` (`v3`), and leaving `runtime/` and `core/` untouched for Codex integration:
+
+- **Viewpoint & Reference Audit (`research/skyline.md`, Section 5):**
+  - Reviewed `captures/latest.png` (showing pale washed-out bare-scree slopes across the left flanking gorge at `0.15–3 km`) and `triund_dhauladhar_backdrop_v2_vs_v3.png` (showing smooth airbrushed rock-to-snow bands and UV-space blur near the inner rim) against `Copernicus DEM GLO-30` (**Copernicus Data Policy**), `Cloud toching THe Mountains.jpg` (**CC BY-SA 4.0**), `After the overnight snowfall (22356836830).jpg` / `Triund (22356802630).jpg` (**CC BY 2.0**), and `trail_8679784957.jpg` / `8680894554.jpg` (**CC BY-SA 2.0**).
+  - Separated **observed** features (measured DEM peak elevations `4,543–4,727 m`, forested `~30°` lower flanks, dark granite/slate arêtes beside snow-filled couloirs) from **inferred** surface parameters (world-metric Cartesian multi-scale noise at `26 m–1.8 km`, forested slope retention up to `slope 0.62`, crisp `48 m` snow/frost transition rim, delayed haze past `4.8 km`, and `1024 × 1024` tangent-space normal relief; `no photo projection`).
+- **Versioned Backdrop `v4` Build (`assets/backdrop/prepare_backdrop_data.py` & `build_dhauladhar_backdrop.py --variant v4`):**
+  - Preserved exact `v3` placement (`(0, 0, 0)`), `±25 km` DEM relief, `r^0.55` radial UV seam collar, single-sided upward normals (`7,920` upward / `0` downward), `8,064` vertices / `15,840` triangles, `1` material (`Mat_Dhauladhar_Backdrop`), `0` collision shapes, and `0` alpha-cutout cost.
+  - Upgraded from `v3`'s UV-space blurred rock/snow + `normal_texture: null` to packed **`2048 × 2048` `dhauladhar_backdrop_albedo_v4.png`** (`4.8 MB`) + **`1024 × 1024` `dhauladhar_backdrop_normal_v4.png`** (`1.9 MB`), eliminating the near-gorge whiteout in `captures/latest.png` and sharpening rock ribs vs snow couloirs.
+  - Exported `assets/backdrop/triund_dhauladhar_backdrop_v4.blend` (`7.2 MB`), `assets/backdrop/triund_dhauladhar_backdrop_v4.glb` (`7.0 MB`, `+Y` up, metres `1:1`), `assets/backdrop/triund_dhauladhar_backdrop_v4.manifest.json`, `triund_dhauladhar_backdrop_v4_preview.png` (`1.2 MB`), and 4-quadrant comparison `assets/backdrop/triund_dhauladhar_backdrop_v3_vs_v4.png` (`1.6 MB`).
+- **Codex Integration Guidance & Limitations:**
+  - Update `runtime/sync_terrain.py` and `runtime/course.gd` preload path from `triund_dhauladhar_backdrop_v3.glb` to `assets/backdrop/triund_dhauladhar_backdrop_v4.glb` (`Camera3D.far >= 45000 m`, `0` collision shapes, unchanged `(0, 0, 0)` transform).
+  - **Limitations:** Macro snowline (`~3,940 m` + couloir concavity), frost rim, forest canopy stippling, and micro-normal strata remain procedural calibrations on `~60–120 m` DEM geometry rather than seasonal high-res satellite orthophotos.
+
+## 2027-01-02 15:45 IST — Codex integration of backdrop v4
+
+Integrated the backdrop and reviewed five graphical route viewpoints. All 20 checks passed. Measured 30-second samples from waypoints 90 and 135, with frame interval p95 of 21.48 and 14.80 ms. The waypoint 90 sample needs repetition.

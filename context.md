@@ -325,3 +325,11 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 15:38 IST — Codex
 - Integrated tree v3, reviewed the graphical view and added camera-control and trunk checks. All 20 checks passed. Assigned distant mountain surface review to Antigravity.
+
+## 2027-01-02 15:45 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Distant Dhauladhar surface review*: audited `captures/latest.png` (washed-out left gorge flank) and `v3` airbrushed snow transitions against Copernicus DEM (`Copernicus Data Policy`) and `CC BY-SA 4.0`/`CC BY 2.0`/`CC BY-SA 2.0` refs in [research/skyline.md](research/skyline.md) (Section 5).
+- Upgraded [prepare_backdrop_data.py](assets/backdrop/prepare_backdrop_data.py) & [build_dhauladhar_backdrop.py](assets/backdrop/build_dhauladhar_backdrop.py) (`--variant v4`) preserving exact `v3` `15,840`-tri mesh, bounds, `(0, 0, 0)` alignment, and `0`-collider single-material budget while adding world-metric Cartesian detail, dark forest flank retention (`slope 0.62`), sharp `48 m` snow/frost couloir edges, `2048×2048` [dhauladhar_backdrop_albedo_v4.png](assets/backdrop/dhauladhar_backdrop_albedo_v4.png), and `1024×1024` [dhauladhar_backdrop_normal_v4.png](assets/backdrop/dhauladhar_backdrop_normal_v4.png) into [triund_dhauladhar_backdrop_v4.glb](assets/backdrop/triund_dhauladhar_backdrop_v4.glb) (`7.0 MB`), verified in [triund_dhauladhar_backdrop_v3_vs_v4.png](assets/backdrop/triund_dhauladhar_backdrop_v3_vs_v4.png).
+- Logged Section 48 in `HANDOFF_STATUS.md` (`v1–v3`, `runtime/`, `core/` untouched); limitation: seasonal snowline & crag micro-normals are procedural calibrations rather than orthophotography; `course.gd` / `sync_terrain.py` preload swap (`v3 -> v4`) awaits Codex.
+
+## 2027-01-02 15:45 IST — Codex
+- Integrated backdrop v4 and reviewed five route viewpoints. All 20 checks passed. Profiled waypoints 90 and 135. Assigned slate boulder surfaces to Antigravity.

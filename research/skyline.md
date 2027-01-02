@@ -64,3 +64,21 @@ Visual inspection of `/private/tmp/pahadbound-route-review/waypoint_040.png` (ea
    - Applies radial-power UV allocation (`r^0.55` in `dhauladhar_backdrop_mesh_data_v3.json`, `~6.5×` higher texel density on `0.2–3 km` flanking spurs while keeping exact `v2` vertex positions & `15,840`-tri seam collar) paired with `2048 × 2048` `dhauladhar_backdrop_albedo_v3.png` in `triund_dhauladhar_backdrop_v3.glb`.
    - Replaces smooth `1 km` sine waves with multi-scale `fBm` ridge strata, **DEM concavity-guided couloir snow streaks** (channelizing snow inside high rocky gullies instead of smooth white caps), **dark conifer/oak canopy stippling** + **pale rock chute streaks** matching `Cloud toching THe Mountains.jpg`, and cleaner aerial haze starting past `4.2 km` so near/mid spurs read crisply without fading to pastel putty.
    - **Explicit Uncertainty:** Seasonal snowline (`> 3,980 m` modulated by couloir concavity), exact forest stipple patterns, and high-frequency scree streaks are procedural landscape calibrations rather than sub-metre orthophotography or seasonal field mapping.
+
+---
+
+## 5. `captures/latest.png` Surface Review & `v4` Rock/Snow Transition Upgrade (`triund_dhauladhar_backdrop_v4`)
+
+Follow-up review of `captures/latest.png` (active trail camera view looking across the steep left-hand flanking gorge at `0.15–3 km` and the distant Dhauladhar wall) against our attributed mountain reference archive (`Copernicus DEM GLO-30`, **Copernicus Data Policy**; `Cloud toching THe Mountains.jpg`, **CC BY-SA 4.0**; `After the overnight snowfall (22356836830).jpg` & `Triund (22356802630).jpg`, **CC BY 2.0**; `trail_8679784957.jpg` & `8680894554.jpg`, **CC BY-SA 2.0**):
+
+### A. Observed Mountain Forms vs. Inferred Surface Detail
+- **Observed (`captures/latest.png` mismatches vs. references):**
+  1. **Near/mid gorge slopes (`0.15–3 km`) over-exposed as pale scree:** In `v3`, `w_steep` started exposing bare light rock at `slope = 0.34`, turning steep forested flanks (`2,000–2,850 m` ASL) in `captures/latest.png` into bright pale-grey slopes (`c_rock_mid`/`c_scree_pale` + additive sky haze) whereas `Cloud toching THe Mountains.jpg` and `8679784957.jpg` show dark evergreen oak/conifer cover clinging steeply (`up to ~35°–40°`) up to `~3,050 m` cut only by narrow scree chutes.
+  2. **Smooth radial UV blobs & blurred rock-to-snow bands:** `v3`'s UV-space coarse value noise (`grid = 48`) stretched near the inner cutout (`r < 2 km`), and its `150 m` smooth elevation snow blend produced soft grey-to-white smeared caps instead of crisp **rock-ribbed arêtes (`> 4,200 m`) beside sharply bounded couloir snow ribbons** (`22356836830.jpg`).
+  3. **Lack of tangent-space micro-relief (`normal_texture: null`):** Smooth shading across `~120 m` radial mesh quads softened ridge facets under sunlight.
+- **Inferred Procedural Parameters (`Uncertainty`):**
+  - World-metric Cartesian multi-octave ridge/foliage noise (`55 m–1.5 km`), forest slope-retention cutoff (`slope > 0.62`), crisp couloir snow transition (`45 m` band modulated by DEM concavity & slope aspect), subtle rocky scree/frost rim, delayed horizon haze (`> 4.8 km`, max `0.56`), and `1024 × 1024` tangent-space normal relief (`dhauladhar_backdrop_normal_v4.png`) are landscape-scale procedural calibrations rather than seasonal aerial orthophotos (`no photo projection`).
+
+### B. `v4` Preserved Placement & MacBook Air Rendering Budget (`triund_dhauladhar_backdrop_v4.glb`)
+- **Geometry & Placement Preserved `1:1`:** Exact `v3` `8,064` vertices / `15,840` single-sided upward triangles (`r^0.55` radial UVs, `±25 km` bounds, `(0, 0, 0)` origin, `0` collision shapes).
+- **Textures (`0` alpha cutout):** `2048 × 2048` `dhauladhar_backdrop_albedo_v4.png` + `1024 × 1024` `dhauladhar_backdrop_normal_v4.png` packed into `1` matte `Mat_Dhauladhar_Backdrop_V4` material (`roughness = 0.94`).

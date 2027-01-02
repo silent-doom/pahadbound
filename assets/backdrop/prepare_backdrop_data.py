@@ -448,6 +448,9 @@ def build_radial_mesh_data(dem: Dict[str, object], variant: str = "v1") -> Dict[
 BACKDROP_DIR_DEFAULT = OUT_DIR
 ALBEDO_V3_PATH = OUT_DIR / "dhauladhar_backdrop_albedo_v3.png"
 MESH_DATA_V3_PATH = OUT_DIR / "dhauladhar_backdrop_mesh_data_v3.json"
+ALBEDO_V4_PATH = OUT_DIR / "dhauladhar_backdrop_albedo_v4.png"
+NORMAL_V4_PATH = OUT_DIR / "dhauladhar_backdrop_normal_v4.png"
+MESH_DATA_V4_PATH = OUT_DIR / "dhauladhar_backdrop_mesh_data_v4.json"
 RADIAL_UV_EXP = 0.55
 
 
@@ -622,10 +625,165 @@ def build_v3_radial_uv_mesh_and_albedo(dem: Dict[str, object], tex_size: int = 2
     return v3_data
 
 
+def _world_periodic_noise(gx: np.ndarray, gy: np.ndarray, wavelength_m: float, seed: int, res: int = 128) -> np.ndarray:
+    """Isotropic periodic 2D value noise evaluated directly in world metres (zero radial UV blur)."""
+    rng = np.random.default_rng(seed)
+    g = rng.random((res, res), dtype=np.float32)
+    fu = np.mod(gx / wavelength_m, 1.0) * res
+    fv = np.mod(gy / wavelength_m, 1.0) * res
+    x0 = np.floor(fu).astype(np.int32) % res
+    y0 = np.floor(fv).astype(np.int32) % res
+    x1 = (x0 + 1) % res
+    y1 = (y0 + 1) % res
+    dx = fu - np.floor(fu)
+    dy = fv - np.floor(fv)
+    dx = dx * dx * (3.0 - 2.0 * dx)
+    dy = dy * dy * (3.0 - 2.0 * dy)
+    return (
+        (1.0 - dy) * ((1.0 - dx) * g[y0, x0] + dx * g[y0, x1])
+        + dy * ((1.0 - dx) * g[y1, x0] + dx * g[y1, x1])
+    ).astype(np.float32)
+
+
+def build_v4_crisp_backdrop_data(dem: Dict[str, object], tex_size: int = 2048, normal_size: int = 1024) -> Dict[str, object]:
+    """Preserve exact v3 radial-UV mesh while upgrading world-metric forest, crisp rock/snow transitions, and 1024px normal."""
+    v3_mesh_path = OUT_DIR / "dhauladhar_backdrop_mesh_data_v3.json"
+    v3_data = json.loads(v3_mesh_path.read_text(encoding="utf-8"))
+    v4_data = dict(v3_data)
+    v4_data["variant"] = "v4"
+    MESH_DATA_V4_PATH.write_text(json.dumps(v4_data), encoding="utf-8")
+
+    span_r = OUTER_RADIUS_M + 500.0
+    us = np.linspace(0.0, 1.0, tex_size, dtype=np.float32)
+    vs = np.linspace(1.0, 0.0, tex_size, dtype=np.float32)
+    ug, vg = np.meshgrid(us, vs)
+    du = ug - 0.5
+    dv = vg - 0.5
+    s_rad = np.hypot(du, dv)
+    s_norm = np.clip(s_rad / 0.495, 0.0, 1.05)
+    r_world = span_r * np.power(s_norm, 1.0 / RADIAL_UV_EXP)
+    inv_s = np.where(s_rad > 1e-6, 1.0 / np.maximum(s_rad, 1e-6), 0.0)
+    gx = PATCH_CENTER_X + r_world * du * inv_s
+    gy = PATCH_CENTER_Y + r_world * dv * inv_s
+
+    z_local = sample_combined_elevation_local(dem, gx, gy)
+    z_asl = z_local + Z0_ASL
+    eps = 60.0
+    zx_p = sample_combined_elevation_local(dem, gx + eps, gy)
+    zx_m = sample_combined_elevation_local(dem, gx - eps, gy)
+    zy_p = sample_combined_elevation_local(dem, gx, gy + eps)
+    zy_m = sample_combined_elevation_local(dem, gx, gy - eps)
+    dz_dx = (zx_p - zx_m) / (2.0 * eps)
+    dz_dy = (zy_p - zy_m) / (2.0 * eps)
+    slope = np.hypot(dz_dx, dz_dy)
+
+    eps_c = 220.0
+    z_avg = 0.25 * (
+        sample_combined_elevation_local(dem, gx + eps_c, gy)
+        + sample_combined_elevation_local(dem, gx - eps_c, gy)
+        + sample_combined_elevation_local(dem, gx, gy + eps_c)
+        + sample_combined_elevation_local(dem, gx, gy - eps_c)
+    )
+    concavity = np.clip((z_avg - z_local) / 38.0, -1.0, 1.0)
+    dist = r_world
+
+    # Isotropic world-metric noise bands (sharp at 150 m near trail AND out to 25 km peaks)
+    n_ridge = _world_periodic_noise(gx, gy, 1800.0, seed=503)
+    n_spur = _world_periodic_noise(gx, gy, 620.0, seed=509)
+    n_crag = _world_periodic_noise(gx, gy, 210.0, seed=521)
+    n_fine = _world_periodic_noise(gx, gy, 72.0, seed=541)
+    n_tree = _world_periodic_noise(gx, gy, 26.0, seed=557)
+    fbm_rock = 0.30 * n_ridge + 0.30 * n_spur + 0.26 * n_crag + 0.14 * n_fine
+
+    ang = math.radians(122.0)
+    wx_n = (gx - PATCH_CENTER_X) / 950.0
+    wy_n = (gy - PATCH_CENTER_Y) / 950.0
+    u_r = wx_n * math.cos(ang) + wy_n * math.sin(ang)
+    v_r = -wx_n * math.sin(ang) + wy_n * math.cos(ang)
+    striation = 0.5 + 0.5 * np.sin((u_r * 7.2 + v_r * 1.5 + n_crag * 2.8 + n_spur * 1.8) * math.tau * 0.42)
+
+    # Restrained Dhauladhar linear RGB palette grounded in Cloud_toching_THe_Mountains.jpg & 22356836830.jpg
+    c_valley = np.array([0.078, 0.098, 0.060], dtype=np.float32)
+    c_forest_dark = np.array([0.025, 0.042, 0.020], dtype=np.float32)
+    c_forest_crown = np.array([0.062, 0.084, 0.038], dtype=np.float32)
+    c_meadow_olive = np.array([0.092, 0.106, 0.056], dtype=np.float32)
+    c_meadow_straw = np.array([0.148, 0.138, 0.078], dtype=np.float32)
+    c_rock_shadow = np.array([0.048, 0.052, 0.060], dtype=np.float32)
+    c_rock_mid = np.array([0.118, 0.124, 0.134], dtype=np.float32)
+    c_scree_pale = np.array([0.205, 0.200, 0.190], dtype=np.float32)
+    c_frost_rim = np.array([0.240, 0.258, 0.285], dtype=np.float32)
+    c_snow = np.array([0.680, 0.715, 0.760], dtype=np.float32)
+    sky_lin = np.power(np.array([0.57, 0.72, 0.88], dtype=np.float32), 2.2)
+
+    w_forest = np.clip((z_asl - 1350.0) / 550.0, 0.0, 1.0)
+    w_meadow = np.clip((z_asl - 2620.0) / 360.0, 0.0, 1.0) * np.clip((3400.0 - z_asl) / 420.0, 0.0, 1.0)
+    w_alpine = np.clip((z_asl - 3060.0) / 380.0, 0.0, 1.0)
+
+    canopy_mix = np.clip((0.50 * n_tree + 0.32 * n_fine + 0.18 * n_crag - 0.14) * 1.45, 0.0, 1.0)
+    forest_col = c_forest_dark * (1.0 - canopy_mix[..., None]) + c_forest_crown * canopy_mix[..., None]
+    meadow_mix = np.clip((0.50 * n_crag + 0.30 * n_fine + 0.20 * n_tree - 0.14) * 1.4, 0.0, 1.0)
+    meadow_col = c_meadow_olive * (1.0 - meadow_mix[..., None]) + c_meadow_straw * meadow_mix[..., None]
+
+    meadow_veg_w = w_meadow * np.clip((0.76 - 0.35 * n_spur - 0.22 * slope), 0.0, 1.0)
+    rgb = c_valley * (1.0 - w_forest[..., None]) + forest_col * w_forest[..., None]
+    rgb = rgb * (1.0 - 0.62 * meadow_veg_w[..., None]) + meadow_col * (0.62 * meadow_veg_w[..., None])
+
+    # Keep oak/fir forest clinging up to ~32 deg (slope 0.62) so nearby gorge walls do NOT bleach bare grey!
+    w_steep = np.clip((slope - 0.62) / 0.34, 0.0, 1.0)
+    chute_exposure = np.clip(w_steep * (0.45 + 0.55 * fbm_rock) + 0.42 * np.maximum(0.0, concavity) * w_steep, 0.0, 1.0)
+    w_rock = np.maximum(w_alpine * np.clip(0.62 + 0.48 * fbm_rock, 0.0, 1.0), chute_exposure * 0.90)
+
+    scree_w = np.clip((0.52 * striation + 0.48 * n_fine + 0.32 * concavity - 0.36) * 1.65, 0.0, 1.0)
+    shadow_w = np.clip((0.46 * (1.0 - fbm_rock) + 0.42 * np.maximum(0.0, -concavity) + 0.24 * w_steep - 0.22) * 1.45, 0.0, 1.0)
+    rock_col = c_rock_mid * (1.0 - 0.72 * shadow_w[..., None]) + c_rock_shadow * (0.72 * shadow_w[..., None])
+    rock_col = rock_col * (1.0 - 0.55 * scree_w[..., None]) + c_scree_pale * (0.55 * scree_w[..., None])
+    rgb = rgb * (1.0 - w_rock[..., None]) + rock_col * w_rock[..., None]
+
+    # Sharp couloir-channeled snow vs bare granite arête transition (48 m transition, crisp frost rim)
+    north_bias = np.clip(dz_dy * -0.35, -0.15, 0.22)
+    couloir_boost = 340.0 * np.maximum(0.0, concavity) - 220.0 * np.maximum(0.0, -concavity)
+    snow_thresh = 3940.0 - 220.0 * north_bias - couloir_boost + 180.0 * (0.5 - fbm_rock)
+    w_snow_elev = np.clip((z_asl - snow_thresh) / 48.0, 0.0, 1.0)
+    w_snow_slope = np.clip((0.92 - slope) / 0.22, 0.0, 1.0)
+    w_snow_rib = np.clip((0.50 + 0.62 * (0.55 * n_crag + 0.45 * striation) + 0.48 * concavity - 0.14) * 1.5, 0.0, 1.0)
+    snow_raw = np.clip(w_snow_elev * w_snow_slope * w_snow_rib * 1.25, 0.0, 1.0)
+    w_snow = snow_raw * snow_raw * (3.0 - 2.0 * snow_raw)
+    frost_band = np.clip(4.0 * w_snow * (1.0 - w_snow), 0.0, 1.0) * 0.45
+    rgb = rgb * (1.0 - frost_band[..., None]) + c_frost_rim * frost_band[..., None]
+    rgb = rgb * (1.0 - w_snow[..., None]) + c_snow * w_snow[..., None]
+
+    # Crisp micro-contrast modulation
+    rgb = np.clip(rgb * (0.85 + 0.30 * (0.55 * n_fine + 0.45 * n_tree)[..., None]), 0.012, 0.88)
+
+    # Delayed atmospheric haze (clean below 4.8 km so near flanks retain depth under directional sunlight)
+    haze = 0.50 * np.clip((dist - 4800.0) / 20200.0, 0.0, 1.0) ** 1.15
+    valley_haze = 0.22 * np.clip((1500.0 - z_asl) / 950.0, 0.0, 1.0) * np.clip((dist - 2400.0) / 4500.0, 0.0, 1.0)
+    total_haze = np.clip(haze + valley_haze * (1.0 - haze), 0.0, 0.56)
+    rgb = rgb * (1.0 - total_haze[..., None]) + sky_lin * total_haze[..., None]
+
+    srgb = np.clip(np.power(rgb, 1.0 / 2.2) * 255.0, 0.0, 255.0).astype(np.uint8)
+    Image.fromarray(srgb, mode="RGB").save(ALBEDO_V4_PATH, optimize=True)
+
+    # Generate matching 1024x1024 tangent-space crag/foliage normal map aligned directly with UVMap
+    h_tex = np.clip(0.36 * fbm_rock + 0.24 * striation + 0.22 * n_fine + 0.18 * (n_tree * (1.0 - w_rock)), 0.0, 1.0)
+    h_norm = np.asarray(
+        Image.fromarray((h_tex * 255.0).astype(np.uint8), mode="L").resize((normal_size, normal_size), Image.Resampling.BILINEAR),
+        dtype=np.float32,
+    ) / 255.0
+    dh_du = (np.roll(h_norm, -1, axis=1) - np.roll(h_norm, 1, axis=1)) * 0.5 * 3.2
+    dh_dv = (np.roll(h_norm, 1, axis=0) - np.roll(h_norm, -1, axis=0)) * 0.5 * 3.2
+    nx, ny = -dh_du, -dh_dv
+    nz = np.ones_like(h_norm, dtype=np.float32)
+    inv_l = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz)
+    norm_u8 = np.clip((np.stack([nx * inv_l, ny * inv_l, nz * inv_l], axis=-1) * 0.5 + 0.5) * 255.0, 0.0, 255.0).astype(np.uint8)
+    Image.fromarray(norm_u8, mode="RGB").save(NORMAL_V4_PATH, optimize=True)
+    return v4_data
+
+
 def main() -> None:
     import argparse, sys
     parser = argparse.ArgumentParser()
-    parser.add_argument("--variant", choices=("v1", "v2", "v3"), default="v1")
+    parser.add_argument("--variant", choices=("v1", "v2", "v3", "v4"), default="v1")
     args = parser.parse_args(sys.argv[1:])
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -637,6 +795,11 @@ def main() -> None:
     if args.variant == "v3":
         v3_data = build_v3_radial_uv_mesh_and_albedo(dem, tex_size=2048)
         print("Generated v3:", ALBEDO_V3_PATH.name, ALBEDO_V3_PATH.stat().st_size, "bytes; verts/tris:", v3_data["vertex_count"], v3_data["triangle_count"])
+        return
+
+    if args.variant == "v4":
+        v4_data = build_v4_crisp_backdrop_data(dem, tex_size=2048, normal_size=1024)
+        print("Generated v4:", ALBEDO_V4_PATH.name, ALBEDO_V4_PATH.stat().st_size, "bytes,", NORMAL_V4_PATH.name, NORMAL_V4_PATH.stat().st_size, "bytes")
         return
 
     if args.variant == "v1" or not ALBEDO_PATH.exists():

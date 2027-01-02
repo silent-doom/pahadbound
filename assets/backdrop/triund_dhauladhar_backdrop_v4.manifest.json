@@ -1,0 +1,104 @@
+{
+  "asset_name": "Triund Distant Dhauladhar & Kangra Valley Backdrop (v4)",
+  "variant": "v4",
+  "unit": "metres",
+  "scale_metres_per_unit": 1.0,
+  "local_origin_alignment": {
+    "place_at_world_origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "reference_lat_lon_asl": [
+      32.2622609,
+      76.3531713,
+      2795.52
+    ],
+    "playable_patch_cutout_blender_m": {
+      "x_range": [
+        -35.0,
+        155.0
+      ],
+      "y_range": [
+        -125.0,
+        65.0
+      ],
+      "note": "Inner collar tucked cleanly beneath playable patch [-40, 160] x [-130, 70]: ring0 at r=95 m (edge-2.2 m), ring1 at r=100 m (edge-0.35 m), blending smoothly into Copernicus DEM by r=440 m."
+    }
+  },
+  "bounds_blender_z_up_m": {
+    "min": [
+      -24940.0,
+      -25030.0,
+      -2261.99
+    ],
+    "max": [
+      25060.0,
+      24970.0,
+      2011.3
+    ]
+  },
+  "bounds_gltf_y_up_m": {
+    "min": [
+      -24940.0,
+      -2261.99,
+      -24970.0
+    ],
+    "max": [
+      25060.0,
+      2011.3,
+      25030.0
+    ]
+  },
+  "mesh_stats": {
+    "object_name": "Triund_Dhauladhar_Backdrop",
+    "vertex_count": 8064,
+    "quad_count": 7920,
+    "triangle_count": 15840,
+    "n_rad": 56,
+    "n_ang": 144,
+    "upward_normal_quads": 7920,
+    "downward_normal_quads": 0
+  },
+  "rendering_budget": {
+    "instance_count": 1,
+    "total_triangles": 15840,
+    "materials": 1,
+    "alpha_cutout_required": false,
+    "collision_shapes": 0,
+    "albedo_resolution_px": [
+      2048,
+      2048
+    ],
+    "normal_resolution_px": [
+      1024,
+      1024
+    ]
+  },
+  "materials": [
+    {
+      "name": "Mat_Dhauladhar_Backdrop",
+      "albedo_texture": "assets/backdrop/dhauladhar_backdrop_albedo_v4.png",
+      "normal_texture": "assets/backdrop/dhauladhar_backdrop_normal_v4.png",
+      "roughness": 0.94,
+      "specular": 0.08,
+      "single_sided_backface_culled": true,
+      "collision": "none (visual backdrop only)"
+    }
+  ],
+  "files": {
+    "blend_file": "assets/backdrop/triund_dhauladhar_backdrop_v4.blend",
+    "glb_file": "assets/backdrop/triund_dhauladhar_backdrop_v4.glb",
+    "albedo_texture": "assets/backdrop/dhauladhar_backdrop_albedo_v4.png",
+    "normal_texture": "assets/backdrop/dhauladhar_backdrop_normal_v4.png",
+    "preview_image": "assets/backdrop/triund_dhauladhar_backdrop_v4_preview.png",
+    "comparison_image": "assets/backdrop/triund_dhauladhar_backdrop_v3_vs_v4.png",
+    "mesh_data": "assets/backdrop/dhauladhar_backdrop_mesh_data_v4.json",
+    "dem_source": "research/data/copernicus_glo30_dhauladhar_backdrop.json"
+  },
+  "godot_integration_notes": {
+    "camera_far_clip_m": "Raise Camera3D.far from default 4000 m to >= 45000 m so 7-25 km peaks render without clipping.",
+    "placement": "Instantiate triund_dhauladhar_backdrop_v4.glb at (0, 0, 0) without creating collision shapes.",
+    "atmosphere": "Optional exponential distance fog matching Color(0.57, 0.72, 0.88) complements the baked horizon haze."
+  }
+}

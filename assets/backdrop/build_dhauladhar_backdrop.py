@@ -29,9 +29,12 @@ BACKDROP_DIR = REPO_ROOT / "assets" / "backdrop"
 ALBEDO_PATH = BACKDROP_DIR / "dhauladhar_backdrop_albedo.png"
 ALBEDO_V3_PATH = BACKDROP_DIR / "dhauladhar_backdrop_albedo_v3.png"
 NORMAL_V3_PATH = BACKDROP_DIR / "dhauladhar_backdrop_normal_v3.png"
+ALBEDO_V4_PATH = BACKDROP_DIR / "dhauladhar_backdrop_albedo_v4.png"
+NORMAL_V4_PATH = BACKDROP_DIR / "dhauladhar_backdrop_normal_v4.png"
 TERRAIN_DATA_PATH = REPO_ROOT / "assets" / "terrain" / "triund_mesh_data.json"
 COMPARISON_PATH = BACKDROP_DIR / "triund_dhauladhar_backdrop_v1_vs_v2.png"
 COMPARISON_V3_PATH = BACKDROP_DIR / "triund_dhauladhar_backdrop_v2_vs_v3.png"
+COMPARISON_V4_PATH = BACKDROP_DIR / "triund_dhauladhar_backdrop_v3_vs_v4.png"
 
 
 def parse_args() -> argparse.Namespace:
@@ -39,9 +42,9 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build Dhauladhar mountain backdrop in Blender.")
     parser.add_argument(
         "--variant",
-        choices=("v1", "v2", "v3"),
+        choices=("v1", "v2", "v3", "v4"),
         default="v1",
-        help="Backdrop revision: 'v1', 'v2' (fixed winding/seam), or 'v3' (high-detail couloir/forest texture + normal).",
+        help="Backdrop revision: 'v1', 'v2', 'v3', or 'v4' (world-metric forest, crisp rock/snow & 1024px normal).",
     )
     return parser.parse_args(argv)
 
@@ -56,6 +59,16 @@ def variant_paths(variant: str) -> Dict[str, Path]:
             "preview": BACKDROP_DIR / "triund_dhauladhar_backdrop_preview.png",
             "albedo": ALBEDO_PATH,
             "normal": None,
+        }
+    if variant == "v4":
+        return {
+            "mesh_data": BACKDROP_DIR / "dhauladhar_backdrop_mesh_data_v4.json",
+            "blend": BACKDROP_DIR / "triund_dhauladhar_backdrop_v4.blend",
+            "glb": BACKDROP_DIR / "triund_dhauladhar_backdrop_v4.glb",
+            "manifest": BACKDROP_DIR / "triund_dhauladhar_backdrop_v4.manifest.json",
+            "preview": BACKDROP_DIR / "triund_dhauladhar_backdrop_v4_preview.png",
+            "albedo": ALBEDO_V4_PATH,
+            "normal": NORMAL_V4_PATH,
         }
     if variant == "v3":
         return {
@@ -468,6 +481,68 @@ def render_v2_vs_v3_detail_comparison(
     tmp_v3.unlink(missing_ok=True)
 
 
+def render_v3_vs_v4_detail_comparison(
+    backdrop_coll: bpy.types.Collection,
+    backdrop_v4_obj: bpy.types.Object,
+) -> None:
+    """Render 4-viewpoint comparison: NNE Dhauladhar rock/snow wall + SSW gorge flank (v3 top vs v4 bottom)."""
+    scene = bpy.context.scene
+    cam_obj = bpy.data.objects["Preview_Viewpoint_Cam"]
+    scene.render.resolution_x = 1440
+    scene.render.resolution_y = 460
+    cam_obj.data.lens = 26.0
+
+    # View A (left): NNE high Dhauladhar rock/snow ridges; View B (right): left-gorge near/mid flank matching latest.png
+    views = [
+        (Vector((88.55, 42.42, 68.0)), Vector((1200.0, 950.0, 210.0))),
+        (Vector((45.0, -35.0, 38.0)), Vector((-680.0, 520.0, -140.0))),
+    ]
+
+    def _render_pair(prefix: str) -> np.ndarray:
+        strips = []
+        scene.render.resolution_x = 720
+        for idx, (eye, tgt) in enumerate(views):
+            cam_obj.location = eye
+            cam_obj.rotation_euler = (tgt - eye).to_track_quat("-Z", "Y").to_euler()
+            tmp_p = BACKDROP_DIR / f"_tmp_{prefix}_{idx}.png"
+            scene.render.filepath = str(tmp_p)
+            bpy.ops.render.render(write_still=True)
+            im = bpy.data.images.load(str(tmp_p))
+            arr = np.array(im.pixels[:], dtype=np.float32).reshape((im.size[1], im.size[0], 4))
+            strips.append(arr)
+            bpy.data.images.remove(im)
+            tmp_p.unlink(missing_ok=True)
+        vdiv = np.ones((strips[0].shape[0], 4, 4), dtype=np.float32) * 0.90
+        vdiv[:, :, 3] = 1.0
+        return np.concatenate([strips[0], vdiv, strips[1]], axis=1)
+
+    _apply_preview_backface_culling(backdrop_v4_obj)
+    row_v4 = _render_pair("v4")
+
+    bpy.data.objects.remove(backdrop_v4_obj, do_unlink=True)
+    v3_mesh_data = json.loads((BACKDROP_DIR / "dhauladhar_backdrop_mesh_data_v3.json").read_text(encoding="utf-8"))
+    v3_obj = build_backdrop_object(
+        v3_mesh_data,
+        backdrop_coll,
+        albedo_path=ALBEDO_V3_PATH,
+        normal_path=None,
+        single_sided=True,
+        assert_upward_normals=True,
+    )
+    _apply_preview_backface_culling(v3_obj)
+    row_v3 = _render_pair("v3")
+
+    hdiv = np.ones((4, row_v4.shape[1], 4), dtype=np.float32) * 0.90
+    hdiv[:, :, 3] = 1.0
+    combined = np.concatenate([row_v4, hdiv, row_v3], axis=0)
+    out_img = bpy.data.images.new(name="Detail_V3_vs_V4", width=combined.shape[1], height=combined.shape[0], alpha=True)
+    out_img.pixels[:] = combined.ravel().tolist()
+    out_img.filepath_raw = str(COMPARISON_V4_PATH)
+    out_img.file_format = "PNG"
+    out_img.save()
+    bpy.data.images.remove(out_img)
+
+
 def main() -> None:
     args = parse_args()
     paths = variant_paths(args.variant)
@@ -487,7 +562,7 @@ def main() -> None:
             if space.type == "VIEW_3D":
                 space.clip_end = 50000.0
 
-    is_single_sided = args.variant in ("v2", "v3")
+    is_single_sided = args.variant in ("v2", "v3", "v4")
     backdrop_obj = build_backdrop_object(
         mesh_data,
         backdrop_coll,
@@ -520,6 +595,8 @@ def main() -> None:
         render_v1_vs_v2_seam_comparison(backdrop_coll, backdrop_obj)
     elif args.variant == "v3":
         render_v2_vs_v3_detail_comparison(backdrop_coll, backdrop_obj, mesh_data)
+    elif args.variant == "v4":
+        render_v3_vs_v4_detail_comparison(backdrop_coll, backdrop_obj)
 
     b_min = mesh_data["bounds_blender_z_up_m"]["min"]
     b_max = mesh_data["bounds_blender_z_up_m"]["max"]
@@ -529,7 +606,7 @@ def main() -> None:
 
     cutout_note = (
         "Inner collar tucked cleanly beneath playable patch [-40, 160] x [-130, 70]: ring0 at r=95 m (edge-2.2 m), ring1 at r=100 m (edge-0.35 m), blending smoothly into Copernicus DEM by r=440 m."
-        if args.variant in ("v2", "v3")
+        if args.variant in ("v2", "v3", "v4")
         else "Strictly outside the 200x200 m playable patch [-40, 160] x [-130, 70] with -3.8 m inner rim dip."
     )
     manifest = {
@@ -541,8 +618,8 @@ def main() -> None:
             "place_at_world_origin": [0.0, 0.0, 0.0],
             "reference_lat_lon_asl": [32.2622609, 76.3531713, 2795.52],
             "playable_patch_cutout_blender_m": {
-                "x_range": [-35.0, 155.0] if args.variant in ("v2", "v3") else [-44.0, 164.0],
-                "y_range": [-125.0, 65.0] if args.variant in ("v2", "v3") else [-134.0, 74.0],
+                "x_range": [-35.0, 155.0] if args.variant in ("v2", "v3", "v4") else [-44.0, 164.0],
+                "y_range": [-125.0, 65.0] if args.variant in ("v2", "v3", "v4") else [-134.0, 74.0],
                 "note": cutout_note,
             },
         },
@@ -564,8 +641,8 @@ def main() -> None:
             "materials": 1,
             "alpha_cutout_required": False,
             "collision_shapes": 0,
-            "albedo_resolution_px": [2048, 2048] if args.variant == "v3" else [1024, 1024],
-            "normal_resolution_px": None,
+            "albedo_resolution_px": [2048, 2048] if args.variant in ("v3", "v4") else [1024, 1024],
+            "normal_resolution_px": [1024, 1024] if args.variant == "v4" else None,
         },
         "materials": [
             {
@@ -574,7 +651,7 @@ def main() -> None:
                 "normal_texture": str(paths["normal"].relative_to(REPO_ROOT)) if paths["normal"] is not None else None,
                 "roughness": 0.94,
                 "specular": 0.08,
-                "single_sided_backface_culled": args.variant in ("v2", "v3"),
+                "single_sided_backface_culled": args.variant in ("v2", "v3", "v4"),
                 "collision": "none (visual backdrop only)",
             }
         ],
@@ -585,9 +662,13 @@ def main() -> None:
             "normal_texture": str(paths["normal"].relative_to(REPO_ROOT)) if paths["normal"] is not None else None,
             "preview_image": str(paths["preview"].relative_to(REPO_ROOT)),
             "comparison_image": (
-                str(COMPARISON_V3_PATH.relative_to(REPO_ROOT))
-                if args.variant == "v3"
-                else (str(COMPARISON_PATH.relative_to(REPO_ROOT)) if args.variant == "v2" else None)
+                str(COMPARISON_V4_PATH.relative_to(REPO_ROOT))
+                if args.variant == "v4"
+                else (
+                    str(COMPARISON_V3_PATH.relative_to(REPO_ROOT))
+                    if args.variant == "v3"
+                    else (str(COMPARISON_PATH.relative_to(REPO_ROOT)) if args.variant == "v2" else None)
+                )
             ),
             "mesh_data": str(paths["mesh_data"].relative_to(REPO_ROOT)),
             "dem_source": "research/data/copernicus_glo30_dhauladhar_backdrop.json",
