@@ -1,5 +1,6 @@
 extends Node3D
 
+const CameraCollision = preload("res://camera_collision.gd")
 const Effort = preload("res://effort_model.gd")
 const Backdrop = preload("res://terrain/triund_dhauladhar_backdrop_v2.glb")
 const Visual = preload("res://terrain/triund_ridge_terrain.glb")
@@ -216,14 +217,11 @@ func _physics_process(dt: float) -> void:
 	var offset := Vector3(0, sin(camera_pitch), cos(camera_pitch)) * camera_distance
 	offset = offset.rotated(Vector3.UP, camera_yaw)
 	var desired := focus + offset
-	var ray := PhysicsRayQueryParameters3D.create(focus, desired)
-	ray.exclude = [player.get_rid()]
-	var obstruction := get_world_3d().direct_space_state.intersect_ray(ray)
-	if not obstruction.is_empty():
-		var hit_position: Vector3 = obstruction["position"]
-		desired = hit_position + (focus - hit_position).normalized() * 0.15
+	desired = CameraCollision.resolve(get_world_3d().direct_space_state, focus, desired, player.get_rid())
 	camera.global_position = desired
-	camera.look_at(focus)
+	if desired.distance_squared_to(focus) > 0.000001:
+		camera.look_at(focus)
+
 	var pole_label := "OFF"
 	if use_poles:
 		var plant_l := "L*" if hiker.is_pole_planted("L") else "L-"

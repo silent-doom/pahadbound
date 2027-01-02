@@ -1,5 +1,18 @@
 # Codex integration status
 
+## Active assignments
+
+1. **Foot contact validation** — Add a reproducible test that measures sole clearance and stance drift across level, uphill and stepped surfaces. Document tolerances and any failures. Improve the runtime only where measurements justify it.
+2. **Traversal performance** — Measure physics and rendering frame times on the MacBook Air during a representative Triund traversal. Record hardware, settings, sample size and frame-time percentiles. Reduce the largest measured bottleneck if needed.
+3. **Course acceptance** — Exercise ascent, descent, cross-slope walking, load, rest and pole toggles together. Record limitations and regressions in the existing status files.
+
+Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## Completed camera clearance pass
+
+Replaced the camera center ray with a swept sphere and clearance margin. The isolated camera collision test checks obstruction, clear paths, excluded bodies and zero motion. The sphere sweep assumes the focus starts outside obstacles. Visual review remains useful for tight corners.
+
+
 ## Implemented
 
 - Replaced the analytic course with the Triund visual export and static collision built from the collision export.
