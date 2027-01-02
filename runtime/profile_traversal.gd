@@ -50,16 +50,41 @@ func run_profile() -> void:
 	for i in range(WARMUP_FRAMES):
 		await process_frame
 	print("Profile: warmup complete")
-	key_forward(true)
-	var previous := Time.get_ticks_usec()
-	var start_position: Vector3 = course.player.global_position
-	var route_mode := OS.get_cmdline_user_args().has("--route")
+	var args := OS.get_cmdline_user_args()
+	var route_mode := args.has("--route")
+	var start_waypoint := 0
+	for arg in args:
+		if arg.begins_with("--start-waypoint="):
+			start_waypoint = int(arg.trim_prefix("--start-waypoint="))
+			route_mode = true
 	var points: Array = []
 	if route_mode:
 		var data = JSON.parse_string(FileAccess.get_file_as_string("res://terrain/trail_points.json"))
 		for point in data:
 			points.append(Vector3(float(point[0]), 0.0, float(point[1])))
-	var waypoint := 1
+	if start_waypoint < 0 or (route_mode and start_waypoint >= points.size() - 1):
+		push_error("Start waypoint is outside the route.")
+		quit(1)
+		return
+	if start_waypoint > 0:
+		var p: Vector3 = points[start_waypoint]
+		var hit: Dictionary = course.get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(p + Vector3.UP * 150.0, p + Vector3.DOWN * 150.0)
+		)
+		if hit.is_empty():
+			push_error("Start waypoint has no ground.")
+			quit(1)
+			return
+		course.player.global_position = hit.position + Vector3.UP * 0.04
+		course.player.velocity = Vector3.ZERO
+		course.horizontal_velocity = Vector3.ZERO
+		for i in range(30):
+			await physics_frame
+	var waypoint := start_waypoint + 1
+	key_forward(true)
+	var previous := Time.get_ticks_usec()
+	var start_position: Vector3 = course.player.global_position
+	var start_distance: float = course.distance
 	var sample_start := Time.get_ticks_usec()
 	var duration := ROUTE_SECONDS if route_mode else SAMPLE_SECONDS
 	while float(Time.get_ticks_usec() - sample_start) < duration * 1000000.0:
@@ -86,14 +111,17 @@ func run_profile() -> void:
 		"vsync": DisplayServer.window_get_vsync_mode(),
 		"frames": frame_ms.size(),
 		"distance_m": snappedf(start_position.distance_to(course.player.global_position), 0.01),
-		"route_distance_m": snappedf(course.distance, 0.01),
+		"route_distance_m": snappedf(course.distance - start_distance, 0.01),
 		"route_mode": route_mode,
+		"start_waypoint": start_waypoint,
 		"waypoint": waypoint if route_mode else 0,
 		"frame_interval_ms": stats(frame_ms),
 		"physics_monitor_ms": stats(physics_ms),
 		"notes": "Process-frame interval includes rendering, synchronization and scheduling. Physics monitor is Godot's reported last physics process time, sampled per process frame."
 	}
 	var report_name := "traversal_route_profile.json" if route_mode else "traversal_profile.json"
+	if start_waypoint > 0:
+		report_name = "traversal_waypoint_%03d_profile.json" % start_waypoint
 	var path := ProjectSettings.globalize_path("res://").path_join("../research").path_join(report_name).simplify_path()
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:

@@ -236,3 +236,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 14:06 IST — Codex
 - Integrated layered slate outcrops with collision and verified the full route. Added multi-waypoint graphical review; open meadow surfaces remain too smooth. Assigned a photo-guided turf study to Antigravity.
+
+## 2027-01-02 14:13 IST — Codex
+- Added waypoint-start graphical profiling and measured two additional trail sections. Frame times varied between runs; repeat profiling at waypoint 135 remains queued.
