@@ -11,6 +11,7 @@ var guard_activations := 0
 var max_guard_change := 0.0
 var max_guard_rise := 0.0
 var max_guard_fall := 0.0
+var max_guard_rise_event := {}
 var _previous_guard := {"L": 0.0, "R": 0.0}
 # World-space ankle anchors for the middle of each stance.
 var _stance_anchors := {}
@@ -63,7 +64,12 @@ func _process_modification_with_delta(_delta: float) -> void:
 			guard_activations += 1
 		var change := lift - float(_previous_guard[side])
 		max_guard_change = maxf(max_guard_change, absf(change))
-		max_guard_rise = maxf(max_guard_rise, change)
+		if change > max_guard_rise:
+			max_guard_rise = change
+			var pos := sk.global_position
+			max_guard_rise_event = {"side": side, "phase": snappedf(phase, 0.001),
+				"position": [snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01)],
+				"previous_m": snappedf(float(_previous_guard[side]), 0.001), "lift_m": snappedf(lift, 0.001)}
 		max_guard_fall = maxf(max_guard_fall, -change)
 		_previous_guard[side] = lift
 

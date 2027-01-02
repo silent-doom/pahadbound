@@ -7,6 +7,10 @@
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
+## 2027-01-02 16:10 IST — Sole guard event context
+
+The latest waypoint 135 sample recorded a 64 mm right-foot guard rise from zero at gait phase 0.825 near world position (108.3, 31.98, 22.35). The measurement is a correction amount per modifier update. It does not establish the rendered foot displacement. Added event context to the profile for investigation. No clearance behavior changed. All 25 checks passed.
+
 ## 2027-01-02 16:09 IST — Later-route turf profile
 
 Two 30-second graphical waypoint 135 samples on M4 at 1280×720, GL Compatibility and VSync on recorded frame interval p95 of 14.97 and 14.56 ms. Physics monitor p95 was 0.75 and 0.69 ms. These samples do not isolate turf cost.

@@ -367,3 +367,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 16:09 IST — Codex
 - Profiled the new turf at waypoint 135 twice. Added sole-guard rise/fall reporting. Frame interval p95 was 14.97 and 14.56 ms.
+
+## 2027-01-02 16:10 IST — Codex
+- Added sole-guard rise event context to route profiling. The waypoint 135 sample recorded a 64 mm correction rise. All 25 checks passed.
