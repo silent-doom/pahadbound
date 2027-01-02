@@ -16,7 +16,12 @@ func run_test() -> void:
 	event.physical_keycode = KEY_W
 	event.pressed = true
 	Input.parse_input_event(event)
-	for i in range(1200):
+	var full := OS.get_cmdline_user_args().has("--full")
+	var max_frames := 60000 if full else 1200
+	var last_progress := 0.0
+	var stalled_frames := 0
+	var completed := false
+	for i in range(max_frames):
 		var pos: Vector3 = course.player.global_position
 		pos.y = 0.0
 		while waypoint < points.size() - 1:
@@ -28,11 +33,28 @@ func run_test() -> void:
 		var direction := (target - pos).normalized()
 		course.camera_yaw = atan2(-direction.x, -direction.z)
 		await physics_frame
+		if full:
+			if waypoint == points.size() - 1 and pos.distance_to(target) < 1.2:
+				completed = true
+				break
+			if course.distance - last_progress > 0.1:
+				last_progress = course.distance
+				stalled_frames = 0
+			else:
+				stalled_frames += 1
+			if stalled_frames > 300:
+				print("Trail stalled at waypoint ", waypoint, " position=", course.player.global_position,
+					" target=", target, " velocity=", course.player.velocity, " grade=", course.last_grade,
+					" fatigue=", course.fatigue, " key_w=", Input.is_physical_key_pressed(KEY_W))
+				for hit_index in range(course.player.get_slide_collision_count()):
+					var hit: KinematicCollision3D = course.player.get_slide_collision(hit_index)
+					print("  collider=", hit.get_collider().get_path(), " normal=", hit.get_normal())
+				break
 	event = InputEventKey.new()
 	event.keycode = KEY_W
 	event.physical_keycode = KEY_W
 	event.pressed = false
 	Input.parse_input_event(event)
-	var passed: bool = waypoint >= 10 and course.distance > 10.0
+	var passed: bool = completed if full else waypoint >= 10 and course.distance > 10.0
 	print("Trail follow passed: ", passed, " | waypoint=", waypoint, " distance=", snappedf(course.distance, 0.01))
 	quit(0 if passed else 1)

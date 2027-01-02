@@ -3,8 +3,7 @@
 ## Active assignments
 
 1. **Scenery visual review** — Review the next Antigravity foliage refinement and verify it in the course. Keep vegetation within the measured rendering budget.
-2. **Step-edge foot contact** — Investigate the remaining ankle-estimate hover near stepped surfaces using actual skinned sole samples.
-3. **Longer route profiling** — Extend the waypoint walk beyond the first 20 m and isolate bottlenecks if frame times warrant it.
+2. **Longer route profiling** — Extend the waypoint walk beyond the first 20 m and isolate bottlenecks if frame times warrant it.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -60,3 +59,13 @@ Added keyboard-driven ascent, descent, cross-grade, load, poles and rest checks.
 A 30-second graphical waypoint walk on Apple M4 at 1280×720, GL Compatibility and VSync on covered 19.26 m through waypoint 14. Process-frame interval p95 was 12.68 ms and p99 was 22.16 ms; Godot physics monitor p95 was 0.90 ms. This covers the first bend only. Run `Godot --path runtime --rendering-method gl_compatibility --resolution 1280x720 --script res://profile_traversal.gd -- --route` to repeat.
 
 Integrated the v2 rhododendron meshes using 50 terrain-anchored instances and preserved v1 ground cover. Placement is inferred from nearby photos. The current close-up foliage is visibly faceted and requires refinement.
+
+## 2027-01-02 13:52 IST — Skinned sole contact
+
+Added CPU skinning of the actual lower boot vertices to the synthetic contact test. Rest-pose reconstruction is checked against the imported mesh. A bounded mid-stance lowering correction and a corrected toe lift guard reduced peak contact gap from 227 mm to 117 mm across 488 samples. Peak penetration increased from 4 mm to 18 mm. Ramp and step p95 gaps are 60 mm and 61 mm. The synthetic root is manually positioned, so these measurements do not establish exact contact on a live traversal. All runtime regression tests passed.
+
+## 2027-01-02 13:55 IST — Skinned contact and full-route acceptance
+
+The new CPU skinning test measures actual lower boot vertices, with rest-pose reconstruction verified against the mesh. Across 488 mid-stance samples, bounded lowering and the toe guard change reduced maximum gap from 227 mm to 117 mm; peak penetration rose from 4 mm to 18 mm. The test uses synthetic surfaces and manually positioned roots.
+
+The full waypoint test reached waypoint 173 after 330.98 m. It exposed a terrain seam that stalled slow uphill motion at waypoint 136. The controller now preserves its horizontal command across collision projection and follows the floor tangent. This is a deterministic headless traversal with automated steering, not a manual visual acceptance run. All regression tests passed. Run `Godot --headless --fixed-fps 60 --path runtime --script res://tests/trail_follow_test.gd -- --full` to repeat.

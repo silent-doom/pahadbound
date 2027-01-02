@@ -212,3 +212,9 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 13:48 IST — Codex
 - Integrated 50 photo-guided rhododendron clumps. Fixed a retaining wall blocking the first bend and refined narrow-stone step probing. Course acceptance and a 30-second graphical route profile passed. Assigned close-up foliage refinement to Antigravity.
+
+## 2027-01-02 13:52 IST — Codex
+- Added actual skinned boot-sole sampling and adjusted mid-stance lowering. Synthetic peak gap fell from 22.7 cm to 11.7 cm, with peak penetration rising to 1.8 cm. Regression tests passed.
+
+## 2027-01-02 13:55 IST — Codex
+- Validated actual skinned boot soles and reduced mid-stance hover with a bounded correction. Full-route automated walking reached 330.98 m after fixing a slow uphill stall at a terrain seam. All regression tests passed.

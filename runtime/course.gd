@@ -26,6 +26,7 @@ var fatigue := 0.0
 var load_kg := 8.0
 var use_poles := false
 var slipping := false
+var horizontal_velocity := Vector3.ZERO
 var elapsed := 0.0
 var distance := 0.0
 var ascent := 0.0
@@ -200,12 +201,16 @@ func _physics_process(dt: float) -> void:
 		target_vel += downhill * slip_speed
 		slipping = slip_speed > 0.08
 
-	var horizontal := Vector3(player.velocity.x, 0, player.velocity.z)
-	horizontal = horizontal.move_toward(target_vel, accel_rate * dt)
+	# Keep the requested horizontal velocity across collision projection.
+	# The solver may zero its velocity at a floor seam for one frame.
+	horizontal_velocity = horizontal_velocity.move_toward(target_vel, accel_rate * dt)
+	var horizontal := horizontal_velocity
 	player.velocity.x = horizontal.x
 	player.velocity.z = horizontal.z
 	if player.is_on_floor():
-		player.velocity.y = -0.5
+		# Follow the current floor tangent so slow uphill motion is not
+		# dominated by a downward velocity at a triangle seam.
+		player.velocity.y = -floor_normal.dot(horizontal) / maxf(floor_normal.y, 0.001) - 0.02
 	else:
 		player.velocity.y -= 9.81 * dt
 	var before := player.global_position
@@ -304,6 +309,7 @@ func _input(event: InputEvent) -> void:
 					if player.has_meta(StepClimb.HOLD_KEY):
 						player.remove_meta(StepClimb.HOLD_KEY)
 					player.velocity = Vector3.ZERO
+					horizontal_velocity = Vector3.ZERO
 					distance = 0.0
 					ascent = 0.0
 					descent = 0.0

@@ -93,6 +93,14 @@ func sample_leg(sk: Skeleton3D, side: String, strike: float, toe_off: float) -> 
 			stance = 1.0 - smoothstep(stance_length, stance_length + 0.08, elapsed_phase)
 	var root_y := get_parent_character_y()
 	var correction := clampf((ground.y - root_y) * stance, -0.22, 0.22)
+	# Bring the sole closer to the surface during flat mid-stance. Fade at
+	# heel strike and toe-off so the authored roll remains visible.
+	if walking:
+		var elapsed := fposmod(phase - strike, 1.0)
+		var duration := fposmod(toe_off - strike, 1.0)
+		var midstance := smoothstep(0.10, 0.18, elapsed) * (1.0 - smoothstep(duration - 0.20, duration - 0.12, elapsed))
+		var sole_correction := clampf(ground.y + 0.099 - ankle_world.y, -0.12, 0.12)
+		correction = lerpf(correction, sole_correction, midstance * 0.20)
 	# Prevent the ankle falling through the surface even during swing.
 	correction = maxf(correction, minf(ground.y + 0.099 - ankle_world.y, 0.22))
 	# Check the toe separately on rising ground and during push off.
@@ -105,7 +113,9 @@ func sample_leg(sk: Skeleton3D, side: String, strike: float, toe_off: float) -> 
 		var toe_hit := sk.get_world_3d().direct_space_state.intersect_ray(toe_ray)
 		if not toe_hit.is_empty():
 			var toe_ground: Vector3 = toe_hit["position"]
-			correction = maxf(correction, clampf(toe_ground.y + 0.015 - toe_world.y, 0.0, 0.22))
+			var toe_lift := toe_ground.y + 0.015 - toe_world.y
+			if toe_lift > 0.0:
+				correction = maxf(correction, minf(toe_lift, 0.22))
 	var target := sk.to_local(ankle_world + Vector3.UP * correction)
 	return {"thigh": thigh, "shin": shin, "foot": foot, "target": target, "normal": normal, "stance": stance}
 
