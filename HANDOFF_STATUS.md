@@ -1048,3 +1048,7 @@ Resolved user feedback (*"the trekking poles are not physics aligned, they shoul
 - **Verification (`tests/effort_test.cpp`, `runtime/tests/pole_physics_test.gd`, captures):**
   - `pole_physics_test.gd` passed (`0` failures, `max_tip_err = 0.0 m`, `max_stance_drift = 0.0 m`, `alternated = true`, zero sky-hook support over `0.24 m` pedestal dropoff).
   - C++ `effort_test.cpp`, `effort_test.gd`, `step_climb_test.gd`, and `course_smoke_test.gd` all passed (`0` failures); visually verified `captures/poles_preview.png` (`L*` planted on trail, `R-` mid-swing).
+
+## 2027-01-02 12:59 IST — Antigravity handoff refreshed
+
+Assigned the next Blender and reference pass to adjustable trekking poles, following the grounded pole IK integration. The current runtime remains unchanged.

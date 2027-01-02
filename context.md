@@ -158,3 +158,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 - Replaced cosmetic hand-mounted poles with physics-grounded contralateral raycast planting in [pole_modifier.gd](runtime/pole_modifier.gd), [hiker_visual.gd](runtime/hiker_visual.gd), [course.gd](runtime/course.gd), and `core/trek_effort.hpp`: poles probe terrain/steps/rocks via `PhysicsRayQueryParameters3D`, lock carbide tips in world XZ during `54%` contralateral stance (`L: 0.45`, `R: 0.95`), solve 2-bone shoulder/elbow IK to keep grips on the rigid `1.13 m` shaft arc, and swing with ground clearance.
 - Coupled `pole_support` & `pole_thrust` telemetry to `course.gd` slope traction, `floor_max_angle` (`43°..48°`), downhill braking, uphill push, and `effort_model.gd` (`0%` relief if unplanted/over dropoff); verified via [pole_physics_test.gd](runtime/tests/pole_physics_test.gd) (`0` failures, `max_tip_err=0.0`, `max_stance_drift=0.0`), all C++/Godot tests, and [poles_preview.png](captures/poles_preview.png).
 - Limitation: contralateral arm IK assumes symmetric `1.13 m` rigid shaft length without user-adjustable pole length telescoping in UI.
+
+## 2027-01-02 12:59 IST
+- Updated the Antigravity handoff for adjustable trekking pole asset research and export. Runtime integration remains with Codex.
