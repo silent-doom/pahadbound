@@ -2,10 +2,14 @@
 
 ## Active assignments
 
-1. **Boulder collision fidelity** — Compare embedded rock visual surfaces against their collision meshes.
-2. **Camera step response** — Measure camera motion during repeated uphill and downhill stone crossings.
+1. **Camera step response** — Measure camera motion during repeated uphill and downhill stone crossings.
+2. **Grassland integration** — Verify the next turf delivery when available, preserving trail boundaries.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 15:59 IST — Embedded rock geometry audit
+
+Compared world-space vertex sets for all eight embedded rock meshes in the visual and collision exports at millimetre precision. All matched. This checks vertex positions and does not compare triangle topology. All 25 acceptance checks passed.
 
 ## 2027-01-02 15:58 IST — Terrain alignment and slope pacing
 
