@@ -2,10 +2,16 @@
 
 ## Active assignments
 
-1. **Terrain collision** — Audit visual and collision surface offsets at sampled trail waypoints.
-2. **Pacing on slopes** — Extend live fatigue pacing checks to matched uphill and downhill segments.
+1. **Boulder collision fidelity** — Compare embedded rock visual surfaces against their collision meshes.
+2. **Camera step response** — Measure camera motion during repeated uphill and downhill stone crossings.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 15:58 IST — Terrain alignment and slope pacing
+
+Compared rendered terrain against walkable collision at 174 samples along the trail and its edges. Maximum measured height difference rounded to 0.000 m. This excludes separate props and boulders.
+
+At waypoint 90, a matched live pace test measured tired/fresh ratios of 0.773 uphill at grade 0.071 and 0.774 downhill at grade -0.077. These are short horizontal travel samples. All 24 checks passed.
 
 ## 2027-01-02 15:55 IST — Slate boulders and live pace
 
