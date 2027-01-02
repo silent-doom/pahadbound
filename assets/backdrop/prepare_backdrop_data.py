@@ -445,10 +445,187 @@ def build_radial_mesh_data(dem: Dict[str, object], variant: str = "v1") -> Dict[
     return payload
 
 
+BACKDROP_DIR_DEFAULT = OUT_DIR
+ALBEDO_V3_PATH = OUT_DIR / "dhauladhar_backdrop_albedo_v3.png"
+MESH_DATA_V3_PATH = OUT_DIR / "dhauladhar_backdrop_mesh_data_v3.json"
+RADIAL_UV_EXP = 0.55
+
+
+def _value_noise_2d(h: int, w: int, grid_res: int, seed: int) -> np.ndarray:
+    """Fast bilinearly interpolated value noise on [0, 1]."""
+    rng = np.random.default_rng(seed)
+    g = rng.random((grid_res, grid_res), dtype=np.float32)
+    ys = np.linspace(0.0, grid_res - 1.001, h, dtype=np.float32)
+    xs = np.linspace(0.0, grid_res - 1.001, w, dtype=np.float32)
+    yi = np.floor(ys).astype(np.int32)
+    xi = np.floor(xs).astype(np.int32)
+    yi1 = np.minimum(yi + 1, grid_res - 1)
+    xi1 = np.minimum(xi + 1, grid_res - 1)
+    dy = (ys - yi)[:, None]
+    dx = (xs - xi)[None, :]
+    dy = dy * dy * (3.0 - 2.0 * dy)
+    dx = dx * dx * (3.0 - 2.0 * dx)
+    return (
+        (1.0 - dy) * ((1.0 - dx) * g[yi[:, None], xi[None, :]] + dx * g[yi[:, None], xi1[None, :]])
+        + dy * ((1.0 - dx) * g[yi1[:, None], xi[None, :]] + dx * g[yi1[:, None], xi1[None, :]])
+    ).astype(np.float32)
+
+
+def _separable_gauss(arr: np.ndarray, sigma_px: float) -> np.ndarray:
+    """Fast separable 1D-convolved Gaussian blur for DEM couloir curvature."""
+    r = max(2, int(math.ceil(2.5 * sigma_px)))
+    k = np.exp(-0.5 * (np.arange(-r, r + 1, dtype=np.float32) / sigma_px) ** 2)
+    k /= np.sum(k)
+    pad_x = np.pad(arr, ((0, 0), (r, r)), mode="edge")
+    tmp = np.zeros_like(arr, dtype=np.float32)
+    for idx, w in enumerate(k):
+        tmp += w * pad_x[:, idx : idx + arr.shape[1]]
+    pad_y = np.pad(tmp, ((r, r), (0, 0)), mode="edge")
+    out = np.zeros_like(arr, dtype=np.float32)
+    for idx, w in enumerate(k):
+        out += w * pad_y[idx : idx + arr.shape[0], :]
+    return out
+
+
+def build_v3_radial_uv_mesh_and_albedo(dem: Dict[str, object], tex_size: int = 2048) -> Dict[str, object]:
+    """Preserve exact v2 vertices/faces while warping UVs radially (r^0.55) for sharp 0.2-5 km flanks."""
+    v2_mesh_path = OUT_DIR / "dhauladhar_backdrop_mesh_data_v2.json"
+    v2_data = json.loads(v2_mesh_path.read_text(encoding="utf-8"))
+    verts = v2_data["vertices"]
+    span_r = OUTER_RADIUS_M + 500.0
+
+    # Warp UVs radially around PATCH_CENTER so 0.2-3 km slopes receive ~6.5x higher texel density
+    new_uvs: List[List[float]] = []
+    for x, y, _ in verts:
+        dx = x - PATCH_CENTER_X
+        dy = y - PATCH_CENTER_Y
+        r = math.hypot(dx, dy)
+        if r < 1e-6:
+            new_uvs.append([0.5, 0.5])
+        else:
+            s = min(1.0, (r / span_r) ** RADIAL_UV_EXP) * 0.495
+            u = 0.5 + s * (dx / r)
+            v = 0.5 + s * (dy / r)
+            new_uvs.append([round(u, 6), round(v, 6)])
+
+    v3_data = dict(v2_data)
+    v3_data["variant"] = "v3"
+    v3_data["radial_uv_exponent"] = RADIAL_UV_EXP
+    v3_data["uvs"] = new_uvs
+    MESH_DATA_V3_PATH.write_text(json.dumps(v3_data), encoding="utf-8")
+
+    # Map each (u, v) pixel in tex_size x tex_size back to exact world (gx, gy) via inverse r = span_r * (s/0.495)^(1/exp)
+    us = np.linspace(0.0, 1.0, tex_size, dtype=np.float32)
+    vs = np.linspace(1.0, 0.0, tex_size, dtype=np.float32)
+    ug, vg = np.meshgrid(us, vs)
+    du = ug - 0.5
+    dv = vg - 0.5
+    s_rad = np.hypot(du, dv)
+    s_norm = np.clip(s_rad / 0.495, 0.0, 1.05)
+    r_world = span_r * np.power(s_norm, 1.0 / RADIAL_UV_EXP)
+    inv_s = np.where(s_rad > 1e-6, 1.0 / np.maximum(s_rad, 1e-6), 0.0)
+    gx = PATCH_CENTER_X + r_world * du * inv_s
+    gy = PATCH_CENTER_Y + r_world * dv * inv_s
+
+    z_local = sample_combined_elevation_local(dem, gx, gy)
+    z_asl = z_local + Z0_ASL
+    # Compute DEM slope & concavity cleanly in world space (central differences at +/- 60 m step)
+    eps = 60.0
+    zx_p = sample_combined_elevation_local(dem, gx + eps, gy)
+    zx_m = sample_combined_elevation_local(dem, gx - eps, gy)
+    zy_p = sample_combined_elevation_local(dem, gx, gy + eps)
+    zy_m = sample_combined_elevation_local(dem, gx, gy - eps)
+    dz_dx = (zx_p - zx_m) / (2.0 * eps)
+    dz_dy = (zy_p - zy_m) / (2.0 * eps)
+    slope = np.hypot(dz_dx, dz_dy)
+    # Multi-scale DEM couloir concavity (~240 m aperture) directly in world metres
+    eps_c = 220.0
+    z_avg = 0.25 * (
+        sample_combined_elevation_local(dem, gx + eps_c, gy)
+        + sample_combined_elevation_local(dem, gx - eps_c, gy)
+        + sample_combined_elevation_local(dem, gx, gy + eps_c)
+        + sample_combined_elevation_local(dem, gx, gy - eps_c)
+    )
+    concavity = np.clip((z_avg - z_local) / 42.0, -1.0, 1.0)
+    dist = r_world
+
+    # World-space continuous procedural detail (so near 0.3 km flanks and 12 km peaks share crisp physical grain)
+    # Use multi-freq UV noise + world-space rotated ridges
+    n_broad = _value_noise_2d(tex_size, tex_size, 48, seed=401)
+    n_chute = _value_noise_2d(tex_size, tex_size, 180, seed=409)
+    n_ledge = _value_noise_2d(tex_size, tex_size, 460, seed=419)
+    n_canopy = _value_noise_2d(tex_size, tex_size, 1024, seed=431)
+    fbm_rock = 0.34 * n_broad + 0.32 * n_chute + 0.24 * n_ledge + 0.10 * n_canopy
+
+    ang = math.radians(122.0)
+    wx_n = (gx - PATCH_CENTER_X) / 1400.0
+    wy_n = (gy - PATCH_CENTER_Y) / 1400.0
+    u_r = wx_n * math.cos(ang) + wy_n * math.sin(ang)
+    v_r = -wx_n * math.sin(ang) + wy_n * math.cos(ang)
+    striation = 0.5 + 0.5 * np.sin((u_r * 6.5 + v_r * 1.4 + n_chute * 3.8) * math.tau * 0.4)
+
+    # Calibrated restrained Dhauladhar tones (Cloud_toching_THe_Mountains.jpg / 8679784957.jpg) in linear RGB
+    c_valley = np.array([0.088, 0.106, 0.068], dtype=np.float32)
+    c_forest_dark = np.array([0.032, 0.050, 0.025], dtype=np.float32)
+    c_forest_crown = np.array([0.072, 0.092, 0.042], dtype=np.float32)
+    c_meadow_olive = np.array([0.102, 0.116, 0.064], dtype=np.float32)
+    c_meadow_straw = np.array([0.162, 0.150, 0.088], dtype=np.float32)
+    c_rock_shadow = np.array([0.072, 0.076, 0.084], dtype=np.float32)
+    c_rock_mid = np.array([0.148, 0.150, 0.154], dtype=np.float32)
+    c_scree_pale = np.array([0.242, 0.234, 0.218], dtype=np.float32)
+    c_snow = np.array([0.660, 0.690, 0.735], dtype=np.float32)
+    sky_lin = np.power(np.array([0.57, 0.72, 0.88], dtype=np.float32), 2.2)
+
+    w_forest = np.clip((z_asl - 1350.0) / 550.0, 0.0, 1.0)
+    w_meadow = np.clip((z_asl - 2550.0) / 380.0, 0.0, 1.0) * np.clip((3380.0 - z_asl) / 420.0, 0.0, 1.0)
+    w_alpine = np.clip((z_asl - 3020.0) / 420.0, 0.0, 1.0)
+
+    canopy_mix = np.clip((0.52 * n_canopy + 0.33 * n_ledge + 0.15 * n_broad - 0.14) * 1.45, 0.0, 1.0)
+    forest_col = c_forest_dark * (1.0 - canopy_mix[..., None]) + c_forest_crown * canopy_mix[..., None]
+    meadow_mix = np.clip((0.52 * n_chute + 0.48 * n_ledge - 0.14) * 1.4, 0.0, 1.0)
+    meadow_col = c_meadow_olive * (1.0 - meadow_mix[..., None]) + c_meadow_straw * meadow_mix[..., None]
+
+    meadow_veg_w = w_meadow * np.clip((0.70 - 0.38 * n_broad - 0.25 * slope), 0.0, 1.0)
+    rgb = c_valley * (1.0 - w_forest[..., None]) + forest_col * w_forest[..., None]
+    rgb = rgb * (1.0 - 0.65 * meadow_veg_w[..., None]) + meadow_col * (0.65 * meadow_veg_w[..., None])
+
+    w_steep = np.clip((slope - 0.34) / 0.36, 0.0, 1.0)
+    chute_exposure = np.clip(w_steep * (0.42 + 0.58 * fbm_rock) + 0.38 * np.maximum(0.0, concavity) * w_steep, 0.0, 1.0)
+    w_rock = np.maximum(w_alpine * np.clip(0.55 + 0.55 * fbm_rock, 0.0, 1.0), chute_exposure * 0.92)
+
+    scree_w = np.clip((0.50 * striation + 0.50 * n_ledge + 0.35 * concavity - 0.34) * 1.6, 0.0, 1.0)
+    shadow_w = np.clip((0.45 * (1.0 - fbm_rock) + 0.40 * np.maximum(0.0, -concavity) + 0.20 * w_steep - 0.24) * 1.35, 0.0, 1.0)
+    rock_col = c_rock_mid * (1.0 - 0.68 * shadow_w[..., None]) + c_rock_shadow * (0.68 * shadow_w[..., None])
+    rock_col = rock_col * (1.0 - 0.58 * scree_w[..., None]) + c_scree_pale * (0.58 * scree_w[..., None])
+    rgb = rgb * (1.0 - w_rock[..., None]) + rock_col * w_rock[..., None]
+
+    # Couloir-channeled snow ribbons
+    north_bias = np.clip(dz_dy * -0.35, -0.15, 0.22)
+    couloir_boost = 300.0 * np.maximum(0.0, concavity) - 180.0 * np.maximum(0.0, -concavity)
+    snow_thresh = 3980.0 - 220.0 * north_bias - couloir_boost + 140.0 * (0.5 - fbm_rock)
+    w_snow_elev = np.clip((z_asl - snow_thresh) / 150.0, 0.0, 1.0)
+    w_snow_slope = np.clip((1.05 - slope) / 0.32, 0.0, 1.0)
+    w_snow_detail = np.clip(0.42 + 0.65 * (0.55 * n_ledge + 0.45 * striation) + 0.42 * concavity, 0.0, 1.0)
+    w_snow = np.clip(w_snow_elev * w_snow_slope * w_snow_detail * 1.25, 0.0, 1.0)
+    rgb = rgb * (1.0 - w_snow[..., None]) + c_snow * w_snow[..., None]
+
+    # Crisp micro-contrast modulation
+    rgb = np.clip(rgb * (0.86 + 0.28 * (0.5 * n_ledge + 0.5 * n_canopy)[..., None]), 0.012, 0.88)
+
+    haze = 0.50 * np.clip((dist - 4200.0) / 20800.0, 0.0, 1.0) ** 1.18
+    valley_haze = 0.30 * np.clip((1650.0 - z_asl) / 1000.0, 0.0, 1.0) * np.clip((dist - 1600.0) / 4200.0, 0.0, 1.0)
+    total_haze = np.clip(haze + valley_haze * (1.0 - haze), 0.0, 0.66)
+    rgb = rgb * (1.0 - total_haze[..., None]) + sky_lin * total_haze[..., None]
+
+    srgb = np.clip(np.power(rgb, 1.0 / 2.2) * 255.0, 0.0, 255.0).astype(np.uint8)
+    Image.fromarray(srgb, mode="RGB").save(ALBEDO_V3_PATH, optimize=True)
+    return v3_data
+
+
 def main() -> None:
     import argparse, sys
     parser = argparse.ArgumentParser()
-    parser.add_argument("--variant", choices=("v1", "v2"), default="v1")
+    parser.add_argument("--variant", choices=("v1", "v2", "v3"), default="v1")
     args = parser.parse_args(sys.argv[1:])
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -456,6 +633,11 @@ def main() -> None:
         dem = json.loads(RESEARCH_DATA.read_text(encoding="utf-8"))
     else:
         dem = fetch_copernicus_extract()
+
+    if args.variant == "v3":
+        v3_data = build_v3_radial_uv_mesh_and_albedo(dem, tex_size=2048)
+        print("Generated v3:", ALBEDO_V3_PATH.name, ALBEDO_V3_PATH.stat().st_size, "bytes; verts/tris:", v3_data["vertex_count"], v3_data["triangle_count"])
+        return
 
     if args.variant == "v1" or not ALBEDO_PATH.exists():
         build_albedo_texture(dem, tex_size=1024)

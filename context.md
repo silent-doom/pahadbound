@@ -246,6 +246,12 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 - Exported versioned open-meadow macro terrain [triund_ridge_terrain_v5.glb](assets/terrain/triund_ridge_terrain_v5.glb) (`1:1` identical `40,401`-vert mesh/collision; `off_trail_warm_soil_leak = 0.0`) + [triund_terrain_albedo_v5.png](assets/terrain/triund_terrain_albedo_v5.png), seamless `2.0 m` [turf_v2_albedo.png](assets/surfaces/turf_v2_albedo.png) / `_normal.png` / `_roughness.png`, and multi-tuft [triund_meadow_tufts_v2.glb](assets/vegetation/triund_meadow_tufts_v2.glb) (`1,116` tris total / `284–460` tris per spreading `0.91–1.43 m` patch, `~409.2k` tris at `1,100` instances), verified in [triund_terrain_albedo_v4_vs_v5.png](assets/terrain/triund_terrain_albedo_v4_vs_v5.png) and [triund_meadow_tufts_v1_vs_v2.png](assets/vegetation/triund_meadow_tufts_v1_vs_v2.png), and logged Section 40 in `HANDOFF_STATUS.md` (`v1–v4`, `runtime/`, and `core/` untouched).
 - Limitation: pre-monsoon straw tint vs monsoon green and open-dome patch coordinates are inferred regional calibrations; Godot integration awaits Codex.
 
+
+## 2027-01-02 14:24 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Distant Dhauladhar visual review*: audited `waypoint_040.png` / `090.png` / `170.png` against Copernicus GLO-30 DEM and licensed Triund views (`Cloud_toching_THe_Mountains.jpg` `CC BY-SA 4.0`, `8679784957` `CC BY-SA 2.0`, `22356836830` `CC BY 2.0`) in [research/skyline.md](research/skyline.md) (Section 4), separating measured DEM elevations from inferred snow couloirs, forest stippling, scree chutes, and aerial haze.
+- Built [triund_dhauladhar_backdrop_v3.glb](assets/backdrop/triund_dhauladhar_backdrop_v3.glb) (`3.8 MB`, exact `15,840` tris / `7,920` upward quads preserving `v2` vertex positions and seam overlap) via `prepare_backdrop_data.py --variant v3` & `build_dhauladhar_backdrop.py --variant v3`, applying radial-power `r^0.55` UVs (`~6.5×` near/mid flank sharpness) + `2048×2048` [dhauladhar_backdrop_albedo_v3.png](assets/backdrop/dhauladhar_backdrop_albedo_v3.png) (`3.5 MB`) with DEM couloir snow channels, dark conifer/oak dappling, and scree ribs; verified in [triund_dhauladhar_backdrop_v2_vs_v3.png](assets/backdrop/triund_dhauladhar_backdrop_v2_vs_v3.png) and Section 41 of `HANDOFF_STATUS.md` (`v1`/`v2`, `runtime/`, and `core/` untouched).
+- Limitation: `~60–123 m` DEM silhouettes keep `<100 m` crag skylines rounded, and snow/forest patterns are May-calibrated procedural approximations; Godot sync awaits Codex.
+
 ## 2027-01-02 14:14 IST — Codex
 - Repeated the waypoint 135 benchmark. Frame intervals varied across runs, while the repeat physics p95 was 0.82 ms. Queued a live stone-step camera check.
 
@@ -254,3 +260,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 14:21 IST — Codex
 - Fixed a live stone-step presentation jump by compensating for actual solver displacement. Twelve trials reduced the maximum lift-frame camera jump from 74 mm to 2.2 mm. Added fatigue pace bounds checks.
+
+## 2027-01-02 14:27 IST — Codex
+- Integrated the photo-guided Dhauladhar v3 backdrop and verified the route. Assigned a scoped near-trail visual scale review to Antigravity.

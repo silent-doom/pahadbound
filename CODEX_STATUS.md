@@ -3,7 +3,7 @@
 ## Active assignments
 
 1. **Camera clearance in motion** — Check for abrupt camera changes near real outcrops and tight bends during traversal.
-2. **Visual acceptance** — Review distant backdrop detail after the photo-guided study. Keep measured terrain and inferred detail distinct.
+2. **Route performance** — Profile the integrated backdrop and meadow on the Apple M4. Record variability alongside results.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -99,3 +99,7 @@ A 30-second waypoint 135 sample on Apple M4, 1280×720 GL Compatibility with VSy
 A new test traverses actual placed stones in both directions across 12 trials. It exposed a visible drop of up to 74 mm on a requested lift when the collision solver undid part of that lift. Presentation now compensates for actual vertical displacement. The same test recorded a maximum 2.2 mm visible and camera jump on lift and 9.8 mm visible jump across 12 stone exits. It observed no downward body displacement larger than 60 mm. The synthetic descent test remains in place.
 
 Step, camera clearance, effort and full-route tests passed. The effort test now checks bounded, decreasing speed at eleven fatigue levels across three grades and loads. Camera collision changes during free orbit and manual play remain unverified.
+
+## 2027-01-02 14:27 IST — Dhauladhar backdrop integration
+
+Integrated v3 at the world origin with the existing 45 km camera far plane. Verified identical v2/v3 position buffer hashes, smoke tests and full-route traversal. Graphical review at waypoint 90 shows more distinct snow couloirs and flank variation. The backdrop remains a 15,840-triangle, single-material visual with no collision. Snow and canopy coloration are inferred.

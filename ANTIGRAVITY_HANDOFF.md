@@ -2,13 +2,13 @@
 
 Codex owns runtime, core and integration. Antigravity with Gemini owns Blender assets and reference research. Completed results belong in HANDOFF_STATUS.md.
 
-## Current assignment — Distant Dhauladhar visual review
+## Current assignment — Near-trail character and terrain visual scale
 
-The graphical route review still shows smooth distant slopes. Examine the existing backdrop against licensed Triund reference views and improve one visible mismatch in the distance.
+Review the latest graphical game preview and existing licensed Triund reference photographs. Identify one prominent remaining visual mismatch in the near-trail scene, with priority on the hiker's appearance or proportions.
 
-1. Record reference locations, licenses, viewing directions and uncertainty. Separate measured elevation from inferred snow, vegetation and atmospheric coloration.
-2. Produce a lightweight versioned Blender or texture improvement for the most visible mismatch. Preserve the existing backdrop and terrain geometry unless evidence supports a change. Avoid projecting whole photographs or people.
-3. Deliver a repeatable source script, game-ready export, manifest with bounds and rendering budget, and a comparison image. Include integration guidance and limitations.
+1. Record reference sources, licenses, relevant observations and uncertainty. Use existing authorized assets and references.
+2. Produce one lightweight, versioned Blender improvement with a repeatable script, preserving the rig, animations and existing exports.
+3. Deliver a game-ready GLB, manifest with bounds and rendering budget, comparison image and integration guidance.
 4. Record completion in HANDOFF_STATUS.md and a brief timestamped context.md entry. Leave runtime and core untouched for Codex.
 
 ## Coordination

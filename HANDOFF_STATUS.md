@@ -1242,6 +1242,29 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Photo-guided open meadow surfac
   - Swap `triund_ridge_terrain_v5.glb` visually (preserving `triund_ridge_collision_v3.glb` unchanged), optionally route `turf_v2_*.png` into `terrain_detail.gdshader`'s `turf_*` slots, and scatter `triund_meadow_tufts_v2.glb` (or blend with `v1` tufts) at `>= 1.15 m` trail clearance (`normal.y >= 0.76`) up to `~28 m` off-trail on the open ridge (`Z_world > 15 m`).
   - **Limitations:** Seasonal winter/pre-monsoon straw fraction vs lush summer monsoon green is inferred from April/October swatches (`8679784957.jpg`), `turf_v2` repeats every `2.0 m` (`detail` fades at `25–55 m`), and exact open-dome patch coordinates remain procedural approximations.
 
+
+---
+
+## 41. 2027-01-02 14:24 IST — Distant Dhauladhar Visual Review & `v3` Backdrop Texture Upgrade
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Distant Dhauladhar visual review"*), preserving `triund_dhauladhar_backdrop.glb` (`v1`), `triund_dhauladhar_backdrop_v2.glb` (`v2`), terrain geometry, and leaving `runtime/` and `core/` untouched for Codex:
+
+- **Reference & Viewpoint Audit (`research/skyline.md`, Section 4):**
+  - Reviewed `/private/tmp/pahadbound-route-review/waypoint_040.png` (E–SE `0.4–5 km` flanking spur), `waypoint_090.png` (`7–12 km` NNE Dhauladhar crest), and `waypoint_170.png` against `Copernicus_DSM_COG_10_N32_00_E076_00_DEM.tif` (**Copernicus Data Policy**), `File:Cloud toching THe Mountains.jpg` (`32.262218° N, 76.354468° E`, looking NNE, **CC BY-SA 4.0**), `trail_8679784957.jpg` / `8680894554.jpg` (**CC BY-SA 2.0**), and `After the overnight snowfall (22356836830).jpg` / `Triund (22356802630).jpg` (**CC BY 2.0**).
+  - Separated **measured** DEM elevations (`4,543–4,727 m` NNE peaks, `~499 m` Kangra valley, concave drainage couloirs) from **inferred** couloir snow distribution, forest canopy stippling, pale scree chutes, and atmospheric scattering (no whole-photo or person projection).
+  - Diagnosed the smooth distant slopes in `v2`: `1024 × 1024` planar UVs across `51,000 m` gave only **`49.8 m/px`** (`~10` pixels across a `500 m` near spur) with `1 km` trig sine waves (`tex_var`), producing smooth mint-green flanks (`waypoint_040`) and blurry snow caps.
+- **Versioned `v3` Pipeline & Export (`prepare_backdrop_data.py --variant v3`, `build_dhauladhar_backdrop.py --variant v3`):**
+  - **Zero geometry/seam regressions:** Kept exact `v2` vertex positions and tucked under-rim seam collar (`8,064` verts, `7,920` upward quads / `15,840` tris, bounds `[-24940, -2261.99, -24970]` to `[25060, 2011.3, 25030]` m `+Y` up), applying **radial-power UV allocation (`r^0.55` in `dhauladhar_backdrop_mesh_data_v3.json`)** so `0.2–3 km` flanking spurs gain **`~6.5×` higher linear texel density** inside a single **`2048 × 2048` packed texture (`dhauladhar_backdrop_albedo_v3.png`, `3.5 MB`)**.
+  - Exported `assets/backdrop/triund_dhauladhar_backdrop_v3.blend` (`4.0 MB`), `assets/backdrop/triund_dhauladhar_backdrop_v3.glb` (`3.8 MB`), `assets/backdrop/triund_dhauladhar_backdrop_v3.manifest.json`, `assets/backdrop/triund_dhauladhar_backdrop_v3_preview.png` (`1.1 MB`), and flank/wall comparison `assets/backdrop/triund_dhauladhar_backdrop_v2_vs_v3.png` (`1.2 MB`).
+  - **Rendering budget:** `1` instance, `15,840` triangles, `1` single-sided material (`Mat_Dhauladhar_Backdrop`), `0` collision shapes, `alpha_cutout_required: false`, `2048 × 2048` packed albedo.
+- **Codex Integration Guidance & Limitations:**
+  - Replace `triund_dhauladhar_backdrop_v2.glb` with `assets/backdrop/triund_dhauladhar_backdrop_v3.glb` at `(0, 0, 0)` (no collision, `Camera3D.far >= 45000 m`).
+  - **Limitations:** Underlying mesh remains `~60–123 m` DEM postings (`15,840` tris, so sharp ridge profiles `< 100 m` remain smooth along skyline silhouettes); snow couloir extents (`> 3,980 m` threshold) and canopy mottling reflect calibrated May-like procedural approximations rather than seasonal satellite ortho-imagery.
+
 ## 2027-01-02 14:17 IST — Codex integration of open meadow
 
 Integrated v5 visual terrain, v2 turf PBR and 1,100 meadow mats. Verified identical terrain position buffers, unchanged collision, placement clearance, full-route traversal and graphical review. Waypoint 135 graphical profile recorded p95 14.12 ms process-frame and 0.58 ms physics monitor in one run.
+
+## 2027-01-02 14:27 IST — Codex integration of Dhauladhar v3
+
+Integrated the backdrop at the world origin. Position buffers match v2, and graphical review and full-route traversal passed. Snow and canopy coloration remain inferred.

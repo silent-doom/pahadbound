@@ -2,7 +2,7 @@ extends Node3D
 
 const CameraCollision = preload("res://camera_collision.gd")
 const Effort = preload("res://effort_model.gd")
-const Backdrop = preload("res://terrain/triund_dhauladhar_backdrop_v2.glb")
+const Backdrop = preload("res://terrain/triund_dhauladhar_backdrop_v3.glb")
 const Visual = preload("res://terrain/triund_ridge_terrain.glb")
 const Collision = preload("res://terrain/triund_ridge_collision.glb")
 const HikerVisual = preload("res://hiker_visual.gd")
