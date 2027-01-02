@@ -2,10 +2,16 @@
 
 ## Active assignments
 
-1. **Route rendering** — Check the new tread and verge at later bends for frame-time spikes.
+1. **Foot contact continuity** — Check the large post-correction foot displacement at waypoint 135 against the rendered pose.
 2. **Character integration** — Review the next character surface delivery when available.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 16:17 IST — Trail verge route profile
+
+A 30-second graphical waypoint 135 sample with terrain v7 recorded frame interval p95 14.69 ms and physics monitor p95 0.78 ms on M4 at 1280×720, GL Compatibility and VSync on. It does not isolate terrain cost.
+
+At the largest guard rise in this sample, the right foot moved down 88 mm between modifier updates after correction. This warrants a closer continuity review. The measurement includes root and animation motion.
 
 ## 2027-01-02 16:16 IST — Trail transitions and foot review
 
