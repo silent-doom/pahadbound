@@ -138,6 +138,7 @@ def generate_macro_albedo_v2(
     mesh_data_in: Path = DEFAULT_MESH_DATA_IN,
     albedo_out: Path = DEFAULT_ALBEDO_OUT,
     stats_out: Path = DEFAULT_STATS_OUT,
+    palette: str = "v2",
 ) -> Dict[str, object]:
     payload = json.loads(mesh_data_in.read_text(encoding="utf-8"))
     g = payload["grid"]
@@ -228,17 +229,29 @@ def generate_macro_albedo_v2(
     rock_frac = np.clip(rock_frac * (1.0 - 0.48 * tuft_pockets * (1.0 - smoothstep(0.88, 1.08, slope_hi))), 0.0, 1.0)
 
     # Restrained Dhauladhar palette in sRGB (carefully calibrated in linear RGB against terrain_detail.gdshader):
-    # - Turf tones keep G_lin - R_lin in [0.014, 0.042] -> clean deep olive/moss shader response, zero neon green.
-    # - Rock/humus/scree keep R_lin - G_lin <= 0.008 (< 0.012) so shader never clobbers off-trail earth tones.
-    c_turf_deep = np.array([0.140, 0.218, 0.092], dtype=np.float32)[None, None, :]
-    c_turf_olive = np.array([0.182, 0.268, 0.118], dtype=np.float32)[None, None, :]
-    c_turf_straw = np.array([0.238, 0.265, 0.148], dtype=np.float32)[None, None, :]
+    if palette == "v4":
+        # Photo-guided Triund corridor calibration (8680899352 / 8679784957 / 8680894554, CC BY-SA 2.0):
+        # Muted olive-straw tussocks (preserving G_lin - R_lin ~0.024 for Godot turf_normal), dusty taupe-slate tread, high crag contrast.
+        c_turf_deep = np.array([0.152, 0.222, 0.112], dtype=np.float32)[None, None, :]
+        c_turf_olive = np.array([0.205, 0.275, 0.145], dtype=np.float32)[None, None, :]
+        c_turf_straw = np.array([0.272, 0.292, 0.188], dtype=np.float32)[None, None, :]
 
-    c_slate_dark = np.array([0.165, 0.172, 0.176], dtype=np.float32)[None, None, :]
-    c_slate_mid = np.array([0.262, 0.268, 0.254], dtype=np.float32)[None, None, :]
-    c_slate_warm = np.array([0.330, 0.322, 0.282], dtype=np.float32)[None, None, :]
-    c_slate_light = np.array([0.402, 0.395, 0.372], dtype=np.float32)[None, None, :]
-    c_earth_humus = np.array([0.228, 0.220, 0.166], dtype=np.float32)[None, None, :]
+        c_slate_dark = np.array([0.145, 0.152, 0.158], dtype=np.float32)[None, None, :]
+        c_slate_mid = np.array([0.258, 0.264, 0.258], dtype=np.float32)[None, None, :]
+        c_slate_warm = np.array([0.338, 0.332, 0.302], dtype=np.float32)[None, None, :]
+        c_slate_light = np.array([0.425, 0.420, 0.402], dtype=np.float32)[None, None, :]
+        c_earth_humus = np.array([0.242, 0.232, 0.184], dtype=np.float32)[None, None, :]
+    else:
+        # v2/v3 palette: Turf G_lin - R_lin in [0.014, 0.042]; Rock R_lin - G_lin <= 0.008.
+        c_turf_deep = np.array([0.140, 0.218, 0.092], dtype=np.float32)[None, None, :]
+        c_turf_olive = np.array([0.182, 0.268, 0.118], dtype=np.float32)[None, None, :]
+        c_turf_straw = np.array([0.238, 0.265, 0.148], dtype=np.float32)[None, None, :]
+
+        c_slate_dark = np.array([0.165, 0.172, 0.176], dtype=np.float32)[None, None, :]
+        c_slate_mid = np.array([0.262, 0.268, 0.254], dtype=np.float32)[None, None, :]
+        c_slate_warm = np.array([0.330, 0.322, 0.282], dtype=np.float32)[None, None, :]
+        c_slate_light = np.array([0.402, 0.395, 0.372], dtype=np.float32)[None, None, :]
+        c_earth_humus = np.array([0.228, 0.220, 0.166], dtype=np.float32)[None, None, :]
 
     # Compose variegated olive turf + dry straw thatch + dark root-humus pockets
     turf_tone_w = smoothstep(0.30, 0.72, 0.6 * n_med + 0.4 * n_coarse)[..., None]
@@ -263,8 +276,12 @@ def generate_macro_albedo_v2(
     hillside = (1.0 - rock_frac[..., None]) * turf_col + rock_frac[..., None] * rock_col
 
     # 2. Natural trail margin (~1.0-1.35 m width, irregular trampled dirt/straw/gravel verge instead of green halo)
-    c_dirt_core = np.array([0.435, 0.335, 0.225], dtype=np.float32)[None, None, :]
-    c_dirt_trampled = np.array([0.345, 0.275, 0.195], dtype=np.float32)[None, None, :]
+    if palette == "v4":
+        c_dirt_core = np.array([0.382, 0.336, 0.270], dtype=np.float32)[None, None, :]
+        c_dirt_trampled = np.array([0.340, 0.318, 0.278], dtype=np.float32)[None, None, :]
+    else:
+        c_dirt_core = np.array([0.435, 0.335, 0.225], dtype=np.float32)[None, None, :]
+        c_dirt_trampled = np.array([0.345, 0.275, 0.195], dtype=np.float32)[None, None, :]
 
     trail_jitter = (n_fine - 0.5) * 0.30 + (n_med - 0.5) * 0.24
     trail_core = (1.0 - smoothstep(0.45, 0.92, dist_hi + trail_jitter))[..., None]
@@ -276,6 +293,10 @@ def generate_macro_albedo_v2(
     hillside = (1.0 - verge_mix) * hillside + verge_mix * verge_col
 
     dirt_col = (1.0 - trail_core) * c_dirt_trampled + trail_core * c_dirt_core
+    if palette == "v4":
+        # Add scattered fractured pale slate rubble grit & flagstones across compacted trailbed
+        grit_mask = smoothstep(0.58, 0.76, n_fine * 0.72 + bands * 0.28)[..., None] * 0.55
+        dirt_col = (1.0 - grit_mask) * dirt_col + grit_mask * c_slate_light
     albedo = (1.0 - trail_shldr) * hillside + trail_shldr * dirt_col
 
     # Restrained fine macro micro-modulation (+/-10%) without exceeding linear encoding bounds
@@ -324,10 +345,16 @@ def generate_macro_albedo_v2(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Generate v2/v3 macro hillside albedo from terrain mesh data.")
+    parser = argparse.ArgumentParser(description="Generate v2/v3/v4 macro hillside albedo from terrain mesh data.")
     parser.add_argument("--mesh-in", type=Path, default=DEFAULT_MESH_DATA_IN)
     parser.add_argument("--out-albedo", type=Path, default=DEFAULT_ALBEDO_OUT)
     parser.add_argument("--out-stats", type=Path, default=DEFAULT_STATS_OUT)
+    parser.add_argument("--palette", choices=("v2", "v4"), default="v2")
     args = parser.parse_args()
-    result = generate_macro_albedo_v2(mesh_data_in=args.mesh_in, albedo_out=args.out_albedo, stats_out=args.out_stats)
+    result = generate_macro_albedo_v2(
+        mesh_data_in=args.mesh_in,
+        albedo_out=args.out_albedo,
+        stats_out=args.out_stats,
+        palette=args.palette,
+    )
     print(json.dumps(result, indent=2))

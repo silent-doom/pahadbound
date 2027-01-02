@@ -1120,3 +1120,24 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Hiking boot sole contact study"
 ## 2027-01-02 13:23 IST — Codex review of boot sole study
 
 Accepted the standalone study as a reference for future character skinning. It preserves the documented sole contact height. The existing character mesh remains unchanged because the study is not rigged. The next Antigravity assignment covers photo-guided Triund scenery.
+
+
+---
+
+## 36. 2027-01-02 13:32 IST — Photo-Guided Triund Scenery & `v4` Albedo Refinement
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Photo-guided Triund scenery"*), preserving `v1–v3` terrain/collision exports and leaving `runtime/` and `core/` untouched for Codex:
+
+- **Geotagged Reference Survey & Gap Audit (`research/visual_audit.md`, Section 5):**
+  - Documented 7 openly-licensed geotagged Wikimedia Commons photos clustered within `38–211 m` of corridor midpoint (`32.26245° N, 76.35364° E`) with exact WGS84 coordinates, dates, authors, direct links, and licenses:
+    - *Close corridor matches (`2013-04-22`, Kiran Jonnalagadda, CC BY-SA 2.0):* `File:Triund_trek_route_(8680899352).jpg` (`76.0 m`), `8680897302.jpg` (`131.5 m`), `8679784957.jpg` (`151.3 m`, in `assets/references/triund/`), `8680894554.jpg` (`211.2 m`, in `assets/references/triund/`); plus eastern ridge sky `File:Cloud_toching_THe_Mountains.jpg` (`82.1 m`, CC BY-SA 4.0).
+    - *Nonmatching adjacent landmarks (labeled explicitly):* `File:Sashazykov,_Leave_footprints,_not_garbage,_Triund.jpg` (`38.2 m`, Rest House painted stairs, CC BY-SA 4.0) and `File:Triund_(22356802630).jpg` (`130.4 m`, upper campsite meadow & shrine, CC BY 2.0).
+  - Measured surface color gaps vs `captures/latest.png`: real trailbed is dusty taupe-grey slate rubble (`sRGB ~0.53–0.55, 0.53–0.54, 0.44–0.54`) rather than orange clay, slope turf is dry olive-straw (`sRGB ~0.56–0.61, 0.51–0.58, 0.40–0.55`) rather than saturated green, and steep embankments sit denser under *Rhododendron arboreum* scrub (`future dense bush pass noted for Codex/assets`).
+- **Versioned `v4` Macro Albedo & Terrain GLB (`generate_macro_albedo_v2.py --palette v4`, `build_blender_scene.py --variant v4`):**
+  - Exported project-original procedural `assets/terrain/triund_terrain_albedo_v4.png` (`2048×2048`, zero projected photo pixels/people), `triund_terrain_albedo_v4.stats.json`, `assets/terrain/triund_ridge_terrain_v4.blend`, `assets/terrain/triund_ridge_terrain_v4.glb` (`3,721 KB`, `40,401` verts / `40,000` polys identical to `v3` mesh & `triund_ridge_collision_v3.glb`), `triund_ridge_terrain_v4.manifest.json`, and comparisons `triund_terrain_albedo_v3_vs_v4.png`, `triund_viewport_overview_v4.png`, `triund_viewport_trail_v4.png`.
+  - Linear shader compatibility verified (`runtime/terrain_detail.gdshader`): `soil = 0.0024`, `turf = 0.2219`, `slate_and_humus = 0.7757`, **`off_trail_warm_soil_leak = 0.0`**.
+- **Godot Integration Note for Codex & Limitations:** Sync `triund_ridge_terrain_v4.glb` visually while keeping `triund_ridge_collision_v3.glb` and `triund_mesh_data_v3.json` unchanged (`1:1` geometry parity). **Limitations:** Procedural `v4` palette targets dry April/pre-monsoon olive-straw tones sampled from small unobstructed reference swatches rather than site orthophotography; April blooming *Rhododendron arboreum* understory density (`8680897302.jpg`) remains sparser in the current scene.
+
+## 2027-01-02 13:38 IST — Codex integration of photo-guided terrain
+
+Synced v4 visual GLB and updated the terrain sync script. Verified its 40,401-position terrain buffer matches v3 visual and collision byte for byte. Captured and inspected the graphical view. The palette is photo-guided procedural color; the existing separate photo-derived slate detail remains active. Assigned rhododendron understory to Antigravity.

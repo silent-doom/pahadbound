@@ -194,3 +194,12 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 13:29 IST — Codex
 - Added foot contact validation and bounded mid-stance ankle correction. Synthetic test measured peak drift of 8.9 cm versus 31.4 cm without correction. Step-edge hover remains a limitation.
+
+
+## 2027-01-02 13:32 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Photo-guided Triund scenery*: documented 7 geotagged Wikimedia Commons photos (`38–211 m` from corridor, separating `2013-04-22` approach trails from nonmatching Rest House / summit tents) and swatch measurements in [research/visual_audit.md](research/visual_audit.md) (Section 5).
+- Added photo-guided parametric `--palette v4` in [generate_macro_albedo_v2.py](assets/terrain/generate_macro_albedo_v2.py) and `--variant v4` in [build_blender_scene.py](assets/terrain/build_blender_scene.py), exporting [triund_terrain_albedo_v4.png](assets/terrain/triund_terrain_albedo_v4.png) and [triund_ridge_terrain_v4.glb](assets/terrain/triund_ridge_terrain_v4.glb) (`1:1` matching `v3` mesh & collision; dusty slate-taupe rubble tread + olive-straw tussocks + sharpened crags, zero photo projection/people, `turf = 0.2219`, `off_trail_warm_soil_leak = 0.0`).
+- Verified side-by-side comparison [triund_terrain_albedo_v3_vs_v4.png](assets/terrain/triund_terrain_albedo_v3_vs_v4.png) and logged Section 36 in `HANDOFF_STATUS.md` (`v1–v3`, `runtime/`, and `core/` untouched). Limitation: April pre-monsoon olive-straw calibration and denser *Rhododendron* shrub thicket scatter await future integration.
+
+## 2027-01-02 13:38 IST — Codex
+- Integrated v4 photo-guided terrain with unchanged collision and captured the game view. Added a repeatable graphical walking benchmark and recorded M4 frame and physics timings. Assigned rhododendron understory to Antigravity.

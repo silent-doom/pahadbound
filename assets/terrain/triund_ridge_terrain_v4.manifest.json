@@ -1,0 +1,14 @@
+{
+  "asset_name": "Triund Ridge Approach Playable Terrain (v4)",
+  "variant": "v4",
+  "mesh_data": "assets/terrain/triund_mesh_data_v3.json",
+  "albedo_texture": "assets/terrain/triund_terrain_albedo_v4.png",
+  "blend_file": "assets/terrain/triund_ridge_terrain_v4.blend",
+  "glb_visual_file": "assets/terrain/triund_ridge_terrain_v4.glb",
+  "glb_collision_file": "assets/terrain/triund_ridge_collision.glb (unchanged)",
+  "preview_overview": "assets/terrain/triund_viewport_overview_v4.png",
+  "preview_trail": "assets/terrain/triund_viewport_trail_v4.png",
+  "comparison_image": "assets/terrain/triund_terrain_albedo_v3_vs_v4.png",
+  "vertex_count": 40401,
+  "polygon_count": 40000
+}

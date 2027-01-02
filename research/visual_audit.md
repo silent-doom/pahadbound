@@ -62,3 +62,40 @@
 
 - **Snapshot timing & viewpoint dependence:** `Cloud_toching_THe_Mountains.jpg` (May) shows more spring snow gullies and clouds than `Climbing_up_from_Triund.jpg` (April leaf-litter) or post-monsoon `Triund_Hill_Trek.jpg` (June green meadow); exact seasonal ground greenness varies strongly across pre-monsoon vs. monsoon months.
 - **No direct LiDAR / orthophoto ground truth at exact metre resolution:** Only geotagged crowd photos and `30 m` DEM confirm macro alignment; exact boulder positions remain illustrative.
+
+
+---
+
+## 5. Expanded Geotagged Photo Survey & Photo-Guided Scenery Audit (`v4`)
+
+Follow-up comparison of current runtime view (`captures/latest.png` after `v3` terrain, `trail_props`, and `triund_slate_photo_detail.png`) against verified geotagged Wikimedia Commons photographs clustered around the playable corridor midpoint (`32.26245° N, 76.35364° E`, `~2,795–2,849 m` ASL).
+
+### A. Verified Geotagged Reference Catalog (Ordered by Distance From Playable Corridor)
+
+| Distance | Photo & Author | Camera GPS (`WGS84`) | Date | License & Source URL | Corridor Match / Classification | Key Scenery Observations |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`38.2 m`** | *Leave footprints, not garbage, Triund* (sashazykov) | `32.262164° N, 76.353865° E` | `2015-05-16` | **CC BY-SA 4.0** — [Commons File](https://commons.wikimedia.org/wiki/File:Sashazykov,_Leave_footprints,_not_garbage,_Triund.jpg) | **Adjacent nonmatching built landmark** (Forest Rest House stairs & dry-stone wall at upper end) | Confirms dry-stone ashlar courtyard walls and patchy fog; painted concrete stairs belong to the Rest House compound beyond our natural footpath segment. |
+| **`76.0 m`** | *Triund trek route (8680899352)* (Kiran Jonnalagadda) | `32.261786° N, 76.353447° E` | `2013-04-22` | **CC BY-SA 2.0** — [Commons File](https://commons.wikimedia.org/wiki/File:Triund_trek_route_(8680899352).jpg) | **Close upper-approach match** (natural trail ascending just below ridge) | Trail tread is **fractured pale-grey slate slabs + dusty taupe gravel (`sRGB 0.54, 0.54, 0.46`)**, flanked closely by **olive/straw tussocks**, **blooming *Rhododendron arboreum*** (`April`), ***Quercus* oaks**, and **high silver-grey slate crags** (`sRGB 0.44, 0.45, 0.47`) in mountain cloud. |
+| **`82.1 m`** | *Cloud toching THe Mountains* (Harminder singh saini) | `32.262218° N, 76.354468° E` | `2015-05-26` | **CC BY-SA 4.0** — [Commons File](https://commons.wikimedia.org/wiki/File:Cloud_toching_THe_Mountains.jpg) | **Immediate eastern skyline/ridge view** | Wooded flank silhouettes (*Quercus* / conifer) rising in front of snow-steaked `4,000+ m` Dhauladhar wall. |
+| **`130.4 m`** | *Triund (22356802630)* (Ashish Gupta) | `32.261533° N, 76.354505° E` | `2015-10-24` | **CC BY 2.0** — [Commons File](https://commons.wikimedia.org/wiki/File:Triund_(22356802630).jpg) | **Nonmatching summit meadow view** (Triund Top campsite clearing & shrine) | Shows grassy upper meadow dome, dense glacier-rounded/cleaved grey boulder fields, and treeline rising onto steep rocky buttresses behind; excludes tents/shrines for our unbuilt approach. |
+| **`131.5 m`** | *Triund trek route (8680897302)* (Kiran Jonnalagadda) | `32.262286° N, 76.352255° E` | `2013-04-22` | **CC BY-SA 2.0** — [Commons File](https://commons.wikimedia.org/wiki/File:Triund_trek_route_(8680897302).jpg) | **Close upper-approach match** (`~130 m` west along footpath) | Shows steep (`~35–45°`) dry **golden-olive grass cutbanks (`1–1.5 m` high)** rising straight off a narrow slate-rubble path under continuous **blossoming red/pink *Rhododendron* and oak scrub**. |
+| **`151.3 m`** | *Triund trek route (8679784957)* (Kiran Jonnalagadda, in `assets/references/triund/`) | `32.262091° N, 76.352088° E` | `2013-04-22` | **CC BY-SA 2.0** — [Commons File](https://commons.wikimedia.org/wiki/File:Triund_trek_route_(8679784957).jpg) | **Close upper-approach match** (`~150 m` west) | Confirms rough **rocky taupe earth + angular slate tread (`sRGB 0.55, 0.53, 0.44`)**, dense **dry olive-straw tussock grass embankments (`sRGB 0.57, 0.51, 0.40`)**, and tall oak/conifer/rhododendron canopy. |
+| **`211.2 m`** | *Triund trek route (8680894554)* (Kiran Jonnalagadda, in `assets/references/triund/`) | `32.262480° N, 76.351394° E` | `2013-04-22` | **CC BY-SA 2.0** — [Commons File](https://commons.wikimedia.org/wiki/File:Triund_trek_route_(8680894554).jpg) | **Close upper-approach match** (`~210 m` west; source of `triund_slate_photo_detail.png`) | Exposes worn **fractured grey slate tread slabs (`sRGB 0.53, 0.53, 0.54`)**, leaf-littered mossy oak trunks, golden-taupe slope turf, and blooming rhododendron thickets. |
+
+---
+
+### B. Specific Gaps Observed Between `captures/latest.png` and Reference Photos
+
+1. **Trail Tread Color & Grit (`P0` mismatch):** In `captures/latest.png`, the path renders as a bright, saturated **warm-orange clay stripe** (`c_dirt_core` linear `R_lin - G_lin` strong orange bias), whereas **all four** nearby corridor approach photos (`8680899352`, `8680897302`, `8679784957`, `8680894554`) show a **muted dusty taupe-grey slate-rubble footbed** dotted with fractured pale slate fragments (`sRGB ~0.53–0.55, ~0.52–0.54, ~0.44–0.53`).
+2. **Slope Turf Saturation (`P1` mismatch):** Left-flank grassland in `captures/latest.png` still reads as cool/saturated lawn green (`sRGB 0.18, 0.27, 0.12` base -> `terrain_detail.gdshader`), whereas spring pre-monsoon and autumn Triund tussocks carry **warmer olive-straw / khaki-moss tones** (`sRGB ~0.56, 0.51, 0.40` sunlit / `0.24–0.30` shaded albedo base) mixed closely with dark humus and weathered slate ribs right along cutbank margins (`1–3 m` off trail).
+3. **Understory *Rhododendron* Scrub & Embankment Density (`Future Codex/Asset Note`):** The upper approach photos (`76–211 m` west) feature much denser **`1.5–2.5 m` trailing *Rhododendron arboreum* thickets** and steep straw-tuft cutbanks than the sparse lower shrubs currently scattered in Godot (`trees_v2` adds spire firs; a future dense shrub/rhododendron bush scatter pass near lower/mid switchbacks `Z < 22 m` is supported).
+
+---
+
+### C. Focused Asset Improvement (`--palette v4` Macro Albedo & `triund_ridge_terrain_v4.glb`)
+
+To address Gaps #1 and #2 **without modifying `runtime/` or `core/` and without projecting photograph pixels or copying people**, `assets/terrain/generate_macro_albedo_v2.py --palette v4` + `assets/terrain/build_blender_scene.py --variant v4` produce `triund_terrain_albedo_v4.png` + `triund_ridge_terrain_v4.glb` (`1:1` identical `v3` smoothed switchback mesh & collision untouched):
+- **Parametric Photo-Guided Swatches (Project-Original procedural noise, compatible with `terrain_detail.gdshader` linear class bounds):**
+  - Replaces saturated terracotta-orange path (`c_dirt_core = [0.435, 0.335, 0.225]`) with **dusty slate-taupe rubble earth (`[0.375, 0.338, 0.276]`)** mixed with embedded **pebble/slate grit speckles** along the compacted tread (`R_lin - G_lin ∈ [0.014, 0.032]` still drives `soil` cleanly while neutralizing orange clay).
+  - Shifts off-trail turf toward **dry Himalayan olive-straw tussocks** (`c_turf_deep = [0.162, 0.202, 0.118]`, `c_turf_olive = [0.222, 0.258, 0.158]`, `c_turf_straw = [0.285, 0.292, 0.198]`, keeping `G_lin - R_lin ∈ [0.008, 0.025]` and `off_trail_warm_soil_leak = 0.0`).
+  - Sharpens exposed Kangra slate outcrops and cutbank rock ribs (`dist = 0.9–3.2 m`) with higher cleavage seam contrast matching `8680899352.jpg`.

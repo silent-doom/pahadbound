@@ -2,14 +2,14 @@
 
 Codex owns runtime, core and integration. Antigravity with Gemini owns Blender assets and reference research. Completed results belong in HANDOFF_STATUS.md.
 
-## Current assignment — Photo-guided Triund scenery
+## Current assignment — Triund rhododendron understory
 
-Improve the upper Triund slice using actual, geographically relevant photographs. Codex has added two credited references in assets/references/triund and a restrained photo-derived slate texture.
+Prepare one small, photo-guided shrub improvement for the wooded approach. Preserve the existing terrain and vegetation exports.
 
-1. Find and document openly licensed, geotagged photos near the playable corridor (32.26226 N, 76.35317 E to 32.26264 N, 76.35411 E). Record camera positions, dates, author, direct source links, licenses and distance from the corridor. Label nearby but nonmatching views honestly.
-2. Review the existing terrain and vegetation against those references. Identify specific differences in vegetation density, exposed rock, soil and landform. Produce one small, repeatable Blender or asset improvement supported by the images, preserving existing exports.
-3. Deliver a versioned source, export, manifest and comparison preview where appropriate. Avoid copying people or projecting a whole photo onto terrain. Label any inferred geometry and license adaptations correctly.
-4. Record results and limitations in HANDOFF_STATUS.md and context.md. Leave runtime and core to Codex.
+1. Review the geotagged references in research/visual_audit.md and verify which views support rhododendron presence and density near the playable corridor. Record source links, licenses and uncertainty.
+2. Create a lightweight versioned Blender shrub asset and repeatable script with a restrained natural shape, foliage variation and appropriate scale. Avoid duplicating whole photographs or people.
+3. Export a metre-scale Y-up GLB, manifest with bounds and triangle counts, and a comparison preview. Suggest placement zones and density with explicit limits on geographic certainty.
+4. Record results in HANDOFF_STATUS.md and context.md. Leave runtime and core untouched for Codex integration.
 
 ## Coordination
 

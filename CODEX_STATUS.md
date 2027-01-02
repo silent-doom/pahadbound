@@ -2,9 +2,9 @@
 
 ## Active assignments
 
-1. **Photo-guided scenery integration** — Review and integrate evidence-backed Antigravity assets when ready. Keep the existing collision contract and verify the visual result.
-2. **Traversal performance** — Measure physics and rendering frame times on the MacBook Air during a representative Triund traversal. Record hardware, settings, sample size and frame-time percentiles. Reduce the largest measured bottleneck if needed.
-3. **Course acceptance** — Exercise ascent, descent, cross-slope walking, load, rest and pole toggles together. Record limitations and regressions in the existing status files.
+1. **Course acceptance** — Exercise ascent, descent, cross-slope walking, load, rest and pole toggles together. Record limitations and regressions in the existing status files.
+2. **Longer traversal profiling** — Extend the short graphical sample across the course and isolate bottlenecks if frame times warrant it.
+3. **Scenery integration** — Review the next evidence-backed Antigravity asset when ready and verify it in the course.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -48,3 +48,7 @@ Added a restrained slate detail texture derived from a credited CC BY-SA 2.0 Tri
 ## 2027-01-02 13:29 IST — Foot contact validation
 
 Added a reproducible 60 Hz synthetic level, 15% ramp and 15 cm step test. Across 488 mid-stance samples, estimated maximum horizontal ankle drift fell from 0.314 m without correction to 0.089 m with bounded world-space stance correction. Maximum estimated penetration was 0.000 m and hover reached 0.297 m near the synthetic step. The test uses an ankle-based sole estimate and manually positions the root, so it does not establish exact mesh contact or eliminate step-edge hover. Run with `-- --no-lock` for the baseline.
+
+## 2027-01-02 13:38 IST — Terrain v4 and graphical profile
+
+Integrated the photo-guided v4 visual export. The terrain position buffer is byte-identical to v3 visual and collision geometry. Verified the rendered view in Godot. The ten-second walking sample on Apple M4, 1280×720, GL Compatibility, VSync on recorded 999 frames over 7.26 m, frame interval p50 10.93 ms / p95 12.15 ms / p99 21.73 ms, and Godot physics monitor p95 0.73 ms. This short sample covers the start area only. Frame intervals include synchronization and scheduling. GPU time was not isolated. Run `Godot --path runtime --rendering-method gl_compatibility --resolution 1280x720 --script res://profile_traversal.gd` to repeat.

@@ -8,7 +8,7 @@ runtime = Path(__file__).resolve().parent
 source = runtime.parent / "assets" / "terrain"
 destination = runtime / "terrain"
 mapping = {
-    "triund_ridge_terrain_v3.glb": "triund_ridge_terrain.glb",
+    "triund_ridge_terrain_v4.glb": "triund_ridge_terrain.glb",
     "triund_ridge_collision_v3.glb": "triund_ridge_collision.glb",
     "detail_soil_rock_normal.png": "detail_soil_rock_normal.png",
     "detail_soil_rock_roughness.png": "detail_soil_rock_roughness.png",
