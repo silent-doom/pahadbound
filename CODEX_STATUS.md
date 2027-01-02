@@ -2,8 +2,8 @@
 
 ## Active assignments
 
-1. **Stone-edge contact** — Investigate the remaining live boot penetration at stone edges and test corrections against both gap and penetration.
-2. **Visual acceptance** — Review near-trail slate materials after the next Antigravity delivery.
+1. **Stone-edge contact** — Continue investigating the 36 mm live penetration using the placed step collision and visible geometry.
+2. **Visual acceptance** — Review trail stone materials and hiker contact at close range.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -125,3 +125,11 @@ Measured horizontal skinned-sole centroid movement during mid-stance. On the rea
 An earlier, stronger lock reduced live p95 to 39 mm but increased synthetic penetration to 25 mm, so it was discarded. The original lock remains. Run the live and synthetic sole tests with `-- --no-lock` to reproduce the baseline.
 
 Added a bounded headless acceptance runner. All 15 checks passed, including the full route.
+
+## 2027-01-02 14:57 IST — Textured slate integration
+
+Integrated v3 outcrop materials. The three meshes retain their v2 position sets and the 30 collision bodies passed acceptance. Graphical close-up review confirmed the textured material, with some visible projection seams. All 15 headless checks passed.
+
+At waypoint 135, one 30-second M4 profile recorded p95 frame interval 15.04 ms and physics monitor 0.88 ms. A single run does not isolate the material cost.
+
+A bounded toe probe reduced live penetration by only 1 mm and slightly increased the first segment's p95 gap. A foot tilt experiment did not improve peak penetration. Both were discarded.

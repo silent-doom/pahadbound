@@ -278,3 +278,12 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 14:49 IST — Codex
 - Compared live and synthetic stance drift with and without locking. Kept the existing lock after testing a stronger correction. Added a timed acceptance runner; 15 checks passed.
+
+
+## 2027-01-02 14:50 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Close-up slate surface materials*: audited integrated `v2` outcrops in `captures/latest.png` against `8679784957` / `8680894554` crops (`CC BY-SA 2.0`) in [research/geology.md](research/geology.md) (Section 6), contrasting flat single-color `v2` polygons against laminated slate striations, sparse lichen spots, and differential roughness.
+- Exported textured [triund_slate_outcrops_v3.glb](assets/rocks/triund_slate_outcrops_v3.glb) (`1.2 MB`, exact `v2` geometry: `952` tris / `534` verts across `Cutbank_01`/`LedgeButtress_02`/`TalusShelf_03`, consolidated from `15 -> 6` GLTF primitives) via [build_triund_slate_outcrops_v3.py](assets/rocks/build_triund_slate_outcrops_v3.py), packing seamless project-original `triund_outcrop_slate_v3_{albedo,normal,roughness}.png` (`512×512`, `1.05 m` metric box UVs) + `triund_outcrop_soil_v3_*` (`256×256`), verified in [triund_slate_outcrops_v2_vs_v3.png](assets/rocks/triund_slate_outcrops_v2_vs_v3.png), and logged Section 43 in `HANDOFF_STATUS.md` (`v1`/`v2`, `runtime/`, and `core/` untouched).
+- Limitation: box-projected UVs and procedural lichen/cleavage grain lack photogrammetric micro-normals; Godot preload swap (`v2 -> v3`) awaits Codex.
+
+## 2027-01-02 14:57 IST — Codex
+- Integrated textured slate outcrops and added a graphical close-up review mode. All 15 checks passed. Assigned hiker hand refinement to Antigravity.

@@ -63,3 +63,22 @@ Follow-up inspection of `captures/latest.png` against verified geotagged Wikimed
   2. **Deep slope-anchor root skirts (`-0.28 m` to `-0.42 m` below local origin `Y = 0`):** Prevents floating bottom edges when sunk into `25°–45°` steep trail cutbanks.
   3. **Corridor-safe geometry:** Designed to sit along uphill cutbanks and steep outer shoulders (`>= 1.65 m` centerline clearance for tall `0.7–1.1 m` shelves, `>= 1.25 m` for low `0.36 m` scree aprons) so the `~1.0–1.5 m` walkable tread stays completely clear.
   4. **Explicit Uncertainty:** Specific outcrop positions, local foliation strike/dip vector (`~24°` regional composite assumption), and exact lichen coverage are photo-supported regional geological inferences (`76–211 m` west of the corridor) rather than a geological station survey along these `346.3 m`.
+
+---
+
+## 6. Close-Up Slate Surface Weathering & `v3` Textured PBR Materials (`triund_slate_outcrops_v3`)
+
+Follow-up inspection of `captures/latest.png` (showing `triund_slate_outcrops_v2.glb` placed beside `terrain_detail.gdshader`'s textured terrain) against high-resolution close crops of the existing licensed Triund references (`outcrop_crop_8679784957.jpg`, `outcrop_crop_8680894554.jpg`, *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**, `151.3 m` and `211.2 m` west along footpath):
+
+### A. Observed Weathering vs. Regional Inference
+- **Direct Reference Observations (`8680894554.jpg`, `8679784957.jpg`):**
+  1. **Laminated cleavage micro-grain (`1–5 cm` bands):** Cleaved slate beds are streaked with fine parallel foliation laminations, dark carbonaceous seams, and pale quartz/sericite flecks—not solid flat matte single-color polygons (`v2` `captures/latest.png` gap).
+  2. **Organic lichen & iron staining:** Muted pale-olive/ochre crustose lichen spots (`~3–10 cm` patchy blotches) and rusty iron-oxide streaks cling irregularly along weathered pockets and cross-joints rather than filling an entire mesh triangle uniformly (`v2`'s solid green `Mat_KangraSlate_LichenOlive` polygons).
+  3. **Dusty soil/grit collars & differential sheen:** Fresh cleavage planes keep faint mineral mica sheen (`roughness ~0.64–0.72`) while pitted crevices and basal earth collars turn flat dusty taupe (`roughness ~0.88–0.94`).
+- **Inferred Scope (`Uncertainty`):** Exact micro-striation frequency (`0.65 m` world tile scale), blotchy lichen cover percentage (`~10%`), and roughness ranges are project-original procedural texture calibrations grounded in the 2013 reference crops and IUGS Kangra Slate mineralogy (`no whole-photo or person projection`).
+
+### B. `v3` Non-Destructive Material Upgrade (`triund_slate_outcrops_v3.glb`)
+- **Geometry Preserved `1:1`:** Loads `triund_slate_outcrops_v2.blend` preserving exact vertices, triangle counts (`366 / 390 / 196` = `952` tris), bounds, buried skirts, and convex collision footprints (`triund_slate_outcrops_v2.glb` untouched).
+- **Metric Box-Projected UVs + 2 Seamless Packed PBR Materials (`15 -> 6` GLTF primitives):**
+  - `Mat_Outcrop_KangraSlate_V3` (`triund_outcrop_slate_v3_{albedo,normal,roughness}.png`, `512 × 512`, `0.65 m` tile scale).
+  - `Mat_Outcrop_SoilCollar_V3` (`triund_outcrop_soil_v3_{albedo,normal,roughness}.png`, `256 × 256`, `0.55 m` tile scale).

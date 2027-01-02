@@ -1293,3 +1293,28 @@ Integrated the backdrop at the world origin. Position buffers match v2, and grap
 ## 2027-01-02 14:44 IST — Codex integration of hiker v6
 
 Integrated v6 with the existing rig and clips. Graphical review, full-route traversal and contact tests passed. The live test measured 36 mm peak penetration on a stone and 64 mm maximum gap across 1,591 samples. A waypoint 135 profile recorded 14.63 ms p95 frame interval in one run.
+
+
+---
+
+## 43. 2027-01-02 14:50 IST — Close-Up Textured Kangra Slate Outcrops (`triund_slate_outcrops_v3`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Close-up slate surface materials"*), preserving `triund_slate_rocks.glb` (`v1`), `triund_slate_outcrops_v2.*` (`v2`), `triund_trail_steps.glb`, and leaving `runtime/` and `core/` untouched for Codex integration:
+
+- **Weathering Audit & Reference Support (`research/geology.md`, Section 6):**
+  - Reviewed integrated `v2` outcrops in `captures/latest.png` alongside close crops of licensed Triund references (`trail_8679784957.jpg` at `151.3 m` W, `trail_8680894554.jpg` at `211.2 m` W — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**, `no photo projection or people copied`).
+  - Separated **observed** weathering traits (laminar `1–5 cm` cleavage grain, dark carbonaceous joint seams, patchy irregular olive/ochre lichen spots and rust stains, and faint mica sheen vs dusty soil bases) from **inferred** procedural texture parameters (`1.05 m` slate tile scale, `~10%` lichen fraction, `[0.64, 0.94]` roughness).
+- **Versioned Textured PBR Export on Preserved `v2` Geometry (`assets/rocks/build_triund_slate_outcrops_v3.py`):**
+  - Preserved exact `v2` vertices, bounds, buried skirts, and triangle counts (`366` / `390` / `196` = **`952` tris**, `534` verts across `Triund_Outcrop_Cutbank_01`, `LedgeButtress_02`, `TalusShelf_03`), assigning un-stretched world-metric box/triplanar UVs (`UVMap`).
+  - Synthesized and packed two seamless project-original PBR sets into `assets/rocks/triund_slate_outcrops_v3.blend` (`1.2 MB`) and `assets/rocks/triund_slate_outcrops_v3.glb` (`1.2 MB`, `+Y` up, metres `1:1`):
+    - `Mat_Outcrop_KangraSlate_V3`: `triund_outcrop_slate_v3_{albedo,normal,roughness}.png` (`512 × 512`, `1.05 m` tile scale, `4.6` normal strength, `[0.64, 0.94]` roughness).
+    - `Mat_Outcrop_SoilCollar_V3`: `triund_outcrop_soil_v3_{albedo,normal,roughness}.png` (`256 × 256`, `0.65 m` tile scale).
+  - Consolidated `5` untextured `v2` materials down to **`2` textured PBR materials** (`15 -> 6` GLTF primitives total across the 3 variants).
+  - Exported `assets/rocks/triund_slate_outcrops_v3.manifest.json` (`952` tris total, `~9,520` scene tris at `30` instances, `0` alpha cutout) and visually verified `~2.3 m` close-up comparison `assets/rocks/triund_slate_outcrops_v2_vs_v3.png` (`1.4 MB`).
+- **Codex Integration Guidance & Limitations:**
+  - Update `runtime/sync_terrain.py` / `runtime/outcrop_scatter.gd` preload path from `triund_slate_outcrops_v2.glb` to `assets/rocks/triund_slate_outcrops_v3.glb` — mesh names (`Triund_Outcrop_*`), bounds, convex collision shapes, and `>= 1.75 m` placement logic stay `100%` identical.
+  - **Limitations:** Box-projected UVs can show faint linear seams across sharp bevel edges on very close inspection, and mineral striations / lichen coverage represent procedural IUGS Kangra Slate calibrations rather than field photogrammetry.
+
+## 2027-01-02 14:57 IST — Codex integration of slate v3 materials
+
+Integrated the textured outcrop GLB with unchanged placement and collision. Graphical close-up review and all 15 acceptance checks passed.

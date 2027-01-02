@@ -1,6 +1,6 @@
 extends Node3D
 
-const Outcrops = preload("res://terrain/triund_slate_outcrops_v2.glb")
+const Outcrops = preload("res://terrain/triund_slate_outcrops_v3.glb")
 
 var placed := 0
 

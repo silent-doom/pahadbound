@@ -1,0 +1,161 @@
+{
+  "lithology": "Kangra / Himachal Slate (textured composite cutbank outcrops, v3)",
+  "version": "v3",
+  "unit": "metres",
+  "up_axis": "+Y (glTF export_yup=True)",
+  "blend_file": "assets/rocks/triund_slate_outcrops_v3.blend",
+  "glb_file": "assets/rocks/triund_slate_outcrops_v3.glb",
+  "preview_image": "assets/rocks/triund_slate_outcrops_v2_vs_v3.png",
+  "geometry_parity_with_v2": true,
+  "total_vertices": 534,
+  "total_triangles": 952,
+  "rendering_budget": {
+    "per_instance_triangles_range": [
+      196,
+      390
+    ],
+    "recommended_cutbank_instances_per_346m_course": "24-36",
+    "estimated_total_scene_triangles_at_30_instances": 9520,
+    "material_slots_per_mesh": 2,
+    "gltf_primitives_across_3_variants": 6,
+    "alpha_cutout_required": false,
+    "packed_textures": {
+      "slate_pbr_512": [
+        "assets/rocks/triund_outcrop_slate_v3_albedo.png",
+        "assets/rocks/triund_outcrop_slate_v3_normal.png",
+        "assets/rocks/triund_outcrop_slate_v3_roughness.png"
+      ],
+      "soil_collar_256": [
+        "assets/rocks/triund_outcrop_soil_v3_albedo.png",
+        "assets/rocks/triund_outcrop_soil_v3_normal.png",
+        "assets/rocks/triund_outcrop_soil_v3_roughness.png"
+      ]
+    }
+  },
+  "variations": [
+    {
+      "name": "Triund_Outcrop_Cutbank_01",
+      "mesh_name": "Triund_Outcrop_Cutbank_01_Mesh",
+      "scene_location_blender_m": [
+        -0.7,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 205,
+      "triangle_count": 366,
+      "plate_count": 10,
+      "bounds_blender_min_m": [
+        -0.863,
+        -0.401,
+        -0.538
+      ],
+      "bounds_blender_max_m": [
+        0.873,
+        0.676,
+        0.658
+      ],
+      "glb_bounds_min_m": [
+        -0.863,
+        -0.538,
+        -0.676
+      ],
+      "glb_bounds_max_m": [
+        0.873,
+        0.658,
+        0.401
+      ],
+      "dimensions_yup_m": [
+        1.736,
+        1.196,
+        1.077
+      ],
+      "height_above_ground_m": 0.658,
+      "embedded_base_depth_m": 0.538
+    },
+    {
+      "name": "Triund_Outcrop_LedgeButtress_02",
+      "mesh_name": "Triund_Outcrop_LedgeButtress_02_Mesh",
+      "scene_location_blender_m": [
+        1.85,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 217,
+      "triangle_count": 390,
+      "plate_count": 10,
+      "bounds_blender_min_m": [
+        -0.983,
+        -0.409,
+        -0.592
+      ],
+      "bounds_blender_max_m": [
+        0.851,
+        0.843,
+        0.927
+      ],
+      "glb_bounds_min_m": [
+        -0.983,
+        -0.592,
+        -0.843
+      ],
+      "glb_bounds_max_m": [
+        0.851,
+        0.927,
+        0.409
+      ],
+      "dimensions_yup_m": [
+        1.834,
+        1.519,
+        1.253
+      ],
+      "height_above_ground_m": 0.927,
+      "embedded_base_depth_m": 0.592
+    },
+    {
+      "name": "Triund_Outcrop_TalusShelf_03",
+      "mesh_name": "Triund_Outcrop_TalusShelf_03_Mesh",
+      "scene_location_blender_m": [
+        4.05,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 112,
+      "triangle_count": 196,
+      "plate_count": 6,
+      "bounds_blender_min_m": [
+        -0.547,
+        -0.362,
+        -0.396
+      ],
+      "bounds_blender_max_m": [
+        0.599,
+        0.513,
+        0.354
+      ],
+      "glb_bounds_min_m": [
+        -0.547,
+        -0.396,
+        -0.513
+      ],
+      "glb_bounds_max_m": [
+        0.599,
+        0.354,
+        0.362
+      ],
+      "dimensions_yup_m": [
+        1.147,
+        0.75,
+        0.875
+      ],
+      "height_above_ground_m": 0.354,
+      "embedded_base_depth_m": 0.396
+    }
+  ],
+  "placement_rules": {
+    "preserve_walkable_corridor_m": "Keep >= 1.65 m centerline clearance for Cutbank_01 and LedgeButtress_02; allow >= 1.25 m centerline clearance for low TalusShelf_03 on bank margins so the ~1.0-1.5 m tread remains unobstructed.",
+    "slope_filter": "Target steep cutbanks & eroded trail shoulders (normal.y in [0.54, 0.88]); avoid flat meadow crests (normal.y > 0.92).",
+    "orientation": "Align local +Z_yup (back collar) uphill into the slope contour or align long strike axis roughly parallel (+/- 20 deg) to contour with coherent regional dip (~20-32 deg) and subtle +/- 12 deg jitter.",
+    "ground_embedding": "Sink local Y=0 origin ~0.06-0.14 m into hillside normal (root collar extends -0.28 to -0.42 m below Y=0 to prevent downhill floating corners).",
+    "collision": "Use static convex hulls on Cutbank_01 and LedgeButtress_02 (and TalusShelf_03 when within 2.5 m of centerline); keep >= 3.2 m min spacing between major outcrops to avoid wall-like repetition."
+  }
+}

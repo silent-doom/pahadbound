@@ -21,6 +21,22 @@ func capture() -> void:
 		await physics_frame
 	course.set_physics_process(false)
 	course.hud.visible = false
+	if OS.get_cmdline_user_args().has("--outcrop"):
+		for body in course.outcrops.get_children():
+			if not body is StaticBody3D:
+				continue
+			var focus: Vector3 = body.global_position + Vector3.UP * 0.25
+			course.camera.global_position = focus - body.global_basis.z * 2.3 + Vector3.UP * 1.2 + body.global_basis.x * 0.6
+			course.camera.look_at(focus)
+			for frame in range(12):
+				await RenderingServer.frame_post_draw
+			var result := root.get_texture().get_image().save_png(folder.path_join("outcrop.png"))
+			print("Outcrop review capture: ", result)
+			quit(0 if result == OK else 1)
+			return
+		push_error("No outcrop available for review.")
+		quit(1)
+		return
 	var points: Array = JSON.parse_string(FileAccess.get_file_as_string("res://terrain/trail_points.json"))
 	var failures := 0
 	for index in [0, 40, 90, 135, 170]:
