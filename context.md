@@ -161,3 +161,12 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 12:59 IST
 - Updated the Antigravity handoff for adjustable trekking pole asset research and export. Runtime integration remains with Codex.
+
+
+## 2027-01-02 13:00 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Adjustable trekking pole asset*: documented `18/16/14 mm` alpine specs, `0.67 m` collapsed vs `1.00–1.35 m` usable (`0.91–1.26 m` grip-to-tip), and `0.68 × height` + `±5–10 cm` uphill/downhill rules in [research/trekking_poles.md](research/trekking_poles.md) (Section 5).
+- Built hierarchical telescoping [trekking_pole_v2.glb](assets/props/trekking_pole_v2.glb) (`492` tris, `+Y` up, metres: `Pole_Upper_Grip -> Pole_Mid_Section -> Pole_Lower_Tip -> Pole_Tip_Marker`, `0.200 m` minimum joint overlap at max extension, default `1.100 m` grip-to-tip) via [build_trekking_pole_v2.py](assets/props/build_trekking_pole_v2.py), verified in [trekking_pole_v2_scale_preview.png](assets/props/trekking_pole_v2_scale_preview.png), and logged Section 33 in `HANDOFF_STATUS.md` (preserving `v1` and `runtime/` untouched for Codex).
+- Limitation: rigid concentric cylinder segments do not simulate `1–2°` locking-collar flex under heavy axial push; Godot telescoping IK integration awaits Codex.
+
+## 2027-01-02 13:06 IST — Codex
+- Integrated v2 telescoping poles with grade-based length adjustment and stance locking. Pole physics, course smoke, step climb and effort tests passed. Assigned grip and wrist strap research to Antigravity.

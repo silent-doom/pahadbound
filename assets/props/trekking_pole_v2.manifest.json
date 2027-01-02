@@ -1,0 +1,49 @@
+{
+  "asset": "trekking_pole_v2.glb",
+  "coordinate_system": "Y_up_metres_1to1",
+  "hierarchy": "Pole_Upper_Grip -> Pole_Mid_Section -> Pole_Lower_Tip -> Pole_Tip_Marker",
+  "tube_diameters_mm": {
+    "upper": 18.0,
+    "mid": 16.0,
+    "lower": 14.0
+  },
+  "total_triangles": 492,
+  "triangles_by_segment": {
+    "upper": 212,
+    "mid": 120,
+    "lower": 160
+  },
+  "dimensions_m": {
+    "pommel_above_grip_m": 0.09,
+    "collapsed_grip_to_tip_m": 0.58,
+    "collapsed_overall_m": 0.67,
+    "usable_grip_to_tip_range_m": [
+      0.91,
+      1.26
+    ],
+    "usable_overall_range_m": [
+      1.0,
+      1.35
+    ],
+    "default_export_grip_to_tip_m": 1.1,
+    "default_export_overall_m": 1.19
+  },
+  "extension_bounds_m": {
+    "Pole_Mid_Section_local_y": [
+      -0.36,
+      0.0
+    ],
+    "Pole_Lower_Tip_local_y": [
+      -0.32,
+      0.0
+    ],
+    "default_offsets_y": {
+      "Pole_Mid_Section": -0.26,
+      "Pole_Lower_Tip": -0.26
+    },
+    "min_overlap_at_max_extension_m": {
+      "upper_mid": 0.2,
+      "mid_lower": 0.2
+    }
+  }
+}

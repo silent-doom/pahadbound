@@ -63,3 +63,23 @@ For `body_kg = 75 kg`:
 
 - All numerical reductions (`15%–25%`) and nonlinear quadratic coefficients (`1.8r + 2.2r^2`) are **calibrated gameplay parameters** grounded in lab/field sports biomechanics rather than individualized clinical oxygen consumption (`VO2`) or injury prediction.
 - Hand-held pole tip contact uses a unified arm-posture + shaft angle tuned to `Walk` / `Walk_Uphill` / `Walk_Downhill` rather than a full inverse-kinematic wrist/clavicle pole-plant solver.
+
+
+---
+
+## 5. Adjustable Telescoping Trekking Pole Specifications (`assets/props/trekking_pole_v2.glb`)
+
+### A. Measured Manufacturer Specs vs. Design Assumptions
+- **Measured hardware benchmarks** (`LEKI Makalu` / Komperdell / alpine 3-section `7075`-grade aluminum standards via `packstack.io`, `leki.com`, `silvasweden.com`):
+  - **Outer shaft diameters (`3` nested sections):** **`18 mm` (upper) / `16 mm` (mid) / `14 mm` (lower)** (`1 mm` wall radial clearance between sections).
+  - **Collapsed overall length:** **`~0.65–0.68 m`** (`0.670 m` implemented).
+  - **Usable extended overall range:** **`1.00–1.35 m`** overall (`0.91–1.26 m` grip-to-tip below `0.090 m` pommel).
+  - **Hiker-height & terrain length rules (`silvasweden.com`, `restwildgear.com`):**
+    - Flat baseline ≈ `0.68 × height_m` (`1.75 m × 0.68 = 1.19 m` overall -> **`1.10 m` grip-to-tip**, `90°` elbow at planted foot).
+    - **Uphill:** shorten **`-0.05` to `-0.10 m`** (`1.00–1.05 m` grip-to-tip, or grip lower EVA choker).
+    - **Downhill:** lengthen **`+0.05` to `+0.10 m`** (`1.15–1.20 m` grip-to-tip).
+    - **Sidehill traverse:** shorten uphill-side pole `-0.05` to `-0.10 m` relative to downhill-side pole.
+- **Model / CAD Design Assumptions:**
+  - Hierarchy preserves real telescopic kinematics: `Pole_Upper_Grip` (origin at grip center `(0, 0, 0)`, pommel `+0.090 m`, upper collar `-0.540 m`) -> child `Pole_Mid_Section` (`local Y` shifts `0.0` collapsed down to `-0.360 m` max) -> child `Pole_Lower_Tip` (`local Y` shifts `0.0` collapsed down to `-0.320 m` max) -> child `Pole_Tip_Marker` (exact carbide tip node).
+  - Default GLB export sits at nominal `1.75 m` hiker flat length (`mid_ext = 0.260 m`, `lower_ext = 0.260 m`, `grip_to_tip = 1.100 m`, `overall = 1.190 m`), and **stops cleanly with `0.200 m` (`20 cm`) minimum internal tube overlap** inside both joints at `1.350 m` max extension (`STOP` safety bands marked at `12 cm` below top insertion edge).
+  - **Uncertainty:** Real poles add `1–2°` collar flex under peak axial thrust (`~150–250 N`) and vary in collapsed length (`63–68 cm`) across locking clip designs; shaft sections in `trekking_pole_v2.glb` are rigid concentric cylinders without elastic deflection.

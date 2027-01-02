@@ -1052,3 +1052,27 @@ Resolved user feedback (*"the trekking poles are not physics aligned, they shoul
 ## 2027-01-02 12:59 IST — Antigravity handoff refreshed
 
 Assigned the next Blender and reference pass to adjustable trekking poles, following the grounded pole IK integration. The current runtime remains unchanged.
+
+
+---
+
+## 33. 2027-01-02 13:00 IST — Adjustable 3-Section Telescoping Trekking Pole Asset (`v2`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Adjustable trekking pole asset"*), preserving `assets/props/trekking_pole.glb` (`v1`) and all `runtime/` files untouched for Codex integration:
+
+- **Research & Engineering Specs (`research/trekking_poles.md`, Section 5):**
+  - Separated measured commercial alpine 3-section benchmarks (`LEKI Makalu` / Komperdell / `silvasweden.com`: **`18 / 16 / 14 mm`** tube outer diameters, **`0.65–0.68 m`** collapsed, **`1.00–1.35 m`** overall usable range -> **`0.91–1.26 m`** grip-to-tip, `0.68 × hiker_height` flat baseline = `1.19 m` overall / `1.10 m` grip-to-tip at `1.75 m`, `-5..10 cm` uphill, `+5..10 cm` downhill, sidehill asymmetric L/R lengths) from CAD assumptions (`0.200 m` minimum internal tube overlap at max extension, `STOP` line bands).
+- **Versioned Hierarchical Blender / GLB Export (`assets/props/build_trekking_pole_v2.py`):**
+  - Exported `assets/props/trekking_pole_v2.blend`, `assets/props/trekking_pole_v2.glb` (`+Y` up, metres `1:1`, `492` tris total, `export_apply=False` preserving hierarchy), `assets/props/trekking_pole_v2.manifest.json`, and `assets/props/trekking_pole_v2_scale_preview.png`.
+  - **Node Hierarchy (`glTF` verified):**
+    - `Pole_Upper_Grip` (`212` tris, fixed palm grip origin `(0, 0, 0)`, pommel `+0.090 m`, collar `-0.540 m`, `18 mm` OD)
+    - -> `Pole_Mid_Section` (`120` tris, movable `local Y ∈ [-0.360, 0.0]`, default `-0.260`, `16 mm` OD)
+    - -> `Pole_Lower_Tip` (`160` tris, movable `local Y ∈ [-0.320, 0.0]`, default `-0.260`, `14 mm` OD, tip at `-0.580 m` local)
+    - -> `Pole_Tip_Marker` (`Empty` locator at exact carbide tip `[0, -0.580, 0]`)
+  - **Verified Bounds & Default Pose:** Default export sits at `1.190 m` overall (`1.100 m` grip-to-tip, matching `1.75 m` hiker `90°` elbow flat stance); collapsed length is `0.670 m` (`0.580 m` grip-to-tip); usable range is **`1.000–1.350 m`** overall (**`0.910–1.260 m` grip-to-tip**) with **`0.200 m` (`20 cm`)** internal overlap at max extension (`0` joint gap).
+  - **Scale Verification Render:** `assets/props/trekking_pole_v2_scale_preview.png` inspected against `ScaleRef_Hiker_175cm` across Collapsed (`0.67 m`), Uphill Min (`1.00 m`), Nominal (`1.19 m`), and Downhill Max (`1.35 m`).
+- **Godot Integration Note for Codex & Limitations:** Adjust `Pole_Mid_Section.position.y = -mid_ext` (`0..0.36 m`) and `Pole_Lower_Tip.position.y = -lower_ext` (`0..0.32 m`), or query `Pole_Tip_Marker.global_position` / `grip_to_tip = 0.58 + mid_ext + lower_ext` dynamically on uphill (`-0.05..-0.10 m`), downhill (`+0.05..+0.10 m`), and cross-slope uneven ground. Rigid concentric cylinder segments omit collar flex/vibration (`1–2°`) under peak axial load.
+
+## 2027-01-02 13:06 IST — Codex integration of adjustable poles
+
+Integrated the v2 GLB into Godot with independently translated shaft sections, bounded grip-to-tip length and grade-based adjustment. Length stays fixed during walking stance. Verified imported tip marker alignment, uphill/downhill adjustment, grounded contact and stance lock in pole_physics_test.gd. Course smoke, step climb and effort tests also passed. Length adjustment is a visual and IK approximation; no collar flex or load-dependent material deformation is simulated.

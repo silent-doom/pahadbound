@@ -27,12 +27,29 @@ func run_tests() -> void:
 	for side in ["L", "R"]:
 		var st: Dictionary = pm.get_state(side)
 		var tip: Vector3 = st.tip_world
+		var pole: Node3D = course.hiker.pole_left if side == "L" else course.hiker.pole_right
+		var marker := pole.find_child("Pole_Tip_Marker", true, false) as Node3D
+		check(marker != null, side + " v2 tip marker must exist")
+		if marker != null:
+			check(marker.global_position.distance_to(tip) < 0.005, side + " exported tip must match physical tip")
+		check(float(st.length) >= 0.91 and float(st.length) <= 1.26, side + " length must be within usable bounds")
 		var hit := ray_down(space, tip, course.player.get_rid())
 		check(not hit.is_empty(), side + " idle pole tip must be over ground")
 		if not hit.is_empty():
 			var hit_pos: Vector3 = hit["position"]
 			var err := absf(tip.y - hit_pos.y)
 			check(err <= 0.025, side + " idle pole tip must sit on ground (err=%.4f m)" % err)
+
+	# Grade changes should telescope the asset while idle.
+	var flat_length: float = pm.get_state("L").length
+	for i in range(50):
+		course.hiker.set_motion(Vector3.ZERO, 0.0, 1.0 / 60.0, 0.2, 0.0, 0.0, true)
+		await physics_frame
+	check(float(pm.get_state("L").length) < flat_length - 0.03, "Uphill pole should shorten")
+	for i in range(75):
+		course.hiker.set_motion(Vector3.ZERO, 0.0, 1.0 / 60.0, -0.2, 0.0, 0.0, true)
+		await physics_frame
+	check(float(pm.get_state("L").length) > flat_length + 0.03, "Downhill pole should lengthen")
 
 	# 2. Walk uphill manually through course physics over a full gait cycle.
 	course.set_physics_process(false)

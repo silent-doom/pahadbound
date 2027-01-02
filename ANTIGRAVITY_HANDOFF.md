@@ -1,16 +1,16 @@
 # Current Antigravity handoff
 
-Maintain this file for current tasks and HANDOFF_STATUS.md for completed work. Codex owns runtime, core and adapter files. Antigravity with Gemini owns Blender source assets and reference research.
+Codex owns runtime, core and integration. Antigravity with Gemini owns Blender assets and reference research. Completed results belong in HANDOFF_STATUS.md.
 
-## Next assignment — Adjustable trekking pole asset
+## Current assignment — Trekking pole grip and wrist strap
 
-The trail profile and pole planting work are integrated. The current runtime assumes a symmetric 1.13 m grip-to-tip length. Review how real trekking poles telescope and how length varies with hiker height and terrain.
+Prepare a small, independently usable grip and strap improvement for the existing v2 pole. Keep the telescoping shaft hierarchy and tip marker compatible.
 
-1. Record reliable references, dimensions, adjustment ranges and uncertainty. Distinguish measured specifications from design assumptions.
-2. If supported, prepare a versioned Blender pole with independently adjustable shaft segments and a clear grip and tip origin. Preserve the existing pole export.
-3. Export a metre-scale Y-up GLB, editable source, repeatable script, manifest and scale preview. Document the usable grip-to-tip range and segment overlap.
-4. Record results and limitations in HANDOFF_STATUS.md. Codex will handle Godot adjustment, IK and physics integration.
+1. Research common trekking pole strap routing and grip dimensions using reliable references. Record links, rights, measurements and assumptions in research/trekking_poles.md.
+2. If supported, create a versioned Blender source, repeatable script, Y-up metre-scale GLB and manifest under assets/props. Include a clear grip origin and strap attachment marker. Keep the v2 exports unchanged.
+3. Render a scale and attachment preview. Verify exported hierarchy, dimensions, triangle count and attachment coordinates. Document limitations and results in HANDOFF_STATUS.md and context.md.
+4. Leave runtime and core untouched for Codex integration. If evidence is insufficient for a geometry change, document the findings and deliver a scoped recommendation.
 
 ## Coordination
 
-Codex checks the workspace for completed deliverables. Antigravity needs an active agent session to execute this assignment.
+Codex checks the workspace every seven minutes. Keep this assignment active until deliverables are complete. Antigravity needs an active agent session to execute it.

@@ -1,7 +1,11 @@
 extends SkeletonModifier3D
 
 # World-space raycast pole plant + stance lock + 2-bone arm IK solver for bilateral trekking poles.
-const POLE_BELOW_GRIP := 1.13
+const MIN_GRIP_LENGTH := 0.91
+const MAX_GRIP_LENGTH := 1.26
+const DEFAULT_GRIP_LENGTH := 1.10
+const LENGTH_CHANGE_RATE := 0.18
+
 const STANCE_FRAC := 0.54
 const STRIKE_PHASE := {"L": 0.45, "R": 0.95}
 const PROBE_UP := 1.35
@@ -23,8 +27,8 @@ var pole_support := 0.0
 var pole_thrust := 0.0
 
 var _states := {
-	"L": {"was_stance": false, "planted_pos": Vector3.ZERO, "planted_normal": Vector3.UP, "has_ground": false, "tip_world": Vector3.ZERO, "grip_world": Vector3.ZERO},
-	"R": {"was_stance": false, "planted_pos": Vector3.ZERO, "planted_normal": Vector3.UP, "has_ground": false, "tip_world": Vector3.ZERO, "grip_world": Vector3.ZERO},
+	"L": {"was_stance": false, "planted_pos": Vector3.ZERO, "planted_normal": Vector3.UP, "has_ground": false, "tip_world": Vector3.ZERO, "grip_world": Vector3.ZERO, "length": DEFAULT_GRIP_LENGTH},
+	"R": {"was_stance": false, "planted_pos": Vector3.ZERO, "planted_normal": Vector3.UP, "has_ground": false, "tip_world": Vector3.ZERO, "grip_world": Vector3.ZERO, "length": DEFAULT_GRIP_LENGTH},
 }
 
 func get_state(side: String) -> Dictionary:
@@ -73,6 +77,11 @@ func _process_modification_with_delta(delta: float) -> void:
 			continue
 
 		var shoulder_w := sk.to_global(sk.get_bone_global_pose(upper_idx).origin)
+		# Keep length fixed during a walking stance so the planted tip cannot slide.
+		var desired_length := clampf(DEFAULT_GRIP_LENGTH - clampf(grade * 0.4, -0.08, 0.08), MIN_GRIP_LENGTH, MAX_GRIP_LENGTH)
+		if not walking or not bool(state.was_stance):
+			state.length = move_toward(float(state.length), desired_length, LENGTH_CHANGE_RATE * maxf(delta, 0.0))
+		var pole_length: float = state.length
 		var tip_target := Vector3.ZERO
 		var planted := false
 
@@ -138,7 +147,7 @@ func _process_modification_with_delta(delta: float) -> void:
 				state.has_ground = false
 				tip_target = shoulder_w + forward_w * 0.24 + right_w * (side_sign * 0.14) - up_w * 1.24
 
-		# Compute ergonomic hand grip point on the 1.13 m pole arc within natural arm reach.
+		# Compute ergonomic hand grip point on the selected pole arc within natural arm reach.
 		var upper_origin := sk.get_bone_global_pose(upper_idx).origin
 		var fore_origin := sk.get_bone_global_pose(fore_idx).origin
 		var hand_origin := sk.get_bone_global_pose(hand_idx).origin
@@ -148,17 +157,17 @@ func _process_modification_with_delta(delta: float) -> void:
 
 		var anchor_aim := shoulder_w + forward_w * (0.18 + clampf(-grade, -0.25, 0.25) * 0.25) + right_w * (side_sign * 0.05)
 		var pole_up := (anchor_aim - tip_target).normalized()
-		var ideal_grip_w := tip_target + pole_up * POLE_BELOW_GRIP
+		var ideal_grip_w := tip_target + pole_up * pole_length
 		var arm_vec := ideal_grip_w - shoulder_w
 		var arm_dist := arm_vec.length()
 		var grip_w := ideal_grip_w
 		if arm_dist > max_reach:
 			grip_w = shoulder_w + arm_vec.normalized() * max_reach
-			if planted and grip_w.distance_to(tip_target) > POLE_BELOW_GRIP + 0.05:
+			if planted and grip_w.distance_to(tip_target) > pole_length + 0.05:
 				# Dropoff exceeds pole + arm reach; pole cannot remain sky-planted.
 				planted = false
 				state.has_ground = false
-				tip_target = grip_w - pole_up * POLE_BELOW_GRIP
+				tip_target = grip_w - pole_up * pole_length
 		elif arm_dist < 0.18:
 			grip_w = shoulder_w + (arm_vec.normalized() if arm_dist > 0.001 else forward_w) * 0.18
 
@@ -170,8 +179,8 @@ func _process_modification_with_delta(delta: float) -> void:
 
 		var actual_hand_w := sk.to_global(sk.get_bone_global_pose(hand_idx).origin)
 		var shaft_up := (actual_hand_w - tip_target).normalized()
-		var shaft_grip_w := (tip_target + shaft_up * POLE_BELOW_GRIP) if (planted and pole_blend > 0.90) else actual_hand_w
-		var final_tip_w := shaft_grip_w - shaft_up * POLE_BELOW_GRIP
+		var shaft_grip_w := (tip_target + shaft_up * pole_length) if (planted and pole_blend > 0.90) else actual_hand_w
+		var final_tip_w := shaft_grip_w - shaft_up * pole_length
 
 		state.grip_world = shaft_grip_w
 		state.tip_world = final_tip_w
@@ -188,6 +197,15 @@ func _process_modification_with_delta(delta: float) -> void:
 				x_axis = x_axis.normalized()
 			var z_axis := x_axis.cross(shaft_up).normalized()
 			pole_node.global_transform = Transform3D(Basis(x_axis, shaft_up, z_axis).orthonormalized(), shaft_grip_w)
+			var mid := pole_node.find_child("Pole_Mid_Section", true, false) as Node3D
+			var lower := pole_node.find_child("Pole_Lower_Tip", true, false) as Node3D
+			if mid != null and lower != null:
+				# Share extension equally within both segment travel limits.
+				var extension := pole_length - 0.58
+				var mid_ext := clampf(maxf(extension * 0.5, extension - 0.32), 0.0, 0.36)
+				var lower_ext := clampf(extension - mid_ext, 0.0, 0.32)
+				mid.position.y = -mid_ext
+				lower.position.y = -lower_ext
 
 	planted_left = _states["L"].has_ground and pole_blend > 0.5
 	planted_right = _states["R"].has_ground and pole_blend > 0.5
