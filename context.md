@@ -239,3 +239,15 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 14:13 IST — Codex
 - Added waypoint-start graphical profiling and measured two additional trail sections. Frame times varied between runs; repeat profiling at waypoint 135 remains queued.
+
+
+## 2027-01-02 14:14 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Photo-guided open meadow surface*: audited `waypoint_090.png` / `waypoint_135.png` against cropped Triund meadow refs (`8679784957`, `8680894554`, `151.3 m` / `211.2 m` west, `CC BY-SA 2.0`) in [research/ground_cover.md](research/ground_cover.md) (Section 5), distinguishing observed golden-straw/olive tussock mosaics and dark earth scars from inferred open-ridge patch layouts.
+- Exported versioned open-meadow macro terrain [triund_ridge_terrain_v5.glb](assets/terrain/triund_ridge_terrain_v5.glb) (`1:1` identical `40,401`-vert mesh/collision; `off_trail_warm_soil_leak = 0.0`) + [triund_terrain_albedo_v5.png](assets/terrain/triund_terrain_albedo_v5.png), seamless `2.0 m` [turf_v2_albedo.png](assets/surfaces/turf_v2_albedo.png) / `_normal.png` / `_roughness.png`, and multi-tuft [triund_meadow_tufts_v2.glb](assets/vegetation/triund_meadow_tufts_v2.glb) (`1,116` tris total / `284–460` tris per spreading `0.91–1.43 m` patch, `~409.2k` tris at `1,100` instances), verified in [triund_terrain_albedo_v4_vs_v5.png](assets/terrain/triund_terrain_albedo_v4_vs_v5.png) and [triund_meadow_tufts_v1_vs_v2.png](assets/vegetation/triund_meadow_tufts_v1_vs_v2.png), and logged Section 40 in `HANDOFF_STATUS.md` (`v1–v4`, `runtime/`, and `core/` untouched).
+- Limitation: pre-monsoon straw tint vs monsoon green and open-dome patch coordinates are inferred regional calibrations; Godot integration awaits Codex.
+
+## 2027-01-02 14:14 IST — Codex
+- Repeated the waypoint 135 benchmark. Frame intervals varied across runs, while the repeat physics p95 was 0.82 ms. Queued a live stone-step camera check.
+
+## 2027-01-02 14:17 IST — Codex
+- Integrated photo-guided meadow terrain, turf and 1,100 ground-cover mats. Full-route and placement tests passed. Assigned the distant backdrop review to Antigravity.

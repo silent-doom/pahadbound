@@ -11,6 +11,7 @@ Preserves all existing assets/terrain/* exports untouched.
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 from pathlib import Path
@@ -336,8 +337,63 @@ def generate_slate() -> Dict[str, object]:
     return save_surface_maps("slate", albedo, height, normal_strength=5.8, roughness_float=roughness)
 
 
+def generate_turf_v2() -> Dict[str, object]:
+    """Generate patchy Triund open-meadow turf + dry straw tussock mounds + humus/grit pockets."""
+    macro_clump = periodic_fbm(TEX_SIZE, ((3, 0.34), (6, 0.34), (12, 0.20), (24, 0.12)), seed_base=2501)
+    soil_under = periodic_fbm(TEX_SIZE, ((4, 0.16), (8, 0.26), (16, 0.28), (32, 0.18), (64, 0.12)), seed_base=2109)
+    blade_h, blade_mask, thatch_mask = periodic_grass_strands(TEX_SIZE, count=2600, seed=2209)
+    pebble_h, pebble_mask = periodic_angular_grit(TEX_SIZE, count=42, seed=2609)
+
+    # Tussock mounds sit proud while worn earth crevices dip cleanly between clumps
+    clump_mound = np.clip((macro_clump - 0.34) * 1.9, 0.0, 1.0)
+    earth_gap = np.clip((0.40 - macro_clump) * 2.4, 0.0, 1.0)
+    height = np.clip(0.24 * soil_under + 0.30 * clump_mound + 0.48 * blade_h + 0.18 * pebble_h, 0.0, 1.0)
+
+    earth_dark = np.array([0.21, 0.19, 0.14], dtype=np.float32)
+    moss_under = np.array([0.22, 0.26, 0.14], dtype=np.float32)
+    green_olive = np.array([0.27, 0.33, 0.17], dtype=np.float32)
+    straw_crown = np.array([0.44, 0.40, 0.25], dtype=np.float32)
+    gravel_col = np.array([0.42, 0.41, 0.38], dtype=np.float32)
+
+    t_grass = np.clip(soil_under * 1.35 - 0.15, 0.0, 1.0)[..., None]
+    blade_col = moss_under * (1.0 - t_grass) + green_olive * t_grass
+    albedo = moss_under * (1.0 - 0.85 * blade_mask[..., None]) + blade_col * (0.85 * blade_mask[..., None])
+    crown_thatch = np.clip(0.65 * thatch_mask + 0.48 * clump_mound * blade_mask, 0.0, 1.0)[..., None]
+    albedo = albedo * (1.0 - 0.62 * crown_thatch) + straw_crown * (0.62 * crown_thatch)
+    # Mix exposed dark alpine humus crevices and embedded gravel chips
+    albedo = albedo * (1.0 - 0.68 * earth_gap[..., None]) + earth_dark * (0.68 * earth_gap[..., None])
+    albedo = albedo * (1.0 - 0.55 * pebble_mask[..., None]) + gravel_col * (0.55 * pebble_mask[..., None])
+    albedo = albedo * (0.82 + 0.34 * height[..., None])
+
+    roughness = 0.91 - 0.09 * blade_mask + 0.04 * earth_gap - 0.06 * pebble_mask
+    roughness = np.clip(roughness, 0.78, 0.96)
+
+    return save_surface_maps("turf_v2", albedo, height, normal_strength=6.8, roughness_float=roughness)
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate Triund ground surface PBR textures.")
+    parser.add_argument("--variant", choices=("v1", "v2"), default="v1")
+    args = parser.parse_args()
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    if args.variant == "v2":
+        turf_v2 = generate_turf_v2()
+        manifest_v2 = {
+            "name": "Triund Open-Meadow Turf Detail Pack (v2)",
+            "license": "Project-original procedural assets (CC0-compatible)",
+            "resolution_px": [TEX_SIZE, TEX_SIZE],
+            "tile_world_scale_m": TILE_WORLD_M,
+            "recommended_godot_repeats_on_200m_terrain": 100.0,
+            "normal_convention": "OpenGL tangent-space (+X right, +Y up, +Z out)",
+            "surfaces": {"turf_v2": turf_v2},
+            "notes": "Preserves soil_*, turf_*, slate_* v1 unchanged. Compatible with runtime/terrain_detail.gdshader turf_color / turf_normal / turf_roughness slots.",
+        }
+        v2_path = OUT_DIR / "surfaces_v2.manifest.json"
+        v2_path.write_text(json.dumps(manifest_v2, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(manifest_v2, indent=2))
+        return
+
     surfaces = {
         "soil": generate_soil(),
         "turf": generate_turf(),

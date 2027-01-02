@@ -2,8 +2,8 @@
 
 ## Active assignments
 
-1. **Route performance** — Repeat waypoint 135 profiling to separate frame-time variability from scene cost. Compare with a controlled run after meadow integration.
-2. **Visual acceptance** — Review the open meadow and distant backdrop after the photo-guided surface study. Keep measured terrain and inferred detail distinct.
+1. **Live step acceptance** — Measure camera and capsule motion over actual placed stone steps on the course, including descent.
+2. **Visual acceptance** — Review distant backdrop detail against the next photo-guided study. Keep measured terrain and inferred detail distinct.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -83,3 +83,13 @@ Added graphical route review captures at five waypoints. Inspection at 40, 90 an
 ## 2027-01-02 14:13 IST — Additional graphical route profiles
 
 Extended the graphical benchmark with `--start-waypoint=90` and `--start-waypoint=135`. On the Apple M4 at 1280×720, GL Compatibility and VSync on, the recorded 30-second runs showed process-frame p95 of 13.24 ms and 22.91 ms respectively. Physics monitor p95 was 2.02 ms and 0.91 ms. An earlier run at 135 recorded 13.24 ms process-frame p95, so the difference is not yet attributable to scene complexity. Reports include only the sampled distance after settling. Frame intervals include scheduling and synchronization.
+
+## 2027-01-02 14:14 IST — Waypoint 135 repeat
+
+A repeat at waypoint 135 recorded process-frame p95 18.86 ms and physics monitor p95 0.82 ms. The three observed process-frame p95 values were 13.24, 22.91 and 18.86 ms. This variability prevents a reliable conclusion about the cost of this section. The repeat is saved separately in `research/traversal_waypoint_135_repeat_profile.json`.
+
+## 2027-01-02 14:17 IST — Open meadow integration
+
+Integrated v5 terrain, v2 turf PBR and 1,100 multi-tuft mats on the open ridge. Verified v4/v5 position buffers have identical hashes and retained collision v3. The meadow acceptance test checks placement count, zone and 1.9 m trail clearance. The full 330.98 m automated route and smoke test passed. Graphical waypoint review confirmed more visible ground cover, though distant slopes still look smooth.
+
+A 30-second waypoint 135 sample on Apple M4, 1280×720 GL Compatibility with VSync on recorded process-frame p95 14.12 ms and physics monitor p95 0.58 ms. Previous runs varied substantially, so this does not establish the incremental cost. Mats are static procedural placements and are not exact surveyed ground cover.

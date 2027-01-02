@@ -1,0 +1,99 @@
+{
+  "name": "Triund Open-Meadow Multi-Tuft Ground Cover Clusters (v2)",
+  "version": "v2",
+  "unit": "metres",
+  "up_axis": "+Y (glTF export_yup=True)",
+  "blend_file": "assets/vegetation/triund_meadow_tufts_v2.blend",
+  "glb_file": "assets/vegetation/triund_meadow_tufts_v2.glb",
+  "preview_image": "assets/vegetation/triund_meadow_tufts_v1_vs_v2.png",
+  "total_vertices": 1242,
+  "total_triangles": 1116,
+  "rendering_budget": {
+    "per_instance_triangles_range": [
+      284,
+      460
+    ],
+    "recommended_meadow_instances_range": "900-1400",
+    "estimated_scene_triangles_at_1100_instances": 409200,
+    "alpha_cutout_required": false
+  },
+  "variations": [
+    {
+      "name": "Triund_Meadow_Mat_01",
+      "mesh_name": "Triund_Meadow_Mat_01_Mesh",
+      "vertex_count": 414,
+      "triangle_count": 372,
+      "subtuft_count": 5,
+      "glb_bounds_min_m": [
+        -0.582,
+        -0.045,
+        -0.521
+      ],
+      "glb_bounds_max_m": [
+        0.606,
+        0.257,
+        0.442
+      ],
+      "dimensions_yup_m": [
+        1.187,
+        0.302,
+        0.963
+      ],
+      "height_above_ground_m": 0.257,
+      "root_skirt_depth_m": 0.045
+    },
+    {
+      "name": "Triund_Meadow_Mat_02",
+      "mesh_name": "Triund_Meadow_Mat_02_Mesh",
+      "vertex_count": 518,
+      "triangle_count": 460,
+      "subtuft_count": 6,
+      "glb_bounds_min_m": [
+        -0.636,
+        -0.05,
+        -0.556
+      ],
+      "glb_bounds_max_m": [
+        0.792,
+        0.29,
+        0.497
+      ],
+      "dimensions_yup_m": [
+        1.428,
+        0.34,
+        1.053
+      ],
+      "height_above_ground_m": 0.29,
+      "root_skirt_depth_m": 0.05
+    },
+    {
+      "name": "Triund_Meadow_Mat_03",
+      "mesh_name": "Triund_Meadow_Mat_03_Mesh",
+      "vertex_count": 310,
+      "triangle_count": 284,
+      "subtuft_count": 4,
+      "glb_bounds_min_m": [
+        -0.43,
+        -0.04,
+        -0.405
+      ],
+      "glb_bounds_max_m": [
+        0.476,
+        0.198,
+        0.373
+      ],
+      "dimensions_yup_m": [
+        0.906,
+        0.238,
+        0.777
+      ],
+      "height_above_ground_m": 0.198,
+      "root_skirt_depth_m": 0.04
+    }
+  ],
+  "placement_guidance": {
+    "corridor_clearance_m": "Keep >= 1.15 m from trail centerline (preserve the ~1.0-1.5 m walkable tread); use low Meadow_Mat_03 for inner trail edges.",
+    "slope_filter": "Scatter on grassy gentle-to-moderate meadow slopes (normal.y >= 0.76) up to ~28 m off-trail in open upper ridges (Z_world > 15 m / waypoints 90-135).",
+    "patchiness": "Modulate density with 2D noise so clusters coalesce into contoured terraces rather than a uniform grid."
+  }
+}

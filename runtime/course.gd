@@ -42,6 +42,7 @@ var detail_material: ShaderMaterial
 var original_material: Material
 var shrubs: Node3D
 var grass: Node3D
+var meadow: Node3D
 var rocks: Node3D
 var outcrops: Node3D
 var trees: Node3D
@@ -87,6 +88,8 @@ func _ready() -> void:
 	add_child(shrubs)
 	grass = GrassScatter.new()
 	add_child(grass)
+	meadow = preload("res://meadow_scatter.gd").new()
+	add_child(meadow)
 	rocks = RockScatter.new()
 	add_child(rocks)
 	outcrops = preload("res://outcrop_scatter.gd").new()
@@ -160,7 +163,8 @@ func setup_terrain_detail(mesh_node: MeshInstance3D) -> void:
 	for surface in ["soil", "turf", "slate"]:
 		for channel in ["albedo", "normal", "roughness"]:
 			var parameter: String = surface + ("_color" if channel == "albedo" else "_" + channel)
-			var texture: Texture2D = load("res://terrain/surfaces/%s_%s.png" % [surface, channel])
+			var texture_surface: String = "turf_v2" if surface == "turf" else surface
+			var texture: Texture2D = load("res://terrain/surfaces/%s_%s.png" % [texture_surface, channel])
 			detail_material.set_shader_parameter(parameter, texture)
 	mesh_node.material_override = detail_material
 
@@ -282,6 +286,8 @@ func _input(event: InputEvent) -> void:
 			KEY_B:
 				if is_instance_valid(grass):
 					grass.visible = not grass.visible
+					if is_instance_valid(meadow):
+						meadow.visible = grass.visible
 			KEY_N:
 				if is_instance_valid(rocks):
 					rocks.visible = not rocks.visible

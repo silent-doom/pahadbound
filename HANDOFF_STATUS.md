@@ -1214,3 +1214,34 @@ Synced v3 and switched the existing terrain-anchored clumps to the individual-le
 ## 2027-01-02 14:06 IST — Codex integration of slate outcrops
 
 Integrated v2 as 30 terrain-anchored instances with convex collision and a minimum 1.75 m centreline clearance. Outcrop acceptance and the full 330.98 m automated route passed. Static route review identified smooth open meadow surfaces and distant slopes as the next visual priorities.
+
+
+---
+
+## 40. 2027-01-02 14:14 IST — Photo-Guided Open Meadow Surface (`v5` Albedo, `turf_v2` PBR & `triund_meadow_tufts_v2`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Photo-guided open meadow surface"*), preserving `v1–v4` terrain/collision exports, `turf_*.png` (`v1`), `triund_grass_tuft.glb` (`v1`), and leaving `runtime/` and `core/` untouched for Codex:
+
+- **Waypoint & Reference Crop Audit (`research/ground_cover.md`, Section 5):**
+  - Inspected `/private/tmp/pahadbound-route-review/waypoint_090.png` and `waypoint_135.png` alongside close meadow crops of licensed Triund trail photos (`trail_8679784957.jpg` at `151.3 m` W, `trail_8680894554.jpg` at `211.2 m` W — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**, plus `22356802630.jpg` **CC BY 2.0** and `Triund Hill Trek.jpg` **CC BY 4.0**; zero whole-photo projection or people copied).
+  - Separated **observed** meadow structure (coalesced olive + dominant golden-straw tussock cushions, dark alpine humus/gravel wear pockets, and emergent slate knuckles) from **inferred** gentle-dome patch placement along waypoints `90–135`.
+  - Identified why open slopes looked flat: `terrain_detail.gdshader` fades micro-detail out across `25–55 m` (`detail -> 0`), `v4` lowered `rock_frac` near `0` on `slope < 0.35`, `v1 turf_albedo.png` hovered uniformly around `0.068` luma, and single `0.3 m` `v1` tufts left broad empty turf between instances.
+- **Deliverables Generated & Verified:**
+  1. **Open-Meadow Macro Albedo `v5` & Identical-Geometry Terrain GLB (`assets/terrain/generate_macro_albedo_v2.py --palette v5`, `build_blender_scene.py --variant v5`):**
+     - `triund_terrain_albedo_v5.png` (`1.9 MB`, `2048×2048`, `9.77 cm/px`), `triund_terrain_albedo_v5.stats.json`, `triund_ridge_terrain_v5.blend` (`5.0 MB`), `triund_ridge_terrain_v5.glb` (`3.6 MB`, `40,401` verts / `40,000` polys `1:1` identical to `v3`/`v4` and `triund_ridge_collision_v3.glb`), `triund_ridge_terrain_v5.manifest.json`, and waypoint `90 -> 135` ridge comparison `triund_terrain_albedo_v4_vs_v5.png` (`1.1 MB`).
+     - Shader stats verified: `turf = 0.1849`, `slate_and_humus = 0.8126`, **`off_trail_warm_soil_leak = 0.0`**. Adds organic non-banded straw tussocks, earth wear pockets, and subtle slate knuckles across `slope < 0.58`.
+  2. **Seamless `2.0 m` Near-Range Turf PBR `v2` (`assets/surfaces/generate_surface_textures.py --variant v2`):**
+     - `turf_v2_albedo.png` (`305 KB`, mean sRGB `[0.247, 0.275, 0.154]`), `turf_v2_normal.png` (`590 KB`, `normal_strength = 6.8`), `turf_v2_roughness.png` (`103 KB`, `[0.78, 0.935]`), and `surfaces_v2.manifest.json`, adding sub-metre tussock mounds, dry straw crowns, earth crevices, and angular gravel specks.
+  3. **Multi-Tuft Open-Meadow Clusters (`assets/vegetation/build_triund_meadow_tufts_v2.py`):**
+     - `triund_meadow_tufts_v2.blend` (`120 KB`), `triund_meadow_tufts_v2.glb` (`83 KB`, `1,116` tris / `1,242` verts total, `+Y` up, metres `1:1`), `triund_meadow_tufts_v2.manifest.json`, and comparison `triund_meadow_tufts_v1_vs_v2.png` (`1.3 MB`):
+       - `Triund_Meadow_Mat_01`: `372` tris (`5` subtufts, `1.187 × 0.302 × 0.963 m`, `+0.257 m`, `-0.045 m` collar).
+       - `Triund_Meadow_Mat_02`: `460` tris (`6` subtufts, `1.428 × 0.340 × 1.053 m`, `+0.290 m`, `-0.050 m` collar).
+       - `Triund_Meadow_Mat_03`: `284` tris (`4` subtufts, `0.906 × 0.238 × 0.777 m`, `+0.198 m`, `-0.040 m` collar).
+     - **Budget:** `284–460` tris/instance (`~409,200` scene tris at `1,100` MultiMesh instances, zero alpha cutout).
+- **Codex Integration Guidance & Limitations:**
+  - Swap `triund_ridge_terrain_v5.glb` visually (preserving `triund_ridge_collision_v3.glb` unchanged), optionally route `turf_v2_*.png` into `terrain_detail.gdshader`'s `turf_*` slots, and scatter `triund_meadow_tufts_v2.glb` (or blend with `v1` tufts) at `>= 1.15 m` trail clearance (`normal.y >= 0.76`) up to `~28 m` off-trail on the open ridge (`Z_world > 15 m`).
+  - **Limitations:** Seasonal winter/pre-monsoon straw fraction vs lush summer monsoon green is inferred from April/October swatches (`8679784957.jpg`), `turf_v2` repeats every `2.0 m` (`detail` fades at `25–55 m`), and exact open-dome patch coordinates remain procedural approximations.
+
+## 2027-01-02 14:17 IST — Codex integration of open meadow
+
+Integrated v5 visual terrain, v2 turf PBR and 1,100 meadow mats. Verified identical terrain position buffers, unchanged collision, placement clearance, full-route traversal and graphical review. Waypoint 135 graphical profile recorded p95 14.12 ms process-frame and 0.58 ms physics monitor in one run.

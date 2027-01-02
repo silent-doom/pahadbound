@@ -1,0 +1,40 @@
+{
+  "name": "Triund Open-Meadow Turf Detail Pack (v2)",
+  "license": "Project-original procedural assets (CC0-compatible)",
+  "resolution_px": [
+    512,
+    512
+  ],
+  "tile_world_scale_m": 2.0,
+  "recommended_godot_repeats_on_200m_terrain": 100.0,
+  "normal_convention": "OpenGL tangent-space (+X right, +Y up, +Z out)",
+  "surfaces": {
+    "turf_v2": {
+      "albedo": {
+        "file": "assets/surfaces/turf_v2_albedo.png",
+        "color_space": "sRGB",
+        "bytes": 311855,
+        "mean_srgb": [
+          0.247,
+          0.275,
+          0.154
+        ]
+      },
+      "normal": {
+        "file": "assets/surfaces/turf_v2_normal.png",
+        "color_space": "Linear (OpenGL +X right, +Y up, +Z out)",
+        "bytes": 604493
+      },
+      "roughness": {
+        "file": "assets/surfaces/turf_v2_roughness.png",
+        "color_space": "Linear grayscale",
+        "bytes": 105586,
+        "range": [
+          0.78,
+          0.935
+        ]
+      }
+    }
+  },
+  "notes": "Preserves soil_*, turf_*, slate_* v1 unchanged. Compatible with runtime/terrain_detail.gdshader turf_color / turf_normal / turf_roughness slots."
+}
