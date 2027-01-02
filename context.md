@@ -378,3 +378,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 16:15 IST — Codex
 - Measured applied foot correction at waypoint 135 and compared live sole penetration with and without the guard. Kept clearance behavior unchanged. All 25 checks passed.
+
+## 2027-01-02 16:16 IST — Codex
+- Integrated trail transitions v7 and soil v2. Reviewed waypoint 135 and captured a targeted foot contact sheet. All 25 checks passed.

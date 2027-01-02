@@ -1491,3 +1491,7 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail tread and verge transitio
 - **Codex Integration Guidance & Limitations:**
   - Update `runtime/sync_terrain.py` (`triund_ridge_terrain_v6.glb -> triund_ridge_terrain_v7.glb`, plus copy `soil_v2_*.png`) and `runtime/course.gd` (`texture_surface := "soil_v2" if surface == "soil" else ...`) — mesh vertices, `trail_distance.png`, and `triund_ridge_collision_v3.glb` stay `100%` unchanged.
   - **Limitations:** Verge pebble scatter (`9.77 cm/texel` macro albedo) and close-up `soil_v2` gravel lag remain procedural calibrations rather than sub-centimetre trail photogrammetry.
+
+## 2027-01-02 16:16 IST — Codex integration of trail transitions v7
+
+Integrated terrain v7 and soil v2. Graphical route review and all 25 checks passed. Captured a targeted foot contact sheet near waypoint 135 using a manually positioned review camera.

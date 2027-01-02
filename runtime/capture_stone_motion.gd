@@ -11,21 +11,43 @@ func capture() -> void:
 		quit(1)
 		return
 	var output := "user://stone_motion.png"
+	var start_waypoint := 0
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--output="):
 			output = arg.trim_prefix("--output=")
+		elif arg.begins_with("--start-waypoint="):
+			start_waypoint = int(arg.trim_prefix("--start-waypoint="))
 	var course = load("res://course.tscn").instantiate()
 	root.add_child(course)
 	for i in range(90):
 		await physics_frame
 	course.hud.visible = false
 	var points: Array = JSON.parse_string(FileAccess.get_file_as_string("res://terrain/trail_points.json"))
+	if start_waypoint < 0 or start_waypoint >= points.size() - 1:
+		push_error("Start waypoint outside route.")
+		quit(1)
+		return
+	if start_waypoint > 0:
+		var p := Vector3(points[start_waypoint][0], 0, points[start_waypoint][1])
+		var query := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 150, p + Vector3.DOWN * 150)
+		query.exclude = [course.player.get_rid()]
+		var hit: Dictionary = course.get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty():
+			push_error("No ground at start waypoint.")
+			quit(1)
+			return
+		course.player.global_position = hit.position + Vector3.UP * 0.04
+		course.player.velocity = Vector3.ZERO
+		course.horizontal_velocity = Vector3.ZERO
+		course.step_presentation.reset()
+		for i in range(20):
+			await physics_frame
 	var event := InputEventKey.new()
 	event.keycode = KEY_W
 	event.physical_keycode = KEY_W
 	event.pressed = true
 	Input.parse_input_event(event)
-	var waypoint := 1
+	var waypoint := start_waypoint + 1
 	var sheet := Image.create(1280, 720, false, Image.FORMAT_RGB8)
 	var started := false
 	var count := 0
@@ -59,5 +81,6 @@ func capture() -> void:
 		quit(1)
 		return
 	var result := sheet.save_png(output)
-	print("Stone motion sheet: ", output, " frames=", count, " guard_change_m=", course.hiker.feet.max_guard_change)
+	print("Stone motion sheet: ", output, " start_waypoint=", start_waypoint, " frames=", count,
+		" guard_change_m=", course.hiker.feet.max_guard_change)
 	quit(0 if result == OK else 1)

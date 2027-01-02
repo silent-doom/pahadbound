@@ -2,10 +2,16 @@
 
 ## Active assignments
 
-1. **Foot pose continuity** — Review the visual foot motion at the waypoint 135 guard event.
-2. **Trail transitions** — Verify the next tread and verge delivery when available.
+1. **Route rendering** — Check the new tread and verge at later bends for frame-time spikes.
+2. **Character integration** — Review the next character surface delivery when available.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 16:16 IST — Trail transitions and foot review
+
+Integrated terrain v7 and soil v2. Graphical waypoint 135 review showed a more broken gravel verge. All 25 checks passed.
+
+Captured a 16-frame foot contact sheet near waypoint 135 in captures/stone_motion.png. The close review camera is manually positioned, so this sheet does not measure the gameplay camera. The foot correction can reach 80 mm; the guard remains enabled to limit penetration.
 
 ## 2027-01-02 16:15 IST — Applied foot correction measurement
 
