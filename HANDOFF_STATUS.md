@@ -1101,3 +1101,22 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trekking pole grip and wrist st
 ## 2027-01-02 13:11 IST — Codex integration of grip and strap
 
 Integrated the v3 pole export into Godot. Verified strap mesh and anchor coordinates, tip alignment, stance lock and grade adjustment. Pole physics, course smoke, step climb and effort tests passed. The strap remains a rigid mesh without wrist deformation.
+
+
+---
+
+## 35. 2027-01-02 13:17 IST — Hiking Boot Sole Contact, Tread & Traction Study (`boot_sole_study_v1`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Hiking boot sole contact study"*), preserving `hiker_character_v5_fatigued_gait.*`, `53`-bone rig, animations, and all `runtime/` / `core/` files untouched for Codex:
+
+- **Mesh Audit & Biomechanics Research (`research/character_gear.md`, Section 4):**
+  - Audited `Hiker_Boots_Mesh` in `hiker_character_v5_fatigued_gait.blend`: `228` verts / `440` tris, `266 × 100 mm` footprint (`X ∈ [±0.035, ±0.135]`, `Y ∈ [-0.184, +0.082]`), `Z_min = 0.0004 m`, with only `32` bottom vertices forming a completely flat sole slab (`0 mm` lugs, no heel breast notch or toe rocker).
+  - Synthesized public outdoor footwear & traction literature (`vibram.com`, `runrepeat.com`, `hikingfeet.com`, `gearandhome.com`, `outdoorgearlab.com`, `outdoorvoyage.com`, `speck-sports.com`, `panoramaortho.com`) for mixed Triund mud + wet Kangra slate: **`5.0 mm` hybrid lug depth** (`4–6 mm` tradeoff avoiding clogged mud while retaining rock contact area), **`12–15 mm` clearing pitch**, **broad forefoot wet-slate climbing pad**, **`90°` undercut heel-brake breast wall**, and **`~11°` (`+11.5 mm`) forefoot toe rocker**.
+- **Versioned Sole Study Export (`assets/characters/build_boot_sole_study.py`):**
+  - Exported `assets/characters/boot_sole_study_v1.blend`, `assets/characters/boot_sole_study_v1.glb` (`46 KB`, `832` tris total / `416` per foot, `+Y` up, metres `1:1`), `assets/characters/boot_sole_study_v1.manifest.json`, and 3-panel comparison `assets/characters/boot_sole_study_v1_preview.png` (underside chevron tread + side profile vs flat `v5` boot + grounded pair at `Z = 0`).
+  - **Contact Height Contract Preserved:** Verified `sole_min_z = 0.0004 m` (`L` bounds `X ∈ [0.0332, 0.1352]`, `Y ∈ [-0.184, 0.082]`, `Z ∈ [0.0004, 0.0343]`), matching `hiker_gait_contacts_v5.json` (`sole_below_foot_bone = 0.0988 m`) within `0.0 mm`.
+- **Integration Guidance & Limitations:** Standalone `Boot_Outsole_L` / `Boot_Outsole_R` meshes can either replace the flat `Hiker_Boots` sole bottom in a future character skinning pass (`DEF-foot` / `DEF-toe` bone weights) or guide wet-slate vs mud slip curves in Godot; faceted low-poly lugs omit sub-millimetre rubber siping and elastic tread compression under load.
+
+## 2027-01-02 13:23 IST — Codex review of boot sole study
+
+Accepted the standalone study as a reference for future character skinning. It preserves the documented sole contact height. The existing character mesh remains unchanged because the study is not rigged. The next Antigravity assignment covers photo-guided Triund scenery.

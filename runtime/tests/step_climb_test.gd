@@ -25,14 +25,18 @@ func run_test() -> void:
 	box(world, Vector3(1, 0.2, 2), Vector3(0.5, 0.4, 2), true)
 	var player := make_player(world, -2.0)
 	var blocked := make_player(world, 2.0)
+	var step_lifts := 0
 	for i in range(100):
 		await physics_frame
 		for body in [player, blocked]:
 			body.velocity = Vector3(1, -0.5, 0)
-			StepClimb.try_step(body, Vector3(1.0 / 60.0, 0, 0))
+			var rise := StepClimb.try_step(body, Vector3(1.0 / 60.0, 0, 0))
+			if body == player and rise > 0.02:
+				step_lifts += 1
 			body.move_and_slide()
-	var passed: bool = player.position.x > 1.6 and blocked.position.x < 0.75
-	print("Step climb passed: ", passed, " | low: ", player.position.x, " | tall: ", blocked.position.x)
+			StepClimb.settle_step(body, 1.0 / 60.0)
+	var passed: bool = player.position.x > 1.6 and blocked.position.x < 0.75 and step_lifts == 1
+	print("Step climb passed: ", passed, " | low: ", player.position.x, " | tall: ", blocked.position.x, " | lifts: ", step_lifts)
 	quit(0 if passed else 1)
 
 func make_player(world: Node3D, lane: float) -> CharacterBody3D:

@@ -8,7 +8,7 @@ static void near(double actual, double expected) {
 
 int main() {
     const double grades[] = {-0.2, 0.0, 0.2};
-    const double speeds[] = {0.672404136, 0.954186889, 0.473835186};
+    const double speeds[] = {0.7700717759, 1.0927838673, 0.5426604085};
     const double fatigue_no_poles[] = {0.3116834987, 0.3097362489, 0.3175252480};
     const double fatigue_with_poles[] = {0.3087626240, 0.3082758116, 0.3140201984};
     for (int i = 0; i < 3; ++i) {
@@ -37,6 +37,10 @@ int main() {
     near(trek::next_fatigue(0.3, -10, true, 0, 8), 0.3);
     near(trek::next_fatigue(0, 10, false, 0, 8), 0);
     near(trek::next_fatigue(0.99, 100, true, 0.2, 16), 1);
+    const double fresh = trek::walking_speed(0, 8, 75, 0);
+    const double tired = trek::walking_speed(0, 8, 75, 1);
+    assert(tired < fresh && tired / fresh > 0.75 && tired / fresh < 0.80);
+    assert(trek::walking_speed(0, 8, 75, 0.5) < fresh);
     assert(trek::walking_speed(0, 16, 75, 0) < trek::walking_speed(0, 8, 75, 0));
     assert(trek::next_fatigue(0, 10, true, 0, 8, 60) >
            trek::next_fatigue(0, 10, true, 0, 8, 90));

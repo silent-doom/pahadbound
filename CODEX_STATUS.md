@@ -2,9 +2,10 @@
 
 ## Active assignments
 
-1. **Foot contact validation** — Add a reproducible test that measures sole clearance and stance drift across level, uphill and stepped surfaces. Document tolerances and any failures. Improve the runtime only where measurements justify it.
-2. **Traversal performance** — Measure physics and rendering frame times on the MacBook Air during a representative Triund traversal. Record hardware, settings, sample size and frame-time percentiles. Reduce the largest measured bottleneck if needed.
-3. **Course acceptance** — Exercise ascent, descent, cross-slope walking, load, rest and pole toggles together. Record limitations and regressions in the existing status files.
+1. **Photo-guided scenery integration** — Review and integrate evidence-backed Antigravity assets when ready. Keep the existing collision contract and verify the visual result.
+2. **Foot contact validation** — Add a reproducible test that measures sole clearance and stance drift across level, uphill and stepped surfaces. Document tolerances and any failures. Improve the runtime only where measurements justify it.
+3. **Traversal performance** — Measure physics and rendering frame times on the MacBook Air during a representative Triund traversal. Record hardware, settings, sample size and frame-time percentiles. Reduce the largest measured bottleneck if needed.
+4. **Course acceptance** — Exercise ascent, descent, cross-slope walking, load, rest and pole toggles together. Record limitations and regressions in the existing status files.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -36,3 +37,11 @@ Open the runtime in Godot with Jolt. Inspect the imported meshes and guide visib
 - Added camera orbit, zoom, camera relative movement and course reset.
 - Headless Godot 4.8 confirmed Idle to Walk to Idle transitions, movement and ground collision.
 - Foot IK, visual review and frame time profiling remain open. Antigravity's current assignment is in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 13:23 IST — Speed, steps and photographic detail
+
+Implemented a bounded fatigue pace curve in C++, GDScript and the research model. Fresh pace is 10% above the previous unfatigued baseline and full-fatigue pace is 77% of fresh pace. This is a gameplay tuning choice.
+
+Step handling now samples the tread and holds the capsule at its height while crossing the edge. The isolated step test exposed four lifts on one tread before the fix and now records one. A separate presentation offset settles the visible hiker and camera over time. The collision body still moves immediately. The presentation test checks 30 and 60 Hz consistency.
+
+Added a restrained slate detail texture derived from a credited CC BY-SA 2.0 Triund photograph. The source viewpoint lies west of the playable slice. This does not reconstruct exact terrain from photographs. Additional photo-guided scenery work is assigned to Antigravity.

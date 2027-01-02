@@ -10,15 +10,18 @@ const ShrubScatter = preload("res://shrub_scatter.gd")
 const GrassScatter = preload("res://grass_scatter.gd")
 const TrailSteps = preload("res://trail_steps.gd")
 const TrailProps = preload("res://trail_props.gd")
+const StepPresentation = preload("res://step_presentation.gd")
 const StepClimb = preload("res://step_climb.gd")
 const TreeScatter = preload("res://tree_scatter.gd")
 const RockScatter = preload("res://rock_scatter.gd")
 const TerrainDetail = preload("res://terrain_detail.gdshader")
 
 var effort := Effort.new()
+var step_presentation := StepPresentation.new()
 var player: CharacterBody3D
 var camera: Camera3D
 var hud: Label
+var credits: Label
 var fatigue := 0.0
 var load_kg := 8.0
 var use_poles := false
@@ -130,6 +133,12 @@ func _ready() -> void:
 	hud.position = Vector2(16, 16)
 	hud.add_theme_constant_override("outline_size", 4)
 	ui.add_child(hud)
+	credits = Label.new()
+	credits.position = Vector2(16, 150)
+	credits.add_theme_constant_override("outline_size", 4)
+	credits.text = "Triund slate detail adapted from Kiran Jonnalagadda, 2013\nhttps://commons.wikimedia.org/wiki/File:Triund_trek_route_(8680894554).jpg\nCC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/\nCropped, filtered and mirrored. Press C to close."
+	credits.visible = false
+	ui.add_child(credits)
 
 func setup_terrain_detail(mesh_node: MeshInstance3D) -> void:
 	if mesh_node.mesh == null or mesh_node.mesh.get_surface_count() == 0:
@@ -143,6 +152,7 @@ func setup_terrain_detail(mesh_node: MeshInstance3D) -> void:
 	detail_material.shader = TerrainDetail
 	detail_material.set_shader_parameter("base_color", material.albedo_texture)
 	detail_material.set_shader_parameter("trail_distance", preload("res://terrain/trail_distance.png"))
+	detail_material.set_shader_parameter("slate_photo_detail", preload("res://terrain/surfaces/triund_slate_photo_detail.png"))
 	for surface in ["soil", "turf", "slate"]:
 		for channel in ["albedo", "normal", "roughness"]:
 			var parameter: String = surface + ("_color" if channel == "albedo" else "_" + channel)
@@ -201,19 +211,22 @@ func _physics_process(dt: float) -> void:
 	var before := player.global_position
 	var step_rise := StepClimb.try_step(player, horizontal * dt)
 	player.move_and_slide()
+	StepClimb.settle_step(player, dt)
 	var delta_pos := player.global_position - before
 	var horizontal_distance := Vector2(delta_pos.x, delta_pos.z).length()
 	var actual_velocity := Vector3(delta_pos.x, 0, delta_pos.z) / maxf(dt, 0.000001)
 	fatigue = effort.next_fatigue(fatigue, dt, horizontal_distance > 0.0001, last_grade, load_kg, body_kg, use_poles, active_support)
 	if step_rise > 0.02:
 		fatigue = clampf(fatigue + effort.step_fatigue_pulse(step_rise, load_kg, body_kg, use_poles, active_support), 0.0, 1.0)
+	var visual_offset := step_presentation.advance(dt, step_rise, delta_pos.y)
+	hiker.position.y = visual_offset
 	hiker.set_motion(actual_velocity, actual_velocity.length(), dt, last_grade, load_kg, fatigue, use_poles)
 	distance += horizontal_distance
 	ascent += maxf(delta_pos.y, 0.0)
 	descent += maxf(-delta_pos.y, 0.0)
 	elapsed += dt
 
-	var focus := player.global_position + Vector3.UP
+	var focus := player.global_position + Vector3.UP * (1.0 + visual_offset)
 	var offset := Vector3(0, sin(camera_pitch), cos(camera_pitch)) * camera_distance
 	offset = offset.rotated(Vector3.UP, camera_yaw)
 	var desired := focus + offset
@@ -229,7 +242,7 @@ func _physics_process(dt: float) -> void:
 		var relief := (1.0 - effort.pole_fatigue_factor(last_grade, true, active_support)) * 100.0
 		pole_label = "ON [%s %s | -%.0f%% effort]" % [plant_l, plant_r, relief]
 	var slip_label := "   [SLIP]" if slipping else ""
-	hud.text = "Triund | WASD move | RMB orbit | Wheel zoom | P poles | R reset\n1 / 2 / 3 load | G guide | T detail | V shrubs | B grass | N rocks | J trees | K steps | L landmarks\nDistance %.1f m   Time %.0f s   Load %.0f kg   Poles %s%s\nUp %.1f m   Down %.1f m   Fatigue %.0f%%   Grade %.1f%%" % [distance, elapsed, load_kg, pole_label, slip_label, ascent, descent, fatigue * 100, last_grade * 100]
+	hud.text = "Triund | WASD move | RMB orbit | Wheel zoom | P poles | R reset | C credits\n1 / 2 / 3 load | G guide | T detail | V shrubs | B grass | N rocks | J trees | K steps | L landmarks\nDistance %.1f m   Time %.0f s   Load %.0f kg   Poles %s%s\nUp %.1f m   Down %.1f m   Fatigue %.0f%%   Grade %.1f%%" % [distance, elapsed, load_kg, pole_label, slip_label, ascent, descent, fatigue * 100, last_grade * 100]
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
@@ -245,6 +258,9 @@ func _input(event: InputEvent) -> void:
 			KEY_1: load_kg = 0
 			KEY_2: load_kg = 8
 			KEY_3: load_kg = 16
+			KEY_C:
+				if is_instance_valid(credits):
+					credits.visible = not credits.visible
 			KEY_P: use_poles = not use_poles
 			KEY_G:
 				if is_instance_valid(trail_guide):
@@ -285,10 +301,14 @@ func _input(event: InputEvent) -> void:
 			KEY_R:
 				if is_instance_valid(player):
 					player.position = Vector3(0, 2, 0)
+					if player.has_meta(StepClimb.HOLD_KEY):
+						player.remove_meta(StepClimb.HOLD_KEY)
 					player.velocity = Vector3.ZERO
 					distance = 0.0
 					ascent = 0.0
 					descent = 0.0
 					elapsed = 0.0
 					fatigue = 0.0
+					step_presentation.reset()
+					hiker.position.y = 0.0
 					camera_yaw = 0.0

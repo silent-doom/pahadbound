@@ -182,3 +182,12 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 13:13 IST — Codex
 - Added a swept-volume camera clearance check and regression test. Established the Codex queue for foot contact validation, traversal profiling and course acceptance.
+
+
+## 2027-01-02 13:17 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Hiking boot sole contact study*: audited `Hiker_Boots_Mesh` (`228` verts, `0 mm` flat sole) and documented `5.0 mm` hybrid lug depth, `12–15 mm` mud-shedding pitch, wet-slate smearing pad vs lug tradeoff, `90°` heel brake, and `+11.5 mm` toe rocker in [research/character_gear.md](research/character_gear.md) (Section 4).
+- Created standalone [boot_sole_study_v1.glb](assets/characters/boot_sole_study_v1.glb) (`832` tris total, `266 × 102 mm` matching `v5` footprint, exact `sole_min_z = 0.0004 m` preserving `sole_below_foot_bone = 0.0988 m`) via [build_boot_sole_study.py](assets/characters/build_boot_sole_study.py), verified in 3-panel [boot_sole_study_v1_preview.png](assets/characters/boot_sole_study_v1_preview.png), and logged Section 35 in `HANDOFF_STATUS.md` (preserving `v5` rig/animations and `runtime/`/`core/` untouched).
+- Limitation: faceted low-poly outsole geometry omits sub-millimetre elastomer siping and elastic load compression; runtime integration / character sole merge awaits Codex.
+
+## 2027-01-02 13:23 IST — Codex
+- Tuned fresh and fatigued walking pace, fixed repeated step lifts and smoothed the visible step transition. Added credited photo-derived Triund slate detail and assigned corridor photo-guided scenery to Antigravity. Captured the updated game view.

@@ -13,7 +13,7 @@ func speed(grade: float, load_kg: float, body_kg: float, fatigue: float) -> floa
 	var baseline := 6.0 * exp(-3.5 * absf(grade + 0.05)) / 3.6
 	var ratio := maxf(load_kg, 0.0) / maxf(body_kg, 1.0)
 	var load_factor := 1.0 / (1.0 + 0.35 * ratio + 1.1 * ratio * ratio)
-	return baseline * 0.80 * load_factor * lerpf(1.0, 0.65, clampf(fatigue, 0.0, 1.0))
+	return baseline * 0.80 * load_factor * lerpf(1.10, 0.85, clampf(fatigue, 0.0, 1.0))
 
 # Biomechanical lower-limb unloading multiplier from bilateral trekking poles:
 # 15% flat, 20% uphill (>= +15% grade), 25% downhill braking (<= -15% grade), scaled by physical ground contact.

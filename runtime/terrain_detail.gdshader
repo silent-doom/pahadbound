@@ -14,6 +14,7 @@ uniform sampler2D slate_normal : hint_normal, filter_linear_mipmap_anisotropic, 
 uniform sampler2D soil_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D turf_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D slate_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D slate_photo_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float repeats = 100.0;
 uniform float normal_strength = 0.3;
 
@@ -42,7 +43,9 @@ void fragment() {
 	float reference_luma = 0.11 * soil + 0.068 * turf + 0.119 * slate;
 	float grain = clamp(surface_luma / max(reference_luma, 0.01), 0.65, 1.35);
 	float detail = 1.0 - smoothstep(25.0, 55.0, length(VERTEX));
-	ALBEDO = macro_color * mix(1.0, grain, (0.5 - 0.05 * slate) * detail);
+	float photo_grain = texture(slate_photo_detail, tile * 0.73).r;
+	ALBEDO = macro_color * mix(1.0, grain, (0.5 - 0.05 * slate) * detail)
+		* (1.0 + (photo_grain - 0.5) * 0.65 * slate * detail);
 	vec3 normal = texture(soil_normal, tile).rgb * soil
 		+ texture(turf_normal, tile).rgb * turf + texture(slate_normal, tile).rgb * slate;
 	NORMAL_MAP = normal;

@@ -3,10 +3,14 @@ extends SceneTree
 func _initialize() -> void:
 	var effort = load("res://effort_model.gd").new()
 	var grades := [-0.2, 0.0, 0.2]
-	var speeds := [0.672404136, 0.954186889, 0.473835186]
+	var speeds := [0.7700717759, 1.0927838673, 0.5426604085]
 	var fatigue_no_poles := [0.3116834987, 0.3097362489, 0.3175252480]
 	var fatigue_with_poles := [0.3087626240, 0.3082758116, 0.3140201984]
 	var failures := 0
+	var fresh: float = effort.speed(0.0, 8.0, 75.0, 0.0)
+	var tired: float = effort.speed(0.0, 8.0, 75.0, 1.0)
+	if not (tired < fresh and tired / fresh > 0.75 and tired / fresh < 0.80):
+		failures += 1
 	for i in range(grades.size()):
 		if absf(effort.speed(grades[i], 8, 75, 0.3) - speeds[i]) >= 0.00000001:
 			failures += 1

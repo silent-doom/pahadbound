@@ -32,7 +32,7 @@ def trek_walking_speed(grade: np.ndarray | float, load_kg: float, body_kg: float
     ratio = max(load_kg, 0.0) / max(body_kg, 1.0)
     load_factor = 1.0 / (1.0 + ratio + 2.0 * ratio * ratio)
     trail_factor = 0.80
-    return baseline * trail_factor * load_factor * (1.0 - 0.35 * np.clip(fatigue, 0.0, 1.0))
+    return baseline * trail_factor * load_factor * (1.10 - 0.25 * np.clip(fatigue, 0.0, 1.0))
 
 
 def trek_fatigue_rate(grade: np.ndarray | float, load_kg: float) -> np.ndarray | float:

@@ -9,7 +9,9 @@ inline double walking_speed(double grade, double load_kg, double body_kg, double
     const double ratio = std::max(load_kg, 0.0) / std::max(body_kg, 1.0);
     const double load_factor = 1.0 / (1.0 + 0.35 * ratio + 1.1 * ratio * ratio);
     constexpr double trail_factor = 0.80; // Provisional rough dirt and rock tuning.
-    return baseline * trail_factor * load_factor * (1.0 - 0.35 * std::clamp(fatigue, 0.0, 1.0));
+    // A modest fresh pace and a bounded 23% slowdown at full fatigue.
+    const double pace_factor = 1.10 - 0.25 * std::clamp(fatigue, 0.0, 1.0);
+    return baseline * trail_factor * load_factor * pace_factor;
 }
 
 // Biomechanical lower-limb unloading multiplier from bilateral trekking poles:

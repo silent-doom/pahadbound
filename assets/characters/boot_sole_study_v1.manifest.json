@@ -1,0 +1,30 @@
+{
+  "asset": "boot_sole_study_v1.glb",
+  "coordinate_system": "Y_up_metres_1to1",
+  "targets_matched": "hiker_character_v5_fatigued_gait.glb (Hiker_Boots footprint & sole_min_z)",
+  "total_triangles": 832,
+  "triangles_per_foot": 416,
+  "left_boot_bounds_char_space_m": {
+    "x": [
+      0.0332,
+      0.1352
+    ],
+    "y": [
+      -0.184,
+      0.082
+    ],
+    "z": [
+      0.0004,
+      0.0343
+    ]
+  },
+  "tread_specs_mm": {
+    "outsole_length_mm": 266.0,
+    "outsole_width_mm": 102.0,
+    "lug_depth_mm": 5.0,
+    "arch_recess_depth_mm": 7.0,
+    "toe_rocker_rise_mm": 11.5,
+    "heel_brake_step_y_char_m": 0.008,
+    "sole_min_z_m": 0.0004
+  }
+}
