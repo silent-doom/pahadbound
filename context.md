@@ -218,3 +218,12 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 13:55 IST — Codex
 - Validated actual skinned boot soles and reduced mid-stance hover with a bounded correction. Full-route automated walking reached 330.98 m after fixing a slow uphill stall at a terrain seam. All regression tests passed.
+
+
+## 2027-01-02 13:55 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Rhododendron close-up foliage*: audited `captures/latest.png` and close crops of `2013-04-22` geotagged trail photos (`76.0 m`, `151.3 m` west, `CC BY-SA 2.0`) in [research/vegetation.md](research/vegetation.md) (Section 6), identifying drooping terminal leaf whorls, visible inner stems, and sparse trusses.
+- Built [triund_shrub_v3.glb](assets/vegetation/triund_shrub_v3.glb) (`5,220` tris total / `1,332–2,116` tris per instance, `240 KB`, `+Y` up, metres: `Triund_Rhodo_Leafy_01..03` heights `0.954–1.667 m`, `-0.16..-0.22 m` buried root collars, `168–272` V-folded double-sided opaque blades per clump, `~78.3k` tris at `45` instances with zero alpha-cutout overdraw) via [build_triund_shrub_v3.py](assets/vegetation/build_triund_shrub_v3.py), verified in [triund_shrub_v2_vs_v3.png](assets/vegetation/triund_shrub_v2_vs_v3.png), and logged Section 38 in `HANDOFF_STATUS.md` (`v1`/`v2`, `runtime/`, and `core/` untouched).
+- Limitation: low-poly solid-shaded leaf blades (`4` tris each) omit leaf-vein normal/roughness maps and wind sway attributes; runtime Godot integration/LOD swap awaits Codex.
+
+## 2027-01-02 13:58 IST — Codex
+- Integrated v3 individual-leaf rhododendron, verified the game view and measured a 30-second M4 route sample. Assigned a photo-guided slate outcrop study to Antigravity.

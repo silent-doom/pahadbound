@@ -92,3 +92,30 @@ Follow-up review of geotagged Wikimedia Commons photographs documented in `resea
   - *Recommended density:* **`~35–55` clumps** clustered naturally in loose pockets (minimum spacing `2.2–3.0 m` between bushes; avoid obstructing line-of-sight on tight inner hairpin corners).
 - **Upper transition / meadow clearing (`Z_world ∈ [20 m, 28 m]`):** Taper steeply (`0–8` dwarf `Understory_03` only along rock margins); keep **`Z_world > 28 m` open** per `22356802630.jpg`.
 - **Geographic uncertainty:** The four `2013` approach photos document **`76–211 m` west** of our `346 m` segment; exact clump stem density inside the final `346 m` upper corridor (`Z ∈ [0, 45.7 m]`) and year-round bloom intensity (April spring peak vs sparse post-monsoon greenery) remain **photographically anchored inferences**, not a direct meter-by-meter stem census.
+
+
+---
+
+## 6. Close-Up Leaf, Whorl, Bark & Bloom Audit (`triund_shrub_v3`)
+
+Triggered by visual inspection of `captures/latest.png` (foreground bottom-left `v2` shrub) against macro crops from geotagged Commons photos (`assets/references/triund/trail_8679784957.jpg`, *151.3 m*, and `Triund_trek_route_(8680899352).jpg`, *76.0 m*, both *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**):
+
+### A. Specific Photographic Features Observed
+1. **Individual Leaf Silhouette & Whorl Habit:**
+   - Real *Rhododendron arboreum* foliage grows in **terminal umbrella-like whorls (`6–8` blades per twig apex)** rather than lumpy cushions.
+   - Each leaf blade is **leathery, narrow oblong-lanceolate (`~12–18 cm` long × `3.5–5.5 cm` wide, ~`3.3 : 1` aspect)**, emerging radially outward (`30°–50°`) before **drooping steeply downward (`35°–65°`)** with a central V-midrib fold.
+2. **Tonal Separation & Undertone:**
+   - Upper waxy adaxial faces catch cool-warm olive speculars (`Mat_Rhodo_Leaf_Upper`, muted olive), shaded interior whorls fall into deep forest green (`Mat_Rhodo_Leaf_Inner`), and curling margins reveal a paler grey-olive cast (`doubleSided: true` `glTF` export without alpha-cutout overdraw).
+3. **Bark & Stem Structure:**
+   - Multi-stemmed gnarled dark charcoal-brown woody trunks (`30–60 mm` diameter) fork cleanly underneath the drooping foliage canopy without protruding stiffly above leaves.
+4. **Bloom Density:**
+   - In `8680899352.jpg` (`76 m`), many foreground bushes have **zero or only `1–3` tight crimson flower trusses**, while `8679784957.jpg` (`151 m`, April peak) shows scattered crimson-rose clusters nestled subtly between upper leaf whorls (`<= 4` small trusses per bush in `v3`, zero bright neon blossoms).
+
+### B. Rendering Budget & Scale Contract (`triund_shrub_v3.glb`)
+- **Opaque Double-Sided Leaf Geometry:** Each leaf is modeled as a folded `4`-triangle lanceolate blade (`5` vertices, `35°–65°` drooping pitch, varied azimuthal yaw & blade curvature), zero alpha-mask texture cards (no transparency sorting cost under Godot `gl_compatibility`).
+- **Per-Instance Budget:**
+  - `Triund_Rhodo_Leafy_01` (`1.36 m` tall, `24` whorls / `144` individual leaves): `~860–960` tris.
+  - `Triund_Rhodo_Leafy_02` (`1.72 m` tall, `32` whorls / `192` leaves): `~1,120–1,220` tris.
+  - `Triund_Rhodo_Leafy_03` (`0.98 m` tall, `16` whorls / `96` leaves): `~640–720` tris.
+  - Across `35–55` trailside instances (`MultiMeshInstance3D`), total draw load stays **`~35k–55k` opaque triangles**, safely within MacBook Air M4 `gl_compatibility` frame budgets.
+- **Preserved Contract:** Keeps `v2` metre scale (`0.98–1.76 m`), `Y=0` ground plane origin, and `-0.16..-0.22 m` buried multi-stem root collars unchanged (`triund_shrub.glb` and `triund_shrub_v2.glb` untouched).

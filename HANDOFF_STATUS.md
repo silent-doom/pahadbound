@@ -1165,3 +1165,27 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Triund rhododendron understory"
 ## 2027-01-02 13:48 IST — Codex integration of rhododendron
 
 Integrated v2 as 45 wooded-approach clumps and 5 transition clumps using deterministic terrain rays, slope limits and trail clearance. The smoke test verifies the instance budget. Graphical inspection confirms placement, with faceted foliage still apparent at close range. Requested a focused foliage refinement from Antigravity.
+
+
+---
+
+## 38. 2027-01-02 13:55 IST — Close-Up *Rhododendron arboreum* Leaf-Whorl Foliage (`triund_shrub_v3`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Rhododendron close-up foliage"*), preserving `triund_shrub.glb` (`v1`), `triund_shrub_v2.glb` (`v2`), and all `runtime/` / `core/` files untouched for Codex integration:
+
+- **Capture & Photo Reference Audit (`research/vegetation.md`, Section 6):**
+  - Inspected `captures/latest.png` (showing foreground `v2` *Rhododendron* shrubs `~2–3 m` from camera reading as bulky faceted polygon cushions) against close crops of geotagged Commons trail photos (`assets/references/triund/trail_8679784957.jpg` at `151.3 m` and `Triund_trek_route_(8680899352).jpg` at `76.0 m`, *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**; zero photo projection or people copied).
+  - Documented five close-up traits: crooked bare/mossy dark grey-brown basal stems, dense drooping terminal rosettes of narrow oblong-lanceolate blades (`4`-tri V-midrib folded silhouette), sunlit olive-green upper foliage over cooler shaded inner whorls, sparse small crimson-rose blossom trusses (`<= 4` on `01`/`02`, none on `03`), and clean opaque rendering (`alpha_cutout_required: false`).
+- **Lightweight Versioned Blender / GLB Export (`assets/vegetation/build_triund_shrub_v3.py`):**
+  - Exported `assets/vegetation/triund_shrub_v3.blend` (`198 KB`), `assets/vegetation/triund_shrub_v3.glb` (`240 KB`, `5,220` tris / `4,908` verts total, `+Y` up, metres `1:1`), `assets/vegetation/triund_shrub_v3.manifest.json`, and 2-panel comparison `assets/vegetation/triund_shrub_v2_vs_v3.png` (side-by-side vs `ScaleRef_Hiker_175cm` and `v2`, plus `~2.4 m` trailside macro inspection):
+    - `Triund_Rhodo_Leafy_01`: `1,772` tris / `1,676` verts (`29` whorls, `232` individual leaves), `1.314 m` height above `Y=0`, `-0.180 m` buried root collar (`1.623 × 1.494 × 1.667 m`).
+    - `Triund_Rhodo_Leafy_02`: `2,116` tris / `1,988` verts (`34` whorls, `272` individual leaves), `1.667 m` height above `Y=0`, `-0.220 m` buried root collar (`1.917 × 1.887 × 2.189 m`).
+    - `Triund_Rhodo_Leafy_03`: `1,332` tris / `1,244` verts (`24` whorls, `168` individual leaves), `0.954 m` height above `Y=0`, `-0.160 m` buried root collar (`1.378 × 1.114 × 1.518 m`).
+- **Per-Instance Rendering Budget & Integration Guidance (For Codex):**
+  - **Budget:** **`1,332–2,116` tris/instance** (~`78,300` scene triangles at `45` wooded-approach `MultiMesh` instances with zero alpha-cutout overdraw/sorting cost; optional close-range LOD swap: use `v3` within `<= 12–15 m` of the camera/trail and keep `v2` at `568–800` tris for distant/mid slopes if desired).
+  - **Drop-In Compatibility:** Preserves `v2` origin (`Y=0` ground plane), `-0.16..-0.22 m` root collars, and horizontal/vertical metre scale bounds, requiring only name/path update from `Triund_Rhodo_Understory_01..03` (`triund_shrub_v2.glb`) to `Triund_Rhodo_Leafy_01..03` (`triund_shrub_v3.glb`).
+- **Limitations:** Individual leaf blades (`4` tris each, broadened slightly at `20–30 cm` to read cleanly at game scale without exceeding `~2.1k` tris) are solid-shaded low-poly double-sided meshes without leaf-vein normal/roughness maps or wind vertex-sway attributes.
+
+## 2027-01-02 13:58 IST — Codex integration of leafy rhododendron
+
+Synced v3 and switched the existing terrain-anchored clumps to the individual-leaf meshes. Verified 50 instances, the graphical view and trail-follow tests. The 30-second M4 route sample recorded p95 process-frame time of 13.18 ms. Leaves remain low-poly without wind or vein maps.

@@ -1,0 +1,100 @@
+{
+  "species": "Rhododendron arboreum (individual lanceolate leaf-whorl understory)",
+  "version": "v3",
+  "unit": "metres",
+  "up_axis": "+Y (glTF export_yup=True)",
+  "blend_file": "assets/vegetation/triund_shrub_v3.blend",
+  "glb_file": "assets/vegetation/triund_shrub_v3.glb",
+  "preview_image": "assets/vegetation/triund_shrub_v2_vs_v3.png",
+  "total_vertices": 4908,
+  "total_triangles": 5220,
+  "rendering_budget": {
+    "per_instance_triangles_range": [
+      1332,
+      2116
+    ],
+    "alpha_cutout_required": false,
+    "double_sided_leaf_materials": [
+      "Mat_Rhodo_Leaf_Inner",
+      "Mat_Rhodo_Leaf_Sunlit"
+    ],
+    "estimated_scene_triangles_at_45_instances": 78300
+  },
+  "variations": [
+    {
+      "name": "Triund_Rhodo_Leafy_01",
+      "mesh_name": "Triund_Rhodo_Leafy_01_Mesh",
+      "vertex_count": 1676,
+      "triangle_count": 1772,
+      "whorl_count": 29,
+      "individual_leaf_count": 232,
+      "glb_bounds_min_m": [
+        -0.862,
+        -0.18,
+        -0.816
+      ],
+      "glb_bounds_max_m": [
+        0.761,
+        1.314,
+        0.851
+      ],
+      "dimensions_m": [
+        1.623,
+        1.494,
+        1.667
+      ],
+      "height_above_ground_m": 1.314,
+      "root_skirt_depth_m": 0.18
+    },
+    {
+      "name": "Triund_Rhodo_Leafy_02",
+      "mesh_name": "Triund_Rhodo_Leafy_02_Mesh",
+      "vertex_count": 1988,
+      "triangle_count": 2116,
+      "whorl_count": 34,
+      "individual_leaf_count": 272,
+      "glb_bounds_min_m": [
+        -0.91,
+        -0.22,
+        -1.057
+      ],
+      "glb_bounds_max_m": [
+        1.007,
+        1.667,
+        1.132
+      ],
+      "dimensions_m": [
+        1.917,
+        1.887,
+        2.189
+      ],
+      "height_above_ground_m": 1.667,
+      "root_skirt_depth_m": 0.22
+    },
+    {
+      "name": "Triund_Rhodo_Leafy_03",
+      "mesh_name": "Triund_Rhodo_Leafy_03_Mesh",
+      "vertex_count": 1244,
+      "triangle_count": 1332,
+      "whorl_count": 24,
+      "individual_leaf_count": 168,
+      "glb_bounds_min_m": [
+        -0.716,
+        -0.16,
+        -0.751
+      ],
+      "glb_bounds_max_m": [
+        0.661,
+        0.954,
+        0.767
+      ],
+      "dimensions_m": [
+        1.378,
+        1.114,
+        1.518
+      ],
+      "height_above_ground_m": 0.954,
+      "root_skirt_depth_m": 0.16
+    }
+  ]
+}

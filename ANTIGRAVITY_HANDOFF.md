@@ -2,14 +2,14 @@
 
 Codex owns runtime, core and integration. Antigravity with Gemini owns Blender assets and reference research. Completed results belong in HANDOFF_STATUS.md.
 
-## Current assignment — Rhododendron close-up foliage
+## Current assignment — Trail-side slate outcrop detail
 
-The integrated v2 shrubs read as large faceted cushions in captures/latest.png. Refine one versioned shrub for close trail viewing.
+Review the current game view and licensed Triund photographs. Focus on exposed rock and cutbank detail visible beside the trail.
 
-1. Review the current game capture and licensed Triund references. Record what the photographs support about leaf shape, whorls, bark and bloom density.
-2. Create a lightweight version with recognizable individual leaf silhouettes and varied orientation. Preserve metre scale, root placement and the v2 baseline. Keep flowers sparse and avoid copying people or whole photographs.
-3. Export a Y-up GLB, editable Blender source, repeatable script, manifest with triangle counts and a close-up comparison. Include a practical per-instance rendering budget.
-4. Record results and limitations in HANDOFF_STATUS.md and context.md. Leave runtime and core untouched for Codex.
+1. Document which reference views support the rock shapes, bedding and weathering. Record locations, links, licenses and uncertainty.
+2. Produce one lightweight, versioned Blender outcrop or rock cluster with irregular layered slate forms and restrained materials. Preserve existing exports and avoid projecting people or whole photographs.
+3. Export a metre-scale Y-up GLB, editable source, repeatable script, manifest with bounds and triangle budget, and a close-up comparison.
+4. Suggest placement rules that preserve the walkable corridor. Record results and limitations in HANDOFF_STATUS.md and context.md. Leave runtime and core untouched for Codex.
 
 ## Coordination
 

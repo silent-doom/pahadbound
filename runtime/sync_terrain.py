@@ -24,6 +24,7 @@ for src_name, dst_name in mapping.items():
 for src_rel, dst_name in [
     ("assets/vegetation/triund_shrub.glb", "triund_shrub.glb"),
     ("assets/vegetation/triund_shrub_v2.glb", "triund_shrub_v2.glb"),
+    ("assets/vegetation/triund_shrub_v3.glb", "triund_shrub_v3.glb"),
     ("assets/vegetation/triund_grass_tuft.glb", "triund_grass_tuft.glb"),
     ("assets/vegetation/triund_ridge_trees_v2.glb", "triund_ridge_trees.glb"),
     ("assets/rocks/triund_slate_rocks.glb", "triund_slate_rocks.glb"),

@@ -2,8 +2,8 @@
 
 ## Active assignments
 
-1. **Scenery visual review** — Review the next Antigravity foliage refinement and verify it in the course. Keep vegetation within the measured rendering budget.
-2. **Longer route profiling** — Extend the waypoint walk beyond the first 20 m and isolate bottlenecks if frame times warrant it.
+1. **Visual acceptance** — Review terrain, vegetation, lighting and character scale from several points along the trail. Prioritize the most visible mismatch against licensed references.
+2. **Route performance** — Profile additional sections if visual changes increase sustained frame times.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -69,3 +69,7 @@ Added CPU skinning of the actual lower boot vertices to the synthetic contact te
 The new CPU skinning test measures actual lower boot vertices, with rest-pose reconstruction verified against the mesh. Across 488 mid-stance samples, bounded lowering and the toe guard change reduced maximum gap from 227 mm to 117 mm; peak penetration rose from 4 mm to 18 mm. The test uses synthetic surfaces and manually positioned roots.
 
 The full waypoint test reached waypoint 173 after 330.98 m. It exposed a terrain seam that stalled slow uphill motion at waypoint 136. The controller now preserves its horizontal command across collision projection and follows the floor tangent. This is a deterministic headless traversal with automated steering, not a manual visual acceptance run. All regression tests passed. Run `Godot --headless --fixed-fps 60 --path runtime --script res://tests/trail_follow_test.gd -- --full` to repeat.
+
+## 2027-01-02 13:58 IST — Individual-leaf foliage integration
+
+Replaced the rhododendron clump meshes with v3 individual leaf geometry and captured the graphical view. The 50-instance placement budget is unchanged. The 30-second M4 route sample recorded process-frame p95 13.18 ms and physics monitor p95 1.02 ms, compared with 12.68 ms and 0.90 ms in the earlier v2 sample. These are single runs, so the difference is not a controlled performance comparison. The foliage remains low-poly and lacks wind and leaf-vein maps.

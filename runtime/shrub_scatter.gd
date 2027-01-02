@@ -1,7 +1,7 @@
 extends Node3D
 
 const Shrub = preload("res://terrain/triund_shrub.glb")
-const Rhododendron = preload("res://terrain/triund_shrub_v2.glb")
+const Rhododendron = preload("res://terrain/triund_shrub_v3.glb")
 var rhodo_count := 0
 var placed := 0
 var initialized := false
@@ -86,7 +86,7 @@ func place_rhododendron(points: Array, occupied: Array[Vector3], space: PhysicsD
 	var meshes: Array[Mesh] = []
 	for node in source.find_children("*", "MeshInstance3D", true, false):
 		var item := node as MeshInstance3D
-		if str(item.name).begins_with("Triund_Rhodo_Understory") and item.mesh != null:
+		if str(item.name).begins_with("Triund_Rhodo_Leafy") and item.mesh != null:
 			meshes.append(item.mesh)
 	source.free()
 	if meshes.is_empty():
