@@ -350,3 +350,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 15:59 IST — Codex
 - Verified matching vertex positions for all eight embedded rock visual and collision meshes. All 25 checks passed.
+
+## 2027-01-02 16:01 IST — Codex
+- Refreshed and visually verified the graphical 1280×720 game preview.
