@@ -2,10 +2,14 @@
 
 ## Active assignments
 
-1. **Visual acceptance** — Review the trail retaining wall materials after the current Antigravity delivery.
-2. **Route interaction** — Check reset and control toggles during traversal as new assets are integrated.
+1. **Route interaction** — Audit camera orbit, zoom and camera-relative movement together at steep trail bends.
+2. **Vegetation integration** — Review the next tree asset delivery when available and verify trunk collision and frame cost.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 15:31 IST — Retaining walls and visibility controls
+
+Integrated the textured retaining-wall props v2 with preserved static collision. Graphical wall and full-scene previews were reviewed. The walls retain their angular block silhouettes and procedural surface detail. Added a keyboard-path test for visibility and collision toggles. All 18 acceptance checks passed.
 
 ## Completed camera clearance pass
 

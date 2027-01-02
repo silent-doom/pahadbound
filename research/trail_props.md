@@ -46,3 +46,27 @@
 
 - **Regional design synthesis:** Dry-stone course thicknesses, cairn heights, and weathered timber signpost dimensions are inferred from Triund trail reports and geotagged HP mountain path conventions rather than photogrammetric laser scans of a specific post or wall along these `346 m`.
 - **Single painted texture board:** `TrailSignpost_01` uses a lightweight `512×256` procedural weather-worn sign graphic (`PIL`/`numpy`-generated painted wood texture packed into the GLB) with simplified text (`TRIUND ↑`) rather than multi-line HP Forest Department regulation boards.
+
+---
+
+## 5. Retaining Wall (`Danga`) Surface Weathering & `v2` Textured Materials (`triund_trail_props_v2`)
+
+Follow-up inspection of `captures/stone_motion.png` showed that `Triund_Prop_RetainingWall_01` and `Triund_Prop_RetainingWall_Curved_02` (from `triund_trail_props.glb` `v1`) appeared overly bright and flat (`Mat_Kangra_Slate_Pale` reached `0.355` linear = `0.631` sRGB with untextured solid polygons) compared with `triund_slate_outcrops_v3.glb` and `triund_trail_steps_v2.glb`.
+
+### A. Reference Sources & Licenses
+- **`assets/references/triund/trail_8679784957.jpg`** (`32.262091° N, 76.352088° E`, `~151.3 m` W of patch midpoint) & **`assets/references/triund/trail_8680894554.jpg`** (`32.262480° N, 76.351394° E`, `~211.2 m` W) — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0** ([file 1](https://commons.wikimedia.org/wiki/File:Triund_trek_route_(8679784957).jpg), [file 2](https://commons.wikimedia.org/wiki/File:Triund_trek_route_(8680894554).jpg)).
+- **`assets/references/triund/triund_slate_photo_detail.png`** — Grayscale high-pass detail crop from `8680894554` (`build_photo_detail.py`), **CC BY-SA 2.0**.
+- **Regional Triund trail *danga* construction context:** Himachal slate dry-stone retaining tradition and switchback terracing documented in `himtrails.in`, `travellingslacker.com`, and IUGS Kangra/Himachal Slate lithology (`research/geology.md`).
+- **Usage rule:** Zero whole-photo projections or human subjects copied; `v2` surface maps are seeded project-original procedural PBR textures grounded in these references.
+
+### B. Observed Construction & Weathering vs. Inferred Detail
+- **Directly Observed in Site Photos & Regional Geology (`8679784957.jpg`, `8680894554.jpg`, `research/geology.md`):**
+  1. **Dark-to-medium dry-stacked Kangra slate tone:** Unmortared retaining courses and stacked roadside stone along the Triund ridge sit in muted charcoal to cool ash-grey (`~0.22–0.40` sRGB) — never chalk-white (`0.63` sRGB in `v1`).
+  2. **Planar cleavage striations & mortarless chinking crevices:** Hand-laid tabular slabs expose horizontal-to-gently-tilted `1–5 cm` cleavage beds, chipped face edges, dark recessed shadow seams, and compacted brown soil/grit chinked between courses.
+  3. **Basal dampness, moss/lichen & iron patina:** Lower courses (`< 0.20 m` above trail shoulder) and shaded crevices gather matte olive-grey moss/lichen flecks (`roughness ~0.88–0.94`) and subtle rust-ochre streaks along fracture rims.
+- **Inferred Procedural Detail (`Uncertainty`):**
+  - Exact PBR tile frequencies (`0.85 m` dry-stone wall slate map, `0.60 m` mossy soil footing map), connected-block per-slab tonal multipliers (`[0.82, 1.04]`), normal strength (`4.5`), roughness envelope (`[0.68, 0.94]`), and wall heights (`0.68 m` exposed, `-0.24 m` buried) are constructed approximations calibrated to `captures/stone_motion.png` and nearby `76–211 m` Triund references rather than direct laser/photogrammetric surveys of a wall along these `346 m`.
+
+### C. `v2` Non-Destructive Material Upgrade (`triund_trail_props_v2.glb`)
+- **Geometry & Collision Preserved `1:1`:** Loads `triund_trail_props.blend`, preserving all `5` props (`Triund_Prop_RetainingWall_01`, `Triund_Prop_RetainingWall_Curved_02`, `Triund_Prop_SlateCairn_01`, `Triund_Prop_TrailSignpost_01`, `Triund_Prop_FallenLog_01`), exact vertex/triangle counts (`1,084` tris), origins `(0, 0, 0)`, and local bounds (`runtime/trail_props.gd` static box colliders remain unchanged; `v1` `triund_trail_props.glb` untouched).
+- **Packed Dry-Stone PBR Materials:** Replaces flat chalky slate slots across the retaining walls, cairn, and signpost stone collar with `Mat_WallSlate_DangaPBR_V2` (`triund_wall_slate_v2_{albedo,normal,roughness}.png`, `512 × 512`) and `Mat_WallBase_MossSoil_V2` (`triund_wall_base_v2_{albedo,normal,roughness}.png`, `256 × 256`), using metric box UVs + per-slab tonal variation while keeping `Mat_Triund_Signboard_Painted` (`512×256`), `Mat_Deodar_Weathered`, and `Mat_Deodar_Heartwood` intact.

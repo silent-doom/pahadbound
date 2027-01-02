@@ -16,7 +16,7 @@ TESTS = (
     "step_climb_test", "step_presentation_test", "live_step_test", "step_surface_audit",
     "camera_collision_test", "camera_motion_test", "foot_contact_test",
     "sole_contact_test", "live_sole_contact_test", "pole_physics_test",
-    "outcrop_test", "meadow_test", "reset_contacts_test",
+    "outcrop_test", "meadow_test", "reset_contacts_test", "visibility_controls_test",
 )
 
 

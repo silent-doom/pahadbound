@@ -1,6 +1,6 @@
 extends Node3D
 
-const Props = preload("res://terrain/triund_trail_props.glb")
+const Props = preload("res://terrain/triund_trail_props_v2.glb")
 
 func _physics_process(_dt: float) -> void:
 	set_physics_process(false)
@@ -75,6 +75,7 @@ func _physics_process(_dt: float) -> void:
 		add_child(mi)
 
 		var body := StaticBody3D.new()
+		body.set_meta("trail_prop", mesh_prefix)
 		body.transform = xform
 		if bool(spec[4]):
 			body.set_meta("trail_step", true)

@@ -1362,3 +1362,26 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail-step surface materials"*)
 ## 2027-01-02 15:20 IST — Codex integration of trail-step v2
 
 Integrated the textured steps with unchanged connected-stone collision. Graphical close-up review and all 16 checks passed. Added gradual sole-guard release and verified live contact.
+
+---
+
+## 46. 2027-01-02 15:29 IST — Dry-Stone Retaining Wall PBR Materials (`triund_trail_props_v2`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail retaining wall materials"*), preserving `triund_trail_props.blend` / `.glb` / `.manifest.json` (`v1`), `triund_trail_props_closeup.png`, and leaving `runtime/` and `core/` untouched for Codex integration:
+
+- **Reference Audit & License Attribution (`research/trail_props.md`, Section 5):**
+  - Audited `captures/stone_motion.png` (showing bright chalk-white flat retaining walls along the right shoulder) against licensed Triund references (`trail_8679784957.jpg` at `~151.3 m` W, `trail_8680894554.jpg` at `~211.2 m` W, and `triund_slate_photo_detail.png` — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**) and regional *danga* dry-stone construction refs (`himtrails.in`, `travellingslacker.com`, `research/geology.md`).
+  - Separated **observed** construction/weathering (dark-to-ash Kangra slate masonry at `0.22–0.42` sRGB, planar `1–5 cm` horizontal bedding laminations, dark soil/shadow chinking crevices, damp olive-moss footing courses) from **inferred** procedural calibrations (`0.85 m` / `0.60 m` metric tile scales, per-slab vertex-color multipliers `[0.72, 1.08]`, `4.5` normal strength, `[0.68, 0.94]` roughness range; `no photo projections`).
+- **Versioned Textured PBR Export on Preserved `v1` Geometry (`assets/props/build_triund_trail_props_v2.py`):**
+  - Preserved exact `v1` geometry (`MATCH: True` across all 5 props: `Triund_Prop_RetainingWall_01` `348` tris, `RetainingWall_Curved_02` `348` tris, `SlateCairn_01` `84` tris, `TrailSignpost_01` `72` tris, `FallenLog_01` `232` tris = **`690` verts / `1,084` tris total**), origins `(0, 0, 0)`, bounds, `HPFD_Triund_Signboard_Tex`, and timber materials.
+  - Replaced bright flat slate slots (`Mat_Kangra_Slate_Pale` at `0.63` sRGB) across walls, cairn, and signpost stone collar with **`2` packed PBR materials** using metric box UVs + connected-slab vertex colors (`COLOR_0`) and pruned unused slots (`11` glTF primitives across all 5 props):
+    - `Mat_WallSlate_DangaPBR_V2`: `triund_wall_slate_v2_{albedo,normal,roughness}.png` (`512 × 512`, `0.85 m` tile).
+    - `Mat_WallBase_MossSoil_V2`: `triund_wall_base_v2_{albedo,normal,roughness}.png` (`256 × 256`, `0.60 m` tile).
+  - Exported `assets/props/triund_trail_props_v2.blend` (`1.5 MB`), `assets/props/triund_trail_props_v2.glb` (`1.4 MB`, `+Y` up, metres `1:1`), `assets/props/triund_trail_props_v2.manifest.json`, and verified close-up comparison `assets/props/triund_trail_props_v1_vs_v2.png`.
+- **Codex Integration Guidance & Limitations:**
+  - Update `runtime/sync_terrain.py` and `runtime/trail_props.gd` preload path from `triund_trail_props.glb` to `assets/props/triund_trail_props_v2.glb` — all 5 prop node names (`Triund_Prop_*`), bounds, origins, signboard UVs, and static box colliders remain `100%` unchanged.
+  - **Limitations:** Box-projected UVs with `COLOR_0` slab tinting are procedural IUGS Kangra Slate calibrations rather than field photogrammetry, and `v2` retains the `v1` chamfered block silhouettes without adding extra geometry.
+
+## 2027-01-02 15:31 IST — Codex integration of retaining walls v2
+
+Integrated the textured props, reviewed a graphical wall close-up and refreshed captures/latest.png. All 18 acceptance checks passed, including new visibility and collision toggle checks. Wall silhouettes remain the original angular blocks.

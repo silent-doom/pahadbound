@@ -309,3 +309,11 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 15:26 IST — Codex
 - Profiled repeated stone crossings with active sole clearance. Reset now clears foot and pole contact state. All 17 checks passed.
+
+## 2027-01-02 15:29 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Trail retaining wall materials*: audited bright flat walls in `captures/stone_motion.png` (`v1` `0.63` sRGB) against CC BY-SA 2.0 Triund references (`8679784957`, `8680894554`, `triund_slate_photo_detail.png`) and regional *danga* dry-stone masonry specs in [research/trail_props.md](research/trail_props.md) (Section 5).
+- Exported textured [triund_trail_props_v2.glb](assets/props/triund_trail_props_v2.glb) (`1.4 MB`, exact `v1` parity: `690` verts / `1,084` tris across all 5 props, `11` primitives) via [build_triund_trail_props_v2.py](assets/props/build_triund_trail_props_v2.py), packing `triund_wall_slate_v2_{albedo,normal,roughness}.png` (`512×512`) + `triund_wall_base_v2_*` (`256×256`) with per-slab `COLOR_0` variation, preserving `HPFD_Triund_Signboard_Tex` & `FallenLog_01`, verified in [triund_trail_props_v1_vs_v2.png](assets/props/triund_trail_props_v1_vs_v2.png), and logged Section 46 in `HANDOFF_STATUS.md` (`v1`, `runtime/`, `core/` untouched).
+- Limitation: procedural dry-stone grain and box UVs lack photogrammetry, and block silhouettes remain `v1` chamfered slabs; Godot preload swap (`v1 -> v2`) awaits Codex.
+
+## 2027-01-02 15:31 IST — Codex
+- Integrated textured retaining walls, refreshed the graphical preview and added visibility/collision toggle coverage. All 18 checks passed. Assigned trail-side tree surface detail to Antigravity.

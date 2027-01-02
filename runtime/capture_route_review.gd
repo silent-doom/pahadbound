@@ -22,19 +22,22 @@ func capture() -> void:
 	course.set_physics_process(false)
 	course.hud.visible = false
 	var args := OS.get_cmdline_user_args()
-	if args.has("--outcrop") or args.has("--step"):
+	if args.has("--outcrop") or args.has("--step") or args.has("--wall"):
 		var review_steps := args.has("--step")
-		var collection: Node3D = course.steps if review_steps else course.outcrops
+		var review_wall := args.has("--wall")
+		var collection: Node3D = course.props if review_wall else (course.steps if review_steps else course.outcrops)
 		for body in collection.get_children():
 			if not body is StaticBody3D:
 				continue
-			var focus: Vector3 = body.global_position + Vector3.UP * (0.10 if review_steps else 0.25)
-			var distance := 1.5 if review_steps else 2.3
-			course.camera.global_position = focus - body.global_basis.z * distance + Vector3.UP * distance * 0.5 + body.global_basis.x * distance * 0.25
+			if review_wall and not str(body.get_meta("trail_prop", "")).contains("RetainingWall"):
+				continue
+			var focus: Vector3 = body.global_position + Vector3.UP * (0.40 if review_wall else (0.10 if review_steps else 0.25))
+			var distance := 2.8 if review_wall else (1.5 if review_steps else 2.3)
+			course.camera.global_position = focus + body.global_basis.z * distance * (1.0 if review_wall else -1.0) + Vector3.UP * distance * 0.5 + body.global_basis.x * distance * 0.25
 			course.camera.look_at(focus)
 			for frame in range(12):
 				await RenderingServer.frame_post_draw
-			var result := root.get_texture().get_image().save_png(folder.path_join("step.png" if review_steps else "outcrop.png"))
+			var result := root.get_texture().get_image().save_png(folder.path_join("wall.png" if review_wall else ("step.png" if review_steps else "outcrop.png")))
 			print("Surface review capture: ", result)
 			quit(0 if result == OK else 1)
 			return
