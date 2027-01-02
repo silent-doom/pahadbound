@@ -2,10 +2,14 @@
 
 ## Active assignments
 
-1. **Foot contact continuity** — Evaluate anticipatory tread detection for the remaining abrupt foot motion.
+1. **Foot contact continuity** — Evaluate a bounded anticipatory correction using the tread lookahead audit.
 2. **Character integration** — Review the hiker surface delivery after Antigravity resets around 17:49 IST and completion is evidenced.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 16:28 IST — Tread lookahead feasibility
+
+An offline waypoint 135 audit projected foot motion two physics ticks ahead. Three raised-tread predictions were observed and all three were confirmed within three ticks. This is too small a sample to establish reliability. No runtime clearance behavior changed. All 27 checks passed.
 
 ## 2027-01-02 16:23 IST — Foot continuity measurement
 

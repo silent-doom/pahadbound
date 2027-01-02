@@ -387,3 +387,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 16:23 IST — Codex
 - Added live foot continuity diagnostics. A downward-only rate limit worsened the peak change in displacement and was reverted. All 26 checks passed. Antigravity handoff remains available for the expected 17:49 IST reset.
+
+## 2027-01-02 16:28 IST — Codex
+- Added an offline tread lookahead audit. Three predictions were confirmed in the waypoint 135 sample. All 27 checks passed.
