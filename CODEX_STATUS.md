@@ -2,10 +2,16 @@
 
 ## Active assignments
 
-1. **Route rendering** — Check the new turf at later bends for frame-time spikes.
+1. **Foot clearance onset** — Investigate the largest sole-guard rise at waypoint 135 while preserving stone clearance.
 2. **Trail transitions** — Verify the next tread and verge delivery when available.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 16:09 IST — Later-route turf profile
+
+Two 30-second graphical waypoint 135 samples on M4 at 1280×720, GL Compatibility and VSync on recorded frame interval p95 of 14.97 and 14.56 ms. Physics monitor p95 was 0.75 and 0.69 ms. These samples do not isolate turf cost.
+
+Added separate guard rise/fall measurements. The second sample recorded a maximum rise of 58 mm and fall of 28 mm per update. This measures foot correction, not camera movement. Investigate clearance and visual continuity before changing it.
 
 ## 2027-01-02 16:06 IST — Grassland and camera step response
 

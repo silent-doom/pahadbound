@@ -91,6 +91,8 @@ func run_profile() -> void:
 	course.hiker.feet.sole_guard_enabled = not args.has("--no-sole-guard")
 	course.hiker.feet.guard_activations = 0
 	course.hiker.feet.max_guard_change = 0.0
+	course.hiker.feet.max_guard_rise = 0.0
+	course.hiker.feet.max_guard_fall = 0.0
 	var waypoint := start_waypoint + 1
 	var repetitions := 0
 	key_forward(true)
@@ -149,6 +151,8 @@ func run_profile() -> void:
 		"sole_guard_enabled": course.hiker.feet.sole_guard_enabled,
 		"guard_activations": course.hiker.feet.guard_activations,
 		"max_guard_change_m": snappedf(course.hiker.feet.max_guard_change, 0.001),
+		"max_guard_rise_m": snappedf(course.hiker.feet.max_guard_rise, 0.001),
+		"max_guard_fall_m": snappedf(course.hiker.feet.max_guard_fall, 0.001),
 		"waypoint": waypoint if route_mode else 0,
 		"frame_interval_ms": stats(frame_ms),
 		"physics_monitor_ms": stats(physics_ms),

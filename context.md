@@ -364,3 +364,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 16:06 IST — Codex
 - Integrated terrain v6 and turf v3. Expanded live step testing to 60 trials, including 49 uphill and 27 downhill lifts. All 25 checks passed.
+
+## 2027-01-02 16:09 IST — Codex
+- Profiled the new turf at waypoint 135 twice. Added sole-guard rise/fall reporting. Frame interval p95 was 14.97 and 14.56 ms.
