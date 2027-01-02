@@ -87,3 +87,20 @@ Visual audit of `captures/latest.png` (commit `399730e`, rear-3/4 trail camera),
   3. Snugs **`Hiker_Backpack`** iliac belt flush around pelvis (`±0.146 m`, zero floating horns), refines the front stash pocket & criss-cross shock-cord retaining loops, and keeps **`Mannequin`** hands (`DEF-hand.L/R`) intact for trekking-pole sockets.
 - **Preserved Contract:** Keeps the exact `53`-bone Quaternius `Rig`, all `8` clips (`A_TPose`, `Idle_Loop`, `Idle_Fatigued_Loop`, `Walk_Loop`, `Walk_Uphill_Loop`, `Walk_Downhill_Loop`, `Walk_Loaded_Loop`, `Walk_Fatigued_Loop`), and `hiker_gait_contacts_v5.json` untouched.
 - **Explicit Uncertainty:** Body height (`1.75 m`), garment cut, muted palette, and tread geometry are representative Himalayan trekking approximations informed by `8679784957.jpg`, `8680894554.jpg`, and `Decathlon / Reccy` gear guides rather than a photometric scan of an individual hiker.
+
+
+---
+
+## 6. Relaxed Human Hands & Pole-Grip Compatibility (`v6` -> `v7`)
+
+Audit of `hiker_character_v6.blend`, `captures/latest.png` (`8bc5f68`), and `runtime/pole_modifier.gd` against existing licensed assets and Triund trail references (`assets/characters/source/LICENSE_CC0.txt` — Quaternius Universal Animation Library **CC0 1.0**; `trail_8679784957.jpg` & `trail_8680894554.jpg`, **CC BY-SA 2.0**, *Kiran Jonnalagadda*, `2013-04-22`):
+
+### A. Observed Mismatch & Rig Cause
+1. **Clenched Boxing-Fist Pose Across All Clips (`232.2°` total finger curl):** Inspecting `hiker_character_v6.blend` revealed that across `Idle_Loop`, `Walk_Loop`, `Walk_Uphill_Loop`, `Walk_Downhill_Loop`, `Walk_Loaded_Loop`, `Walk_Fatigued_Loop`, and `Idle_Fatigued_Loop`, every finger phalanx (`01/02/03`) rotates `~78° + 77° + 77° = 232°`, locking hands into tight clenched fists visible in `captures/latest.png` and `hiker_comparison_v5_vs_v6.png`—unlike the relaxed swinging hands and open strap-cradled grips seen on hikers in `trail_8679784957.jpg` / `trail_8680894554.jpg`.
+2. **Bulky Robotic `Mannequin` Hand Geometry (`9,870` tris / `42%` of total character budget):** `Mannequin` retains Quaternius's `14.2 cm`-wide segmented robot hands and joint spheres (`6,050` verts, `M_Main` + `M_Joints`), costing nearly half the character's triangle budget for two hands while looking blocky beside the sculpted `v6` outfit and `hm08` head.
+
+### B. `v7` Solution & Pole-Grip Compatibility (`hiker_character_v7.glb`)
+1. **Sculpted Anatomical Hands (`Hiker_Hands`, ~`1,300` tris total vs `9,870` tris `Mannequin`):** Replaces `Mannequin` with smooth, organically tapered wrist-to-metacarpal palm blocks (`~8.4 cm` breadth, `~2.6 cm` thickness matched to `1.75 m` height) and continuous tapered digits skinned cleanly to all `30` finger/thumb `DEF-*` bones plus `DEF-hand.L/R` and `DEF-forearm.L/R` (`Mat_Hiker_Skin` + subtle `Mat_Hiker_Nails`).
+2. **Cascading Relaxed Finger Curves Across All `7` Animated Clips (`A_TPose` preserved untouched):** Sets gentle anatomical curl (`index: 18°/24°/16° -> middle: 22°/28°/18° -> ring: 26°/32°/20° -> pinky: 30°/34°/22°`; `thumb: 16°/18°/12°` soft palmar opposition), creating an open natural C-cradle (`~17–22 mm` inner palm aperture) that wraps around `trekking_pole_v3.glb`'s `33.4 mm` (`r = 16.7 mm`) cork palm swell anchored at `DEF-hand.L/R`.
+3. **Strict Socket, Bone & Export Preservation:** Preserves all `53` bone names/rest matrices, `DEF-hand.L/R` pole attachment sockets (`pole_modifier.gd`), all `8` clip names, `sole_min_z_rest_m = 0.0004 m`, and `v1–v6` exports untouched.
+- **Explicit Uncertainty:** Without dynamic per-frame finger bone IK in `pole_modifier.gd`, a single static cascading C-cradle curl balances natural empty-handed swing (`Walk_Loop`) with `Ø 33.4 mm` trekking-pole grip wrap (`trekking_pole_v3.glb`) rather than switching between two separate hand poses at runtime.

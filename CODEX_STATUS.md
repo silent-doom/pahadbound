@@ -2,8 +2,8 @@
 
 ## Active assignments
 
-1. **Visual acceptance** — Review hiker hands and pole grip after the current Antigravity delivery.
-2. **Stone guard performance** — Profile close stone traversal and check for visible foot corrections in motion.
+1. **Stone guard performance** — Profile close stone traversal and check for visible foot corrections in motion.
+2. **Visual acceptance** — Review trail-step materials after the next Antigravity delivery.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -141,3 +141,9 @@ The original single convex hull bridged gaps between wash cobbles. A surface aud
 Added a bounded skinned-sole clearance correction near stones. On the live route, peak penetration with the new collision fell from 77 mm without the guard to 37 mm with it. Maximum gap was 59 mm in both runs. The result remains approximate and the guard samples a small set of boot vertices. All 16 acceptance checks passed, including the full route.
 
 A 30-second graphical start-route sample recorded 13.36 ms p95 frame interval and 0.74 ms physics monitor on the M4. This single sample does not isolate the guard cost.
+
+## 2027-01-02 15:10 IST — Hiker v7 integration
+
+Integrated the v7 hands and preserved the existing rig and pole sockets. Graphical pole preview shows the revised hands in the grip pose. All 16 acceptance checks passed.
+
+The 30-second waypoint 135 M4 sample recorded 14.68 ms p95 frame interval and 0.58 ms physics monitor. The prior v6 sample recorded 14.63 ms and 0.65 ms respectively. These single runs do not establish a performance difference. The hand curl is shared between bare-hand swing and pole grip.

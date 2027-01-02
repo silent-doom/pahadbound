@@ -1,0 +1,100 @@
+{
+  "asset_name": "Triund Hiker v7 (Sculpted Anatomical Hands & Relaxed Finger/Pole Grip Curls)",
+  "variant": "v7",
+  "unit": "metres",
+  "up_axis": "+Y (glTF export_yup=True)",
+  "source_blend": "assets/characters/hiker_character_v6.blend",
+  "blend_file": "assets/characters/hiker_character_v7.blend",
+  "glb_file": "assets/characters/hiker_character_v7.glb",
+  "comparison_image": "assets/characters/hiker_comparison_v6_vs_v7.png",
+  "skeleton_bones": 53,
+  "pole_sockets_preserved": [
+    "DEF-hand.L",
+    "DEF-hand.R",
+    "DEF-upper_arm.L/R",
+    "DEF-forearm.L/R"
+  ],
+  "exported_clips": [
+    "A_TPose",
+    "Idle_Fatigued_Loop",
+    "Idle_Loop",
+    "Walk_Downhill_Loop",
+    "Walk_Fatigued_Loop",
+    "Walk_Loaded_Loop",
+    "Walk_Loop",
+    "Walk_Uphill_Loop"
+  ],
+  "relaxed_finger_curls_idle": {
+    "f_index": "26/36/24 deg (total 86 deg)",
+    "f_middle": "30/40/26 deg (total 96 deg)",
+    "f_ring": "34/44/28 deg (total 106 deg)",
+    "f_pinky": "38/46/30 deg (total 114 deg)",
+    "thumb": "24/28/22 deg (total 74 deg)"
+  },
+  "sole_min_z_rest_m": 0.0004,
+  "bounds_rest_blender_z_up_m": {
+    "min": [
+      -0.9318,
+      -0.184,
+      0.0004
+    ],
+    "max": [
+      0.9318,
+      0.3189,
+      1.76
+    ]
+  },
+  "bounds_gltf_y_up_m": {
+    "min": [
+      -0.9318,
+      0.0004,
+      -0.3189
+    ],
+    "max": [
+      0.9318,
+      1.76,
+      0.184
+    ]
+  },
+  "rendering_budget": {
+    "instance_count": 1,
+    "total_vertices": 7821,
+    "total_triangles": 15084,
+    "triangle_savings_vs_v6": 8542,
+    "alpha_cutout_required": false,
+    "per_mesh_breakdown": {
+      "Hiker_Backpack": {
+        "vertices": 590,
+        "triangles": 1100
+      },
+      "Hiker_Boots": {
+        "vertices": 808,
+        "triangles": 1384
+      },
+      "Hiker_Eyes": {
+        "vertices": 96,
+        "triangles": 172
+      },
+      "Hiker_Hair": {
+        "vertices": 373,
+        "triangles": 652
+      },
+      "Hiker_Hands": {
+        "vertices": 688,
+        "triangles": 1328
+      },
+      "Hiker_Head": {
+        "vertices": 4248,
+        "triangles": 8448
+      },
+      "Hiker_Jacket": {
+        "vertices": 596,
+        "triangles": 1172
+      },
+      "Hiker_Trousers": {
+        "vertices": 422,
+        "triangles": 828
+      }
+    }
+  }
+}

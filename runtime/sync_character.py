@@ -7,7 +7,7 @@ chars = runtime / "characters"
 chars.mkdir(parents=True, exist_ok=True)
 
 for src_rel, dst_name in [
-    ("assets/characters/hiker_character_v6.glb", "hiker_character.glb"),
+    ("assets/characters/hiker_character_v7.glb", "hiker_character.glb"),
     ("assets/props/trekking_pole.glb", "trekking_pole.glb"),
 ]:
     src = runtime.parent / src_rel

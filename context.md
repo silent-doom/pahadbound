@@ -290,3 +290,11 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 15:05 IST — Codex
 - Split trail-stone collision hulls by connected stone and added a bounded sole clearance guard. Live peak penetration fell from 77 to 37 mm with the new collision. All 16 checks passed.
+
+## 2027-01-02 15:08 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Hiker hands at trail-camera distance*: audited `v6` clenched fists (`captures/latest.png`, `Mannequin` `9,870` tris, `~232°` digit curl across `7` clips) against Quaternius `CC0 1.0` source & `pole_modifier.gd` (`DEF-hand.L/R`) in [research/character_gear.md](research/character_gear.md) (Section 6).
+- Rebuilt `Hiker_Hands` (`688` verts / `1,328` tris, `Mat_Hiker_Skin` + `Mat_Hiker_Nails`, `-8,542` tris vs `v6` -> `15,084` tris total) and relaxed all `7` animated clips to open `26–46°` C-cradle curls via [build_hiker_v7.py](assets/characters/build_hiker_v7.py), exporting [hiker_character_v7.glb](assets/characters/hiker_character_v7.glb) (`904 KB`), [hiker_character_v7.blend](assets/characters/hiker_character_v7.blend) (`1.1 MB`), [hiker_character_v7.manifest.json](assets/characters/hiker_character_v7.manifest.json), and verified 3-panel pole-grip comparison [hiker_comparison_v6_vs_v7.png](assets/characters/hiker_comparison_v6_vs_v7.png).
+- Preserved `53` bones, `8` clips, `sole_min_z = 0.0004 m`, `v1–v6` exports, `runtime/`, and `core/`; logged Section 44 in `HANDOFF_STATUS.md` and updated `provenance_and_acceptance.md`; limitation: single C-cradle curl serves both bare-handed swing and `trekking_pole_v3.glb` grip.
+
+## 2027-01-02 15:10 IST — Codex
+- Integrated hiker v7 and verified the graphical pole preview and all 16 checks. Assigned trail-step materials to Antigravity.

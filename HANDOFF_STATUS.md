@@ -1318,3 +1318,24 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Close-up slate surface material
 ## 2027-01-02 14:57 IST — Codex integration of slate v3 materials
 
 Integrated the textured outcrop GLB with unchanged placement and collision. Graphical close-up review and all 15 acceptance checks passed.
+
+---
+
+## 44. 2027-01-02 15:08 IST — Anatomical Hiker Hands & Relaxed Pole-Grip Curls (`hiker_character_v7`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Hiker hands at trail-camera distance"*), preserving `hiker_character.glb` .. `hiker_character_v6.glb`, `53` bones, all `8` animation clips, `DEF-hand.L/R` pole sockets, `sole_min_z = 0.0004 m`, and leaving `runtime/` and `core/` untouched for Codex integration:
+
+- **Hand & Reference Audit (`research/character_gear.md`, Section 6):**
+  - Inspected `captures/latest.png`, `runtime/pole_modifier.gd`, `assets/characters/source/LICENSE_CC0.txt` (Quaternius Universal Animation Library, **CC0 1.0 Public Domain**), and `hiker_character_v6.blend` in Blender.
+  - Confirmed two root causes behind the stiff fist appearance at rear-3/4 trail-camera distance: (1) `Mannequin` inherited from Quaternius spent **`6,050` verts / `9,870` tris** (`~42%` of `v6` geometry) on oversized `14.2 cm` segmented robotic knuckles; (2) all `7` animated locomotion/idle actions (`Idle_Loop`, `Idle_Fatigued_Loop`, `Walk_Loop`, `Walk_Loaded_Loop`, `Walk_Uphill_Loop`, `Walk_Downhill_Loop`, `Walk_Fatigued_Loop`) curled `DEF-f_*` `01/02/03` digits by `~78° + 77° + 77° = 232°` into rigid fists.
+- **Versioned Blender Hand Rebuild & Relaxed Pose Curls (`assets/characters/build_hiker_v7.py`):**
+  - Replaced `Mannequin` with a custom, smooth-shaded `Hiker_Hands` mesh (**`688` verts / `1,328` tris** across both hands, **`8,542` fewer tris** than `v6` -> **`7,821` total verts / `15,084` total tris**) featuring tapered `9.0 cm`-wide palms, opposing thumb saddles, separated fingers, fingernails (`Mat_Hiker_Nails`), and `Armature` vertex weights cleanly mapped to `DEF-forearm.{L,R}`, `DEF-hand.{L,R}`, `DEF-palm.01..04.{L,R}`, `DEF-thumb.01..03.{L,R}`, and `DEF-f_{index,middle,ring,pinky}.01..03.{L,R}`.
+  - Relaxed all `7` animated clips cleanly (preserving `A_TPose` unchanged) to natural open C-cradle curls (`f_index: 26/36/24° = 86°`, `f_middle: 30/40/26° = 96°`, `f_ring: 34/44/28° = 106°`, `f_pinky: 38/46/30° = 114°`, `thumb: 24/28/22° = 74°`) compatible both bare-handed and with `trekking_pole_v3.glb` gripped between fingers and opposing thumb.
+  - Exported `assets/characters/hiker_character_v7.blend` (`1.1 MB`), `assets/characters/hiker_character_v7.glb` (`904 KB`, `+Y` up, `bounds_gltf_y_up_m: [-0.9318, 0.0004, -0.3189]` to `[0.9318, 1.76, 0.184]`), `assets/characters/hiker_character_v7.manifest.json`, and 3-panel visual comparison `assets/characters/hiker_comparison_v6_vs_v7.png` (`1.9 MB`).
+- **Codex Integration Guidance & Limitations:**
+  - Swap `hiker_character_v6.glb` -> `assets/characters/hiker_character_v7.glb` in `runtime/player_hiker.gd` / `runtime/pole_modifier.gd` — all `53` bone names, `8` animation names, rest boot `min_y = 0.0004 m`, and `DEF-hand.L/R` pole IK sockets remain identical.
+  - **Limitations:** Single anatomical C-cradle rest curl serves both bare-hand swinging and trekking-pole gripping rather than driving a dynamic per-grip bone override in `pole_modifier.gd`.
+
+## 2027-01-02 15:10 IST — Codex integration of hiker v7
+
+Integrated the revised hands with the existing rig and pole sockets. Graphical pole preview and all 16 checks passed. Waypoint 135 p95 frame interval was 14.68 ms in one M4 run.
