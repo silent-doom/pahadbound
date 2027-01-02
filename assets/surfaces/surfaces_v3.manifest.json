@@ -1,0 +1,40 @@
+{
+  "name": "Triund Terracette-Tussock Turf Detail Pack (v3)",
+  "license": "Project-original procedural assets (CC0-compatible)",
+  "resolution_px": [
+    512,
+    512
+  ],
+  "tile_world_scale_m": 2.0,
+  "recommended_godot_repeats_on_200m_terrain": 100.0,
+  "normal_convention": "OpenGL tangent-space (+X right, +Y up, +Z out)",
+  "surfaces": {
+    "turf_v3": {
+      "albedo": {
+        "file": "assets/surfaces/turf_v3_albedo.png",
+        "color_space": "sRGB",
+        "bytes": 355412,
+        "mean_srgb": [
+          0.262,
+          0.292,
+          0.166
+        ]
+      },
+      "normal": {
+        "file": "assets/surfaces/turf_v3_normal.png",
+        "color_space": "Linear (OpenGL +X right, +Y up, +Z out)",
+        "bytes": 629000
+      },
+      "roughness": {
+        "file": "assets/surfaces/turf_v3_roughness.png",
+        "color_space": "Linear grayscale",
+        "bytes": 114773,
+        "range": [
+          0.76,
+          0.938
+        ]
+      }
+    }
+  },
+  "notes": "Preserves soil_*, turf_*, turf_v2_*, slate_* unchanged. Calibrated to runtime/terrain_detail.gdshader reference_luma=0.068."
+}

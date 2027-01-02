@@ -183,7 +183,7 @@ func setup_terrain_detail(mesh_node: MeshInstance3D) -> void:
 	for surface in ["soil", "turf", "slate"]:
 		for channel in ["albedo", "normal", "roughness"]:
 			var parameter: String = surface + ("_color" if channel == "albedo" else "_" + channel)
-			var texture_surface: String = "turf_v2" if surface == "turf" else surface
+			var texture_surface: String = "turf_v3" if surface == "turf" else surface
 			var texture: Texture2D = load("res://terrain/surfaces/%s_%s.png" % [texture_surface, channel])
 			detail_material.set_shader_parameter(parameter, texture)
 	mesh_node.material_override = detail_material

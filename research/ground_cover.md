@@ -79,3 +79,22 @@ Route-review audit triggered after commit `14dab5e`, comparing `/private/tmp/pah
 - **Close-Range PBR Turf `v2` (`assets/surfaces/turf_v2_{albedo,normal,roughness}.png`):** Adds tussock-clump clusters, dry straw mats, dark humus/pebble pockets, and stronger `turf_v2_normal.png` relief on the `2.0 m` tile.
 - **Multi-Tuft Meadow Mats (`assets/vegetation/triund_meadow_tufts_v2.glb`):** `3` spreading `0.88–1.42 m` tussock cluster patches (`236–306` tris/instance) giving `4×–6×` higher ground coverage per MultiMesh instance without exceeding triangle budgets (`triund_grass_tuft.glb` preserved untouched).
 - **Explicit Uncertainty:** Seasonal balance varies sharply between dry pre-monsoon straw (`April`, `8679784957.jpg`) and greener post-monsoon turf; exact patch positions and grazing lane layouts on the upper meadow dome are constructed procedural approximations calibrated to `2013` / `2015` swatches rather than an orthophoto survey.
+
+---
+
+## 6. Waypoint 90 / 135 Broad-Slope Turf Review & `v6` / `v3` Contour-Terracette Upgrade
+
+Follow-up review of broad grassland flanks visible in the waypoint 90 and 135 route captures and `captures/latest.png` against `runtime/terrain_detail.gdshader`, `triund_terrain_albedo_v5.png`, `turf_v2_albedo.png`, and licensed Triund photography:
+
+### A. Reference Licenses & Observed Grassland Patterns vs. Inferred Detail
+- **Attributed References:** `trail_8679784957.jpg` (`~151.3 m` W, **CC BY-SA 2.0**), `trail_8680894554.jpg` (`~211.2 m` W, **CC BY-SA 2.0**, *Kiran Jonnalagadda*, `2013-04-22`), `Triund (22356802630).jpg` (`~130.4 m` from midpoint, **CC BY 2.0**, *Ashish Gupta*, `2015-10-24`), and `Triund Hill Trek.jpg` (**CC BY 4.0**, *Tanvi.sharmaaa*, `2019-06-09`).
+- **Observed Patterns:**
+  1. **Contour-stepped tussock terracettes (`8679784957.jpg`):** Open grazing-worked slopes form nearly horizontal **contour terracettes (`~1–2.5 m` across slope)** with sun-dried straw-olive tussock crowns sitting over dark shaded soil-and-litter riser seams—never smooth isotropic green clouds (`v5`'s soft `0.36–0.72` `smoothstep` waves in `triund_terrain_albedo_v4_vs_v5.png`).
+  2. **Exposed gravel/slate knuckles & grazing tracks (`8680894554.jpg`, `22356802630.jpg`):** Pale grey-brown slate pebbles, dry root-humus hollows, and narrow compacted grazing paths (`~12–18%` area) break up `10°–26°` grass flanks cleanly.
+  3. **Shader luminance coupling (`runtime/terrain_detail.gdshader`):** Close-up `turf_color` drives `grain = clamp(surface_luma / 0.068, 0.65, 1.35)` while macro hue comes from `base_color` (`G_lin - R_lin >= 0.004` for turf; `R_lin - G_lin <= 0.012` off-trail to maintain `off_trail_warm_soil_leak = 0.0`).
+- **Inferred Surface Detail (`Uncertainty`):**
+  - Exact terracette contour wavelength (`~1.8–2.8 m`), grazing-scar placement, dark humus shadow fraction, and `turf_v3` micro-luma amplitude (`[0.044, 0.095]` around `0.068`) are inferred procedural calibrations matching April/October visual character (`no photo projection`).
+
+### B. Preserved Geometry & Zero-Overhead Budget
+- **Preserved `1:1` Geometry & Trail Boundaries:** `triund_ridge_terrain_v6.glb` (`assets/terrain/triund_terrain_albedo_v6.png`, `2048 × 2048`) preserves `v5`/`v3` terrain vertex coordinates, collision (`triund_ridge_collision_v3.glb`), `off_trail_warm_soil_leak = 0.0`, and steep-slope rock mapping cleanly.
+- **Close-Up Turf `v3` (`assets/surfaces/turf_v3_{albedo,normal,roughness}.png`, `512 × 512`):** Identical memory/texel budget to `turf_v2` (`0` extra draw calls or triangles).

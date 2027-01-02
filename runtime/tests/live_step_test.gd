@@ -30,6 +30,8 @@ func run_test() -> void:
 		if nearest < 0.35:
 			candidates.append(pos)
 	var lifts := 0
+	var uphill_lifts := 0
+	var downhill_lifts := 0
 	var max_lift := 0.0
 	var max_visible_jump_on_lift := 0.0
 	var max_camera_jump_on_lift := 0.0
@@ -37,11 +39,24 @@ func run_test() -> void:
 	var max_visible_jump_at_exit := 0.0
 	var descents := 0
 	var max_visible_jump_on_descent := 0.0
+	var max_camera_jump_on_descent := 0.0
+	var max_camera_jump_at_exit := 0.0
 	var trials := 0
 	var space: PhysicsDirectSpaceState3D = course.get_world_3d().direct_space_state
 	for pos in candidates:
+		var tangent := Vector3.FORWARD
+		var nearest := INF
+		var flat_pos := Vector2(pos.x, pos.z)
+		for i in range(points.size() - 1):
+			var a := Vector2(points[i][0], points[i][1])
+			var b := Vector2(points[i + 1][0], points[i + 1][1])
+			var dist := flat_pos.distance_to(Geometry2D.get_closest_point_to_segment(flat_pos, a, b))
+			if dist < nearest:
+				nearest = dist
+				var segment := (b - a).normalized()
+				tangent = Vector3(segment.x, 0, segment.y)
 		for sign_value in [-1.0, 1.0]:
-			var direction := Vector3(0, 0, sign_value)
+			var direction: Vector3 = tangent * float(sign_value)
 			var start := pos - direction * 1.35
 			var query := PhysicsRayQueryParameters3D.create(start + Vector3.UP * 150, start + Vector3.DOWN * 150)
 			query.exclude = [course.player.get_rid()]
@@ -68,6 +83,10 @@ func run_test() -> void:
 				var camera_y: float = course.camera.global_position.y
 				if course.last_step_rise > 0.02:
 					lifts += 1
+					if course.last_grade > 0.01:
+						uphill_lifts += 1
+					elif course.last_grade < -0.01:
+						downhill_lifts += 1
 					max_lift = maxf(max_lift, course.last_step_rise)
 					max_visible_jump_on_lift = maxf(max_visible_jump_on_lift, absf(visible_y - previous_visible))
 					max_camera_jump_on_lift = maxf(max_camera_jump_on_lift, absf(camera_y - previous_camera))
@@ -79,20 +98,24 @@ func run_test() -> void:
 				if was_on_step and not on_step:
 					step_exits += 1
 					max_visible_jump_at_exit = maxf(max_visible_jump_at_exit, absf(visible_y - previous_visible))
+					max_camera_jump_at_exit = maxf(max_camera_jump_at_exit, absf(camera_y - previous_camera))
 				was_on_step = on_step
 				var body_y: float = course.player.global_position.y
 				if body_y - previous_body < -0.06:
 					descents += 1
 					max_visible_jump_on_descent = maxf(max_visible_jump_on_descent, absf(visible_y - previous_visible))
+					max_camera_jump_on_descent = maxf(max_camera_jump_on_descent, absf(camera_y - previous_camera))
 				previous_body = body_y
 				previous_visible = visible_y
 				previous_camera = camera_y
 			forward(false)
 			trials += 1
-		if trials >= 12:
+		if trials >= 60:
 			break
-	print("Live steps: trials=", trials, " lifts=", lifts, " max_lift=", max_lift,
+	print("Live steps: trials=", trials, " lifts=", lifts, " uphill_lifts=", uphill_lifts, " downhill_lifts=", downhill_lifts, " max_lift=", max_lift,
 		" visible_jump_on_lift=", max_visible_jump_on_lift, " camera_jump_on_lift=", max_camera_jump_on_lift,
 		" step_exits=", step_exits, " visible_jump_at_exit=", max_visible_jump_at_exit,
-		" descent_events=", descents, " visible_jump_on_descent=", max_visible_jump_on_descent)
-	quit(0 if lifts > 0 and step_exits > 0 and max_lift <= 0.26 and max_visible_jump_on_lift < 0.04 and max_visible_jump_at_exit < 0.04 else 1)
+		" descent_events=", descents, " visible_jump_on_descent=", max_visible_jump_on_descent,
+		" camera_jump_at_exit=", max_camera_jump_at_exit, " camera_jump_on_descent=", max_camera_jump_on_descent)
+	quit(0 if uphill_lifts > 0 and downhill_lifts > 0 and step_exits > 0 and max_lift <= 0.26 and max_visible_jump_on_lift < 0.04 and max_visible_jump_at_exit < 0.04 \
+		and max_camera_jump_on_lift < 0.04 and max_camera_jump_at_exit < 0.04 else 1)

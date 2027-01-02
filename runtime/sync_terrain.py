@@ -8,7 +8,7 @@ runtime = Path(__file__).resolve().parent
 source = runtime.parent / "assets" / "terrain"
 destination = runtime / "terrain"
 mapping = {
-    "triund_ridge_terrain_v5.glb": "triund_ridge_terrain.glb",
+    "triund_ridge_terrain_v6.glb": "triund_ridge_terrain.glb",
     "triund_ridge_collision_v3.glb": "triund_ridge_collision.glb",
     "detail_soil_rock_normal.png": "detail_soil_rock_normal.png",
     "detail_soil_rock_roughness.png": "detail_soil_rock_roughness.png",
@@ -48,7 +48,7 @@ if surface_dir.is_dir():
             shutil.copy2(surface_dir / name, destination / "surfaces" / name)
 
 for channel in ("albedo", "normal", "roughness"):
-    name = f"turf_v2_{channel}.png"
+    name = f"turf_v3_{channel}.png"
     shutil.copy2(surface_dir / name, destination / "surfaces" / name)
 
 mesh_data_path = source / "triund_mesh_data_v3.json"

@@ -353,3 +353,14 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 16:01 IST — Codex
 - Refreshed and visually verified the graphical 1280×720 game preview.
+
+## 2027-01-02 16:03 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Trail-side grassland surface review*: audited broad slopes at waypoints 90/135 & `captures/latest.png` against `runtime/terrain_detail.gdshader` (`reference_luma = 0.068`) and `CC BY-SA 2.0` / `CC BY 2.0` / `CC BY 4.0` Triund photos in [research/ground_cover.md](research/ground_cover.md) (Section 6).
+- Generated `512×512` [turf_v3_albedo.png](assets/surfaces/turf_v3_albedo.png) (`+normal/+roughness`) via [generate_surface_textures.py](assets/surfaces/generate_surface_textures.py) (`--variant v3`) and `2048×2048` [triund_terrain_albedo_v6.png](assets/terrain/triund_terrain_albedo_v6.png) (`turf: 0.2330`, `off_trail_warm_soil_leak: 0.0`) + [triund_ridge_terrain_v6.glb](assets/terrain/triund_ridge_terrain_v6.glb) (`3.8 MB`, unchanged `40k`-quad mesh & collision) via [generate_macro_albedo_v2.py](assets/terrain/generate_macro_albedo_v2.py) & [build_blender_scene.py](assets/terrain/build_blender_scene.py), verified in [triund_terrain_albedo_v5_vs_v6.png](assets/terrain/triund_terrain_albedo_v5_vs_v6.png) and logged Section 50 in `HANDOFF_STATUS.md` (`v1–v5`, `runtime/`, `core/` untouched).
+- Limitation: tussock mosaic & shader luma grain remain procedural seasonal calibrations rather than orthophotos; Godot `sync_terrain.py` / `course.gd` swap (`terrain v5->v6`, `turf_v2->v3`) awaits Codex.
+
+## 2027-01-02 16:05 IST — Codex
+- Integrated terrain v6 and turf v3, reviewed waypoint 90 and verified all 25 checks.
+
+## 2027-01-02 16:06 IST — Codex
+- Integrated terrain v6 and turf v3. Expanded live step testing to 60 trials, including 49 uphill and 27 downhill lifts. All 25 checks passed.

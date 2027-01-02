@@ -1455,3 +1455,23 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail-side slate boulder surfac
 ## 2027-01-02 15:55 IST — Codex integration of slate boulders v2
 
 Integrated the scattered slate rocks and applied world-space slate material to eight separate boulders in the terrain export. Graphical waypoint 135 review confirmed the change. All 22 checks passed, including live fatigue pace and boulder clearance.
+
+---
+
+## 50. 2027-01-02 16:03 IST — Waypoint 90/135 Grassland Terracette Mosaic & Turf Luma Detail (`triund_ridge_terrain_v6` & `turf_v3`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail-side grassland surface review"*), preserving `triund_ridge_terrain*.glb` (`v1`–`v5`), `turf_*.png` (`v1`–`v2`), `triund_ridge_collision_v3.glb`, and leaving `runtime/` and `core/` untouched for Codex integration:
+
+- **Grassland Audit & License Attribution (`research/ground_cover.md`, Section 6):**
+  - Reviewed broad grassy slopes visible in waypoint 90 & 135 route captures and `captures/latest.png` alongside `runtime/terrain_detail.gdshader`, `triund_terrain_albedo_v5.png`, `turf_v2_albedo.png`, and licensed Triund references (`trail_8679784957.jpg` at `151.3 m` W, `trail_8680894554.jpg` at `211.2 m` W — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**; `Triund (22356802630).jpg` — **CC BY 2.0**; `Triund Hill Trek.jpg` — **CC BY 4.0**).
+  - Separated **observed** grassland patterns (broken staggered tussock clusters, straw-olive crowns over shaded litter seams, exposed gravel/grazing tracks) from **inferred** procedural calibrations (broken contour breakup wavelength, `off_trail_warm_soil_leak = 0.0` `G_lin >= R_lin` color bounds, and `turf_v3` luma calibration around `terrain_detail.gdshader`'s `reference_luma = 0.068`).
+- **Versioned Macro Terrain `v6` + Close-Up Turf `v3` Exports:**
+  - `assets/terrain/generate_macro_albedo_v2.py --palette v6` + `build_blender_scene.py --variant v6`: Generates **`2048 × 2048` `assets/terrain/triund_terrain_albedo_v6.png`** (`2.0 MB`), exporting `assets/terrain/triund_ridge_terrain_v6.blend` (`5.2 MB`), `assets/terrain/triund_ridge_terrain_v6.glb` (`3.8 MB`, `40,401` verts / `40,000` quads identical to `v5`), `triund_ridge_terrain_v6.manifest.json`, `triund_terrain_albedo_v6.stats.json` (**`turf: 0.2330`** vs `0.1849` in `v5`, **`off_trail_warm_soil_leak: 0.0`**), and verified close comparison `assets/terrain/triund_terrain_albedo_v5_vs_v6.png` showing broken straw-olive tussock mosaics without continuous bands.
+  - `assets/surfaces/generate_surface_textures.py --variant v3`: Generates **`512 × 512` `assets/surfaces/turf_v3_{albedo,normal,roughness}.png`** (`347 KB` / `614 KB` / `112 KB`) and `surfaces_v3.manifest.json` calibrated for `terrain_detail.gdshader` (`grain` contrast `[0.65, 1.35]` + `normal_strength = 7.4`, zero added triangles or draw calls).
+- **Codex Integration Guidance & Limitations:**
+  - Update `runtime/sync_terrain.py` (`triund_ridge_terrain_v5.glb -> triund_ridge_terrain_v6.glb`, plus copy `turf_v3_*.png`) and `runtime/course.gd` (`texture_surface := "turf_v3"`) — mesh vertices, trails, and `triund_ridge_collision_v3.glb` stay `100%` unchanged.
+  - **Limitations:** Macro tussock patterns and close-up `turf_v3` luma variation remain procedural approximations calibrated to April/October references rather than seasonal site orthophotography.
+
+## 2027-01-02 16:05 IST — Codex integration of grassland v6
+
+Integrated terrain v6 and turf v3. Reviewed the graphical route view at waypoint 90. All 25 checks passed, including terrain alignment and embedded rock geometry.

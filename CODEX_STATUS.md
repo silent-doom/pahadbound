@@ -2,10 +2,16 @@
 
 ## Active assignments
 
-1. **Camera step response** — Measure camera motion during repeated uphill and downhill stone crossings.
-2. **Grassland integration** — Verify the next turf delivery when available, preserving trail boundaries.
+1. **Route rendering** — Check the new turf at later bends for frame-time spikes.
+2. **Trail transitions** — Verify the next tread and verge delivery when available.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 16:06 IST — Grassland and camera step response
+
+Integrated terrain v6 and turf v3. Graphical waypoint 90 review showed more variation across the slopes. All 25 checks passed.
+
+Expanded live step tests to 60 trials along both trail directions. The sample recorded 49 uphill and 27 downhill lifts. Maximum camera vertical change was 9.5 mm on lift and 7.6 mm at step exit. No single-frame body descent exceeded 60 mm, so this sample does not measure abrupt descents.
 
 ## 2027-01-02 15:59 IST — Embedded rock geometry audit
 

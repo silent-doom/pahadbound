@@ -371,12 +371,62 @@ def generate_turf_v2() -> Dict[str, object]:
     return save_surface_maps("turf_v2", albedo, height, normal_strength=6.8, roughness_float=roughness)
 
 
+def generate_turf_v3() -> Dict[str, object]:
+    """Generate high-contrast terracette-tufted Triund turf tuned to terrain_detail.gdshader reference_luma=0.068."""
+    # Elongated contour-aligned tussock ribs (~2 m tile) + exposed humus & gravel chips
+    macro_clump = periodic_fbm(TEX_SIZE, ((2, 0.30), (5, 0.38), (11, 0.22), (22, 0.10)), seed_base=2701)
+    soil_under = periodic_fbm(TEX_SIZE, ((4, 0.16), (8, 0.26), (16, 0.28), (32, 0.18), (64, 0.12)), seed_base=2719)
+    blade_h, blade_mask, thatch_mask = periodic_grass_strands(TEX_SIZE, count=2900, seed=2741)
+    pebble_h, pebble_mask = periodic_angular_grit(TEX_SIZE, count=52, seed=2767)
+
+    clump_mound = np.clip((macro_clump - 0.32) * 1.95, 0.0, 1.0)
+    earth_gap = np.clip((0.42 - macro_clump) * 2.5, 0.0, 1.0)
+    height = np.clip(0.22 * soil_under + 0.32 * clump_mound + 0.48 * blade_h + 0.18 * pebble_h, 0.0, 1.0)
+
+    # Spans sRGB [0.18..0.48] so shader luma grain cleanly utilizes [0.65..1.35] around reference_luma=0.068
+    earth_dark = np.array([0.19, 0.17, 0.13], dtype=np.float32)
+    moss_under = np.array([0.21, 0.26, 0.14], dtype=np.float32)
+    green_olive = np.array([0.29, 0.35, 0.18], dtype=np.float32)
+    straw_crown = np.array([0.47, 0.43, 0.27], dtype=np.float32)
+    gravel_col = np.array([0.43, 0.42, 0.39], dtype=np.float32)
+
+    t_grass = np.clip(soil_under * 1.35 - 0.15, 0.0, 1.0)[..., None]
+    blade_col = moss_under * (1.0 - t_grass) + green_olive * t_grass
+    albedo = moss_under * (1.0 - 0.85 * blade_mask[..., None]) + blade_col * (0.85 * blade_mask[..., None])
+    crown_thatch = np.clip(0.62 * thatch_mask + 0.56 * clump_mound * blade_mask, 0.0, 1.0)[..., None]
+    albedo = albedo * (1.0 - 0.66 * crown_thatch) + straw_crown * (0.66 * crown_thatch)
+    albedo = albedo * (1.0 - 0.72 * earth_gap[..., None]) + earth_dark * (0.72 * earth_gap[..., None])
+    albedo = albedo * (1.0 - 0.58 * pebble_mask[..., None]) + gravel_col * (0.58 * pebble_mask[..., None])
+    albedo = albedo * (0.78 + 0.42 * height[..., None])
+
+    roughness = 0.92 - 0.11 * blade_mask + 0.04 * earth_gap - 0.07 * pebble_mask
+    roughness = np.clip(roughness, 0.76, 0.96)
+
+    return save_surface_maps("turf_v3", albedo, height, normal_strength=7.4, roughness_float=roughness)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate Triund ground surface PBR textures.")
-    parser.add_argument("--variant", choices=("v1", "v2"), default="v1")
+    parser.add_argument("--variant", choices=("v1", "v2", "v3"), default="v1")
     args = parser.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    if args.variant == "v3":
+        turf_v3 = generate_turf_v3()
+        manifest_v3 = {
+            "name": "Triund Terracette-Tussock Turf Detail Pack (v3)",
+            "license": "Project-original procedural assets (CC0-compatible)",
+            "resolution_px": [TEX_SIZE, TEX_SIZE],
+            "tile_world_scale_m": TILE_WORLD_M,
+            "recommended_godot_repeats_on_200m_terrain": 100.0,
+            "normal_convention": "OpenGL tangent-space (+X right, +Y up, +Z out)",
+            "surfaces": {"turf_v3": turf_v3},
+            "notes": "Preserves soil_*, turf_*, turf_v2_*, slate_* unchanged. Calibrated to runtime/terrain_detail.gdshader reference_luma=0.068.",
+        }
+        v3_path = OUT_DIR / "surfaces_v3.manifest.json"
+        v3_path.write_text(json.dumps(manifest_v3, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(manifest_v3, indent=2))
+        return
     if args.variant == "v2":
         turf_v2 = generate_turf_v2()
         manifest_v2 = {
