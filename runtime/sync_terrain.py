@@ -27,7 +27,7 @@ for src_rel, dst_name in [
     ("assets/vegetation/triund_shrub_v3.glb", "triund_shrub_v3.glb"),
     ("assets/vegetation/triund_grass_tuft.glb", "triund_grass_tuft.glb"),
     ("assets/vegetation/triund_meadow_tufts_v2.glb", "triund_meadow_tufts_v2.glb"),
-    ("assets/vegetation/triund_ridge_trees_v2.glb", "triund_ridge_trees.glb"),
+    ("assets/vegetation/triund_ridge_trees_v3.glb", "triund_ridge_trees_v3.glb"),
     ("assets/rocks/triund_slate_rocks.glb", "triund_slate_rocks.glb"),
     ("assets/rocks/triund_slate_outcrops_v3.glb", "triund_slate_outcrops_v3.glb"),
     ("assets/rocks/triund_trail_steps_v2.glb", "triund_trail_steps_v2.glb"),

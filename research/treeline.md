@@ -76,3 +76,26 @@ Only place trees where site imagery supports them (`~8–16` total specimens acr
 - **No tree-by-tree inventory or LiDAR canopy height model:** Exact stem coordinates inside the `200 × 200 m` patch are inferred probabilistically from the `d = 70 m`, `d = 84 m`, and `d = 127–186 m` site photographs rather than surveyed tree-tag GPS points.
 - **Canopy height vs. `GLO-30` DSM bias:** Because `Copernicus GLO-30` is a `~30 m` radar DSM, existing trees on the lower flank slightly elevate the raw DEM surface in places; placing trees upright along steep side slopes remains an interpretive approximation.
 - **Seasonality:** April photos (`2013-04-22`) show golden-bronze/olive Kharsu oak leaves and bright red *Rhododendron arboreum* blooms (`April–May`), whereas June/October photos (`2015–2019`) show darker evergreen foliage without blooms.
+
+---
+
+## 6. Walking-Distance Bark & Foliage Surface Study (`triund_ridge_trees_v3`)
+
+Triggered by inspection of `captures/latest.png` and `assets/vegetation/triund_ridge_trees_v2_closeup.png` against walking-distance tree trunks and canopies visible in the licensed Triund reference set:
+
+### A. Reference Sources & Licenses
+- **`assets/references/triund/trail_8680894554.jpg`** (`32.262480° N, 76.351394° E`, `~211.2 m` W) & **`assets/references/triund/trail_8679784957.jpg`** (`32.262091° N, 76.352088° E`, `~151.3 m` W) — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0** ([file 1](https://commons.wikimedia.org/wiki/File:Triund_trek_route_(8680894554).jpg), [file 2](https://commons.wikimedia.org/wiki/File:Triund_trek_route_(8679784957).jpg)). Directly capture a foreground gnarled oak trunk beside the trail and upper-slope conifers/rhododendrons.
+- **`Triund_trek_route_(8680899352).jpg`** (`~76.0 m` W, **CC BY-SA 2.0**, *Kiran Jonnalagadda*, `2013-04-22`), **`Cloud_toching_THe_Mountains.jpg`** (`~84 m` E, **CC BY-SA 4.0**, *Harminder Singh Saini*, `2015-05-26`), and **`Triund_(22357041548).jpg`** (`~186 m` N, **CC BY 2.0**, *Ashish Gupta*, `2015-10-24`).
+- **Usage rule:** Zero whole-photo projections or person imagery; `v3` surface textures are seeded project-original procedural PBR maps (`no alpha-card cutout textures`).
+
+### B. Observed Surface Traits vs. Inferred Detail
+- **Observed in `8680894554.jpg` & `8679784957.jpg`:**
+  1. **Bark texture & damp lower-collar moss:** Mature foreground oak trunks show longitudinal deeply furrowed dark charcoal-brown bark broken by flaking greyish plates, dense olive-amber moss/lichen pads clinging thickly along damp lower/upper-facing trunk sides (`z < 1.8 m`), and weathered grey-brown forked limbs.
+  2. **Crown density & leaf-spray breakup:** High *Quercus semecarpifolia* canopies break into fine airy bronze-olive / olive-green leafy twig sprays catching dappled highlight planes rather than `20`-triangle geometric polyhedra (`v2`); *Abies pindrow* crowns hold dense dark blue-green whorled needle boughs; *Rhododendron arboreum* crowns combine dark leathery drooping leaves with small subdued crimson flower trusses (`April`).
+- **Inferred Procedural Parameters (`Uncertainty`):**
+  - Exact bark furrow frequency (`512 × 512`, `0.85 m × 1.25 m` cylindrical/triplanar scale), procedural leaf/needle spray bump (`512 × 512` broadleaf, `256 × 256` conifer), scalloped outer foliage subdivision depth (`cuts = 1` on foliage clusters, clamped to exact `v2` bounds), vertex-color ambient occlusion (`COLOR_0`), and matte roughness ranges (`bark [0.78, 0.96]`, `foliage [0.58, 0.88]`) are inferred approximations rather than field botanical macro scans along these `346 m`.
+
+### C. `v3` Preserved Geometry Contract & Budget (`triund_ridge_trees_v3.glb`)
+- **Preserved Contract:** Loads `triund_ridge_trees_v2.blend` cleanly, keeping all `4` node/mesh names (`Triund_Tree_Fir_01`, `Triund_Tree_KharsuOak_01`, `Triund_Tree_KharsuOak_02`, `Triund_Tree_Rhododendron_01`), ground origins (`Z = 0` Blender / `Y = 0` GLB), local `X/Y/Z` dimensions/bounds (all displaced canopy vertices clamped strictly to `v2` bounds), root skirts (`-0.70..-0.86 m`), and unchanged `Mat_Tree_BarkPBR_V3` trunk radii (`0.27 m` `StaticBody3D` cylinder colliders in `runtime/tree_scatter.gd`).
+- **Material & Silhouette Upgrade (`4` PBR materials, `0` alpha cutout):**
+  - `Mat_Tree_BarkPBR_V3` (`512 × 512` furrowed bark + damp moss maps), `Mat_Tree_BroadleafPBR_V3` (`512 × 512` olive oak/rhodo leaf-spray PBR), `Mat_Tree_FirPBR_V3` (`256 × 256` deep conifer needle-bough PBR), `Mat_Tree_RhodoBloom_V3` (`64`-px-free muted crimson blossom material).

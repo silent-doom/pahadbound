@@ -1385,3 +1385,29 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail retaining wall materials"
 ## 2027-01-02 15:31 IST — Codex integration of retaining walls v2
 
 Integrated the textured props, reviewed a graphical wall close-up and refreshed captures/latest.png. All 18 acceptance checks passed, including new visibility and collision toggle checks. Wall silhouettes remain the original angular blocks.
+
+---
+
+## 47. 2027-01-02 15:37 IST — Walking-Distance Tree Bark, Foliage PBR & Scalloped Canopies (`triund_ridge_trees_v3`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail-side tree surfaces"*), preserving `triund_ridge_trees.*` (`v1`), `triund_ridge_trees_v2.*` (`v2`), and leaving `runtime/` and `core/` untouched for Codex integration:
+
+- **Reference Audit & License Attribution (`research/treeline.md`, Section 6):**
+  - Reviewed `captures/latest.png` and `triund_ridge_trees_v2_closeup.png` against walking-distance oak trunks and canopies in `trail_8680894554.jpg` (`~211.2 m` W), `trail_8679784957.jpg` (`~151.3 m` W), and `8680899352` (*Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**), plus `Cloud_toching_THe_Mountains.jpg` (**CC BY-SA 4.0**) and `Triund_(22357041548).jpg` (**CC BY 2.0**).
+  - Separated **observed** bark/canopy traits (deeply furrowed grey-brown oak bark with lower-collar olive moss patina at `z < 1.8 m`, fine airy Kharsu oak leaf sprays vs dark whorled *Abies pindrow* boughs and compact spring *Rhododendron* blooms) from **inferred** procedural PBR parameters (`512 × 512` bark/broadleaf maps, `256 × 256` conifer needle map, `COLOR_0` vertical moss & crown AO gradients, `0.85 × 1.25 m` bark / `1.15 m` leaf / `1.05 m` fir tile scales; `no photo projections or alpha cutouts`).
+- **Versioned PBR Surface & Silhouette Upgrade (`assets/vegetation/build_triund_ridge_trees_v3.py`):**
+  - Preserved exact `v2` node/mesh names (`Triund_Tree_Fir_01`, `Triund_Tree_KharsuOak_01`, `Triund_Tree_KharsuOak_02`, `Triund_Tree_Rhododendron_01`), ground origins (`Z = 0`), unchanged trunk tube radii (`0.27 m` `StaticBody3D` cylinder colliders), root collars (`-0.70..-0.86 m`), and `BOUNDS_MATCH: True` (`min/max` identical to `v2` across all 4 prototypes).
+  - Replaced flat untextured materials (`8 -> 4` PBR materials, `9` GLTF primitives across all 4 trees, `0` alpha-cutout cost) with:
+    - `Mat_Tree_BarkPBR_V3` (`triund_tree_bark_v3_{albedo,normal,roughness}.png`, `512 × 512`, `COLOR_0` lower-collar moss).
+    - `Mat_Tree_BroadleafPBR_V3` (`triund_tree_broadleaf_v3_{albedo,normal,roughness}.png`, `512 × 512`, `COLOR_0` core-to-tip crown AO).
+    - `Mat_Tree_FirPBR_V3` (`triund_tree_conifer_v3_{albedo,normal,roughness}.png`, `256 × 256`).
+    - `Mat_Tree_RhodoBloom_V3` (compact `0.78×` crimson spring clusters).
+  - Applied a restrained 1-level canopy edge subdivision (`cuts = 1`, clamped strictly to `v2` AABB bounds) totaling **`3,248` verts / `6,102` opaque tris** across all 4 prototypes (`Fir_01: 2,864`, `KharsuOak_01: 1,449`, `KharsuOak_02: 840`, `Rhododendron_01: 949` = **`~21,357` estimated scene tris across `14` placed trees**).
+  - Exported `assets/vegetation/triund_ridge_trees_v3.blend` (`1.8 MB`), `assets/vegetation/triund_ridge_trees_v3.glb` (`2.3 MB`, `+Y` up, metres `1:1`), `assets/vegetation/triund_ridge_trees_v3.manifest.json`, and 3-panel visual comparison `assets/vegetation/triund_ridge_trees_v2_vs_v3.png`.
+- **Codex Integration Guidance & Limitations:**
+  - Update `runtime/sync_terrain.py` preload mapping from `triund_ridge_trees_v2.glb` to `assets/vegetation/triund_ridge_trees_v3.glb` — `runtime/tree_scatter.gd` placement filters (`Z < 22 m`, `dist >= 5.5 m`, `normal.y >= 0.72`, `>= 9 m` spacing) and `0.27 m` cylinder trunk colliders stay `100%` unchanged.
+  - **Limitations:** Opaque subdivided canopy sprays approximate individual leaves procedurally without alpha-masked foliage cards, and bark/leaf PBR distributions represent regional Dhauladhar calibrations rather than field photogrammetry.
+
+## 2027-01-02 15:38 IST — Codex integration of trees v3
+
+Integrated tree v3 and verified 14 instances with 14 trunk colliders. Graphical review and all 20 checks passed. One short start-area walk recorded 12.90 ms p95 frame interval on M4 at 1280×720. This does not isolate tree cost.

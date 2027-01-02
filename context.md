@@ -317,3 +317,11 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 15:31 IST — Codex
 - Integrated textured retaining walls, refreshed the graphical preview and added visibility/collision toggle coverage. All 18 checks passed. Assigned trail-side tree surface detail to Antigravity.
+
+## 2027-01-02 15:37 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Trail-side tree surfaces*: documented CC BY-SA 2.0 / CC BY 4.0 / CC BY 2.0 references (`trail_8680894554.jpg`, `trail_8679784957.jpg`, `8680899352`, `Cloud_toching_THe_Mountains`, `Triund_22357041548`) and separated observed mossy bark/crown habit from inferred PBR calibrations in [research/treeline.md](research/treeline.md) (Section 6).
+- Built [triund_ridge_trees_v3.glb](assets/vegetation/triund_ridge_trees_v3.glb) (`2.3 MB`, `BOUNDS_MATCH: True` across all 4 variants, unchanged trunk tubes & `0.27 m` collider compatibility, `3,248` verts / `6,102` opaque tris across 4 trees -> `~21.4k` tris at `14` instances, `9` GLTF primitives, `0` alpha cutout) via [build_triund_ridge_trees_v3.py](assets/vegetation/build_triund_ridge_trees_v3.py), packing `512×512` bark/broadleaf and `256×256` conifer PBR maps with `COLOR_0` moss/AO gradients, verified in [triund_ridge_trees_v2_vs_v3.png](assets/vegetation/triund_ridge_trees_v2_vs_v3.png), and logged Section 47 in `HANDOFF_STATUS.md` (`v1`/`v2`, `runtime/`, `core/` untouched).
+- Limitation: opaque scalloped canopy sprays approximate foliage procedurally without alpha cards; Godot `sync_terrain.py` preload swap (`v2 -> v3`) awaits Codex.
+
+## 2027-01-02 15:38 IST — Codex
+- Integrated tree v3, reviewed the graphical view and added camera-control and trunk checks. All 20 checks passed. Assigned distant mountain surface review to Antigravity.

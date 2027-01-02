@@ -1,0 +1,148 @@
+{
+  "asset_name": "Triund Ridge Subalpine Trees (PBR Bark, Foliate Sprays & Refined Canopy v3)",
+  "variant": "v3",
+  "unit": "metres",
+  "up_axis": "+Y (glTF export_yup=True)",
+  "blend_file": "assets/vegetation/triund_ridge_trees_v3.blend",
+  "glb_file": "assets/vegetation/triund_ridge_trees_v3.glb",
+  "preview_image": "assets/vegetation/triund_ridge_trees_v2_vs_v3.png",
+  "trunk_collider_and_bounds_parity_with_v2": true,
+  "total_vertices": 3248,
+  "total_triangles": 6102,
+  "rendering_budget": {
+    "total_vertices_all_4_prototypes": 3248,
+    "total_triangles_all_4_prototypes": 6102,
+    "recommended_scene_instances": 14,
+    "estimated_scene_triangles_at_14_instances": 21357,
+    "gltf_primitives_across_4_variants": 9,
+    "alpha_cutout_required": false,
+    "packed_textures": {
+      "bark_pbr_512": [
+        "assets/vegetation/triund_tree_bark_v3_albedo.png",
+        "assets/vegetation/triund_tree_bark_v3_normal.png",
+        "assets/vegetation/triund_tree_bark_v3_roughness.png"
+      ],
+      "broadleaf_pbr_512": [
+        "assets/vegetation/triund_tree_broadleaf_v3_albedo.png",
+        "assets/vegetation/triund_tree_broadleaf_v3_normal.png",
+        "assets/vegetation/triund_tree_broadleaf_v3_roughness.png"
+      ],
+      "conifer_pbr_256": [
+        "assets/vegetation/triund_tree_conifer_v3_albedo.png",
+        "assets/vegetation/triund_tree_conifer_v3_normal.png",
+        "assets/vegetation/triund_tree_conifer_v3_roughness.png"
+      ]
+    }
+  },
+  "variants": [
+    {
+      "name": "Triund_Tree_Fir_01",
+      "mesh_name": "Triund_Tree_Fir_01_Mesh",
+      "scene_location_m": [
+        -6.2,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 1506,
+      "triangle_count": 2864,
+      "gltf_primitives": 2,
+      "local_bounds_blender_z_up_m": {
+        "min": [
+          -1.474,
+          -1.542,
+          -0.853
+        ],
+        "max": [
+          1.725,
+          1.772,
+          10.735
+        ]
+      },
+      "height_above_ground_m": 10.735,
+      "root_skirt_depth_m": 0.853
+    },
+    {
+      "name": "Triund_Tree_KharsuOak_01",
+      "mesh_name": "Triund_Tree_KharsuOak_01_Mesh",
+      "scene_location_m": [
+        -1.2,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 778,
+      "triangle_count": 1449,
+      "gltf_primitives": 2,
+      "local_bounds_blender_z_up_m": {
+        "min": [
+          -2.757,
+          -2.046,
+          -0.864
+        ],
+        "max": [
+          2.839,
+          2.411,
+          8.412
+        ]
+      },
+      "height_above_ground_m": 8.412,
+      "root_skirt_depth_m": 0.864
+    },
+    {
+      "name": "Triund_Tree_KharsuOak_02",
+      "mesh_name": "Triund_Tree_KharsuOak_02_Mesh",
+      "scene_location_m": [
+        4.0,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 449,
+      "triangle_count": 840,
+      "gltf_primitives": 2,
+      "local_bounds_blender_z_up_m": {
+        "min": [
+          -2.44,
+          -1.623,
+          -0.85
+        ],
+        "max": [
+          2.254,
+          1.627,
+          6.002
+        ]
+      },
+      "height_above_ground_m": 6.002,
+      "root_skirt_depth_m": 0.85
+    },
+    {
+      "name": "Triund_Tree_Rhododendron_01",
+      "mesh_name": "Triund_Tree_Rhododendron_01_Mesh",
+      "scene_location_m": [
+        7.8,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 515,
+      "triangle_count": 949,
+      "gltf_primitives": 3,
+      "local_bounds_blender_z_up_m": {
+        "min": [
+          -1.587,
+          -1.287,
+          -0.7
+        ],
+        "max": [
+          1.744,
+          1.589,
+          4.064
+        ]
+      },
+      "height_above_ground_m": 4.064,
+      "root_skirt_depth_m": 0.7
+    }
+  ],
+  "placement_guidance": {
+    "orientation": "Keep trunks upright (+Y world up, max wind tilt <= 6 deg), NOT aligned to steep slope normals; root collars extend 0.70-0.85 m below origin so sinking 0.15 m hides trunk bases on slopes up to ~42 deg.",
+    "supported_zones": "Lower-to-mid approach flanks and downslope hollows (Z_world < +22 m / < ~2,817 m ASL), >= 5.5 m from trail centerline, normal.y >= 0.72, >= 9.0 m spacing; prefer Abies pindrow (Fir_01) slightly further off-trail (>= 10 m) on steep flank shoulders framing distant ridge views.",
+    "tree_free_zone": "Keep the upper wind-exposed Triund meadow crest (Z_world >= +26 m / > ~2,821 m ASL near trail end) clear of trees, consistent with OSM way/56688966 and Triund (22357041548).jpg."
+  }
+}

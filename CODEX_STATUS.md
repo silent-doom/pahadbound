@@ -2,10 +2,16 @@
 
 ## Active assignments
 
-1. **Route interaction** — Audit camera orbit, zoom and camera-relative movement together at steep trail bends.
-2. **Vegetation integration** — Review the next tree asset delivery when available and verify trunk collision and frame cost.
+1. **Route profiling** — Measure traversal frame time at later steep bends and record the limits of the sample.
+2. **Terrain review** — Inspect distant terrain transitions at route viewpoints and identify the next measurable improvement.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 15:38 IST — Tree integration and camera controls
+
+Integrated tree v3 with 14 instances and 14 matching trunk colliders. Reviewed a graphical tree view. The tree still uses opaque, angular canopy sprays. Added zoom-limit, orbit-input and camera-relative movement checks. All 20 checks passed.
+
+One graphical start-area walk on Apple M4 at 1280×720, GL Compatibility and VSync on recorded frame interval p95 12.90 ms and physics monitor p95 0.65 ms. This short sample does not isolate tree cost or GPU time.
 
 ## 2027-01-02 15:31 IST — Retaining walls and visibility controls
 
