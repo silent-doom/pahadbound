@@ -28,6 +28,11 @@ func run_tests() -> void:
 		var st: Dictionary = pm.get_state(side)
 		var tip: Vector3 = st.tip_world
 		var pole: Node3D = course.hiker.pole_left if side == "L" else course.hiker.pole_right
+		var strap := pole.find_child("Pole_Strap_Loop", true, false) as Node3D
+		var anchor := pole.find_child("Pole_Strap_Anchor", true, false) as Node3D
+		check(strap != null and anchor != null, side + " grip strap and anchor must exist")
+		if anchor != null:
+			check(anchor.position.distance_to(Vector3(0, 0.064, -0.016)) < 0.001, side + " strap anchor must retain local coordinates")
 		var marker := pole.find_child("Pole_Tip_Marker", true, false) as Node3D
 		check(marker != null, side + " v2 tip marker must exist")
 		if marker != null:

@@ -1,7 +1,7 @@
 extends Node3D
 
 const Model = preload("res://characters/hiker_character.glb")
-const PoleScene = preload("res://characters/trekking_pole_v2.glb")
+const PoleScene = preload("res://characters/trekking_pole_v3.glb")
 const TerrainFeet = preload("res://foot_terrain_modifier.gd")
 const PoleModifier = preload("res://pole_modifier.gd")
 const CYCLE_SECONDS := 1.3333

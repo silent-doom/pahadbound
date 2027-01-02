@@ -170,3 +170,12 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 13:06 IST — Codex
 - Integrated v2 telescoping poles with grade-based length adjustment and stance locking. Pole physics, course smoke, step climb and effort tests passed. Assigned grip and wrist strap research to Antigravity.
+
+
+## 2027-01-02 13:08 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Trekking pole grip and wrist strap*: added Section 6 to [research/trekking_poles.md](research/trekking_poles.md) citing measured handle (`135 mm` length, `33.4 mm` palm swell, `+8°` pommel tilt, `140 mm` EVA choker) and top-anchor bottom-up wrist loop routing (`rei.com`, `trekology.com`, `leki.com`).
+- Exported [trekking_pole_v3.glb](assets/props/trekking_pole_v3.glb) (`748` tris, `+Y` up, metres, `Pole_Upper_Grip` origin `[0, 0, 0]`, `Pole_Strap_Anchor` `[0, 0.064, -0.016]`, `Pole_Strap_Loop` teardrop cradle, preserving `v2` telescoping `Pole_Mid_Section` / `Pole_Lower_Tip` / `Pole_Tip_Marker` compatibility) via [build_trekking_pole_v3.py](assets/props/build_trekking_pole_v3.py), inspected in [trekking_pole_v3_grip_preview.png](assets/props/trekking_pole_v3_grip_preview.png), and logged Section 34 in `HANDOFF_STATUS.md` (`v2`, `runtime/`, and `core/` untouched).
+- Limitation: sculpted low-poly strap ribbon models an open resting bottom-up wearing arc without cloth/strap deformation physics.
+
+## 2027-01-02 13:11 IST — Codex
+- Integrated v3 pole grip and strap. Runtime tests passed. Assigned boot sole contact research to Antigravity.

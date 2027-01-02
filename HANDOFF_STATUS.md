@@ -1076,3 +1076,28 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Adjustable trekking pole asset"
 ## 2027-01-02 13:06 IST — Codex integration of adjustable poles
 
 Integrated the v2 GLB into Godot with independently translated shaft sections, bounded grip-to-tip length and grade-based adjustment. Length stays fixed during walking stance. Verified imported tip marker alignment, uphill/downhill adjustment, grounded contact and stance lock in pole_physics_test.gd. Course smoke, step climb and effort tests also passed. Length adjustment is a visual and IK approximation; no collar flex or load-dependent material deformation is simulated.
+
+
+---
+
+## 34. 2027-01-02 13:08 IST — Ergonomic Grip & Bottom-Up Wrist Strap (`v3`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trekking pole grip and wrist strap"*), keeping `trekking_pole_v2.glb` and all `runtime/` / `core/` files untouched for Codex integration:
+
+- **Research & Specs (`research/trekking_poles.md`, Section 6):**
+  - Cited public commercial reference ranges (`trekology.com`, `freevane.com`, `bollsen.co.uk`, `rei.com`, `leki.com`, `manuals.plus`): `110–150 mm` main palm grip (`135 mm` built), `28–35 mm` palm swell (`33.4 mm` peak diameter tapering downward), `5°–15°` forward tilt (`+8°` rounded downhill pommel crown at `+0.090 m`), `100–200 mm` lower foam choker (`140 mm` matte dark EVA sleeve `-0.060` to `-0.200 m`), and top-rear anchor routing for bottom-up wrist entry (`21 mm` webbing teardrop cradle with interior liner, `0.124 m` drop).
+- **Versioned Blender Source & GLB (`assets/props/build_trekking_pole_v3.py`):**
+  - Exported `assets/props/trekking_pole_v3.blend`, `assets/props/trekking_pole_v3.glb` (`43 KB`, `748` tris total, `+Y` up, metres `1:1`), `assets/props/trekking_pole_v3.manifest.json`, and 2-panel closeup/scale preview `assets/props/trekking_pole_v3_grip_preview.png`.
+  - **Verified GLB Node Hierarchy (`glTF` header checked):**
+    - `Pole_Upper_Grip` (`340` tris, fixed palm grip origin `(0, 0, 0)`, pommel `+0.090 m`, `18 mm` upper shaft)
+    - -> `Pole_Strap_Anchor` (`Empty` locator at `[0.0, 0.064, -0.016]` GLB `+Y` up — strap cam slot)
+    - -> `Pole_Strap_Loop` (`128` tris curved bottom-up webbing cradle loop)
+    - -> `Pole_Mid_Section` (`120` tris, `local Y ∈ [-0.360, 0.0]`, default `-0.260 m`, `16 mm`)
+    - -> `Pole_Lower_Tip` (`160` tris, `local Y ∈ [-0.320, 0.0]`, default `-0.260 m`, `14 mm`)
+    - -> `Pole_Tip_Marker` (`Empty` locator at `[0.0, -0.580, 0.0]`)
+  - **Telescoping Parity:** Exact `v2` compatibility (`0.670 m` collapsed, `1.000–1.350 m` overall / `0.910–1.260 m` grip-to-tip, `0.200 m` minimum joint overlap at max extension, default `1.190 m` overall / `1.100 m` grip-to-tip).
+- **Limitations:** Ergonomic handle curve and open resting strap loop (`~0.124 m` drop) are low-poly commercial approximations without dynamic cloth/wrist strap deformation or glove sizing changes.
+
+## 2027-01-02 13:11 IST — Codex integration of grip and strap
+
+Integrated the v3 pole export into Godot. Verified strap mesh and anchor coordinates, tip alignment, stance lock and grade adjustment. Pole physics, course smoke, step climb and effort tests passed. The strap remains a rigid mesh without wrist deformation.

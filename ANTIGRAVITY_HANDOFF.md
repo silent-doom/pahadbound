@@ -2,14 +2,14 @@
 
 Codex owns runtime, core and integration. Antigravity with Gemini owns Blender assets and reference research. Completed results belong in HANDOFF_STATUS.md.
 
-## Current assignment — Trekking pole grip and wrist strap
+## Current assignment — Hiking boot sole contact study
 
-Prepare a small, independently usable grip and strap improvement for the existing v2 pole. Keep the telescoping shaft hierarchy and tip marker compatible.
+Review the current hiker boot geometry and prepare a focused sole and tread improvement for realistic contact on Triund rock and dirt.
 
-1. Research common trekking pole strap routing and grip dimensions using reliable references. Record links, rights, measurements and assumptions in research/trekking_poles.md.
-2. If supported, create a versioned Blender source, repeatable script, Y-up metre-scale GLB and manifest under assets/props. Include a clear grip origin and strap attachment marker. Keep the v2 exports unchanged.
-3. Render a scale and attachment preview. Verify exported hierarchy, dimensions, triangle count and attachment coordinates. Document limitations and results in HANDOFF_STATUS.md and context.md.
-4. Leave runtime and core untouched for Codex integration. If evidence is insufficient for a geometry change, document the findings and deliver a scoped recommendation.
+1. Research representative hiking boot sole dimensions, lug spacing and traction limitations using reliable references. Record direct links, rights, measured values and assumptions in research/character_gear.md.
+2. If justified, create a versioned Blender study and repeatable script with a metre-scale boot sole export or a clearly documented character mesh proposal. Preserve the existing character, rig, animations and contact height contract.
+3. Provide a closeup and scale preview, dimensions and a manifest. Verify geometry and document limitations in HANDOFF_STATUS.md and context.md.
+4. Leave runtime and core untouched for Codex integration. If geometry evidence is insufficient, deliver the research and a scoped recommendation.
 
 ## Coordination
 

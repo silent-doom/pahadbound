@@ -1,0 +1,73 @@
+{
+  "asset": "trekking_pole_v3.glb",
+  "coordinate_system": "Y_up_metres_1to1",
+  "hierarchy": "Pole_Upper_Grip -> {Pole_Strap_Anchor, Pole_Strap_Loop, Pole_Mid_Section -> Pole_Lower_Tip -> Pole_Tip_Marker}",
+  "grip_and_strap": {
+    "grip_origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "cork_palm_grip_y_range_m": [
+      -0.06,
+      0.068
+    ],
+    "eva_choker_sleeve_y_range_m": [
+      -0.2,
+      -0.06
+    ],
+    "pommel_forward_tilt_deg": 8.0,
+    "peak_palm_swell_diameter_mm": 33.4,
+    "strap_anchor_marker_local_y_up_m": [
+      0.0,
+      0.064,
+      -0.016
+    ],
+    "strap_loop_drop_m": 0.124,
+    "strap_webbing_width_mm": 21.0
+  },
+  "tube_diameters_mm": {
+    "upper": 18.0,
+    "mid": 16.0,
+    "lower": 14.0
+  },
+  "total_triangles": 748,
+  "triangles_by_segment": {
+    "upper": 340,
+    "strap_loop": 128,
+    "mid": 120,
+    "lower": 160
+  },
+  "dimensions_m": {
+    "pommel_above_grip_m": 0.09,
+    "collapsed_overall_m": 0.67,
+    "usable_grip_to_tip_range_m": [
+      0.91,
+      1.26
+    ],
+    "usable_overall_range_m": [
+      1.0,
+      1.35
+    ],
+    "default_export_grip_to_tip_m": 1.1,
+    "default_export_overall_m": 1.19
+  },
+  "extension_bounds_m": {
+    "Pole_Mid_Section_local_y": [
+      -0.36,
+      0.0
+    ],
+    "Pole_Lower_Tip_local_y": [
+      -0.32,
+      0.0
+    ],
+    "default_offsets_y": {
+      "Pole_Mid_Section": -0.26,
+      "Pole_Lower_Tip": -0.26
+    },
+    "min_overlap_at_max_extension_m": {
+      "upper_mid": 0.2,
+      "mid_lower": 0.2
+    }
+  }
+}
