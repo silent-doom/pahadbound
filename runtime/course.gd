@@ -336,5 +336,7 @@ func _input(event: InputEvent) -> void:
 					elapsed = 0.0
 					fatigue = 0.0
 					step_presentation.reset()
+					hiker.reset_motion()
 					hiker.position.y = 0.0
 					camera_yaw = 0.0
+					camera_clear_distance = camera_distance

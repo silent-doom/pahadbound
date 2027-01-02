@@ -31,6 +31,15 @@ var _states := {
 	"R": {"was_stance": false, "planted_pos": Vector3.ZERO, "planted_normal": Vector3.UP, "has_ground": false, "tip_world": Vector3.ZERO, "grip_world": Vector3.ZERO, "length": DEFAULT_GRIP_LENGTH},
 }
 
+func reset_contacts() -> void:
+	for side in ["L", "R"]:
+		_states[side] = {"was_stance": false, "planted_pos": Vector3.ZERO, "planted_normal": Vector3.UP,
+			"has_ground": false, "tip_world": Vector3.ZERO, "grip_world": Vector3.ZERO, "length": DEFAULT_GRIP_LENGTH}
+	planted_left = false
+	planted_right = false
+	pole_support = 0.0
+	pole_thrust = 0.0
+
 func get_state(side: String) -> Dictionary:
 	return _states.get(side, {})
 

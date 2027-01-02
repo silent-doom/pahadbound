@@ -3,7 +3,7 @@
 ## Active assignments
 
 1. **Visual acceptance** — Review the trail retaining wall materials after the current Antigravity delivery.
-2. **Stone contact** — Check guard onset on steep steps and retain the current clearance and gap tests.
+2. **Route interaction** — Check reset and control toggles during traversal as new assets are integrated.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -155,3 +155,9 @@ Integrated v2 step materials with the existing connected-stone collision. All 16
 The live walk showed up to 48 mm of guard change in one physics tick. Gradual release reduced the largest change to 40 mm, with a maximum 28 mm release. Peak penetration remained 37 mm and maximum gap rose from 59 to 64 mm. The immediate clearance response can still produce a visible lift.
 
 The graphical start-route profiles recorded p95 frame intervals of 13.27 ms with the guard and 13.06 ms without it. Neither sample activated the guard, so they do not measure its active cost. A 16-frame graphical contact sheet captured an actual activation at `captures/stone_motion.png`. Repeat with `--script res://capture_stone_motion.gd -- --output=/private/tmp/stone_motion.png`.
+
+## 2027-01-02 15:26 IST — Repeated stone profiling and contact reset
+
+Added a graphical benchmark that repeats the first stone section. On the M4, one 30-second run with the guard recorded 26 activations, 22 mm maximum guard change and 12.80 ms p95 frame interval. With the guard disabled, p95 was 12.76 ms. Both physics monitor p95 values were 0.62 ms. Two repetitions per run are insufficient to isolate a reliable performance difference.
+
+Reset now clears the hiker's stance anchors, sole guard and pole contacts. The new reset test and all 17 acceptance checks passed.

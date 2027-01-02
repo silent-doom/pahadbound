@@ -165,6 +165,21 @@ func set_motion(velocity: Vector3, speed: float, dt: float, grade: float, load_k
 		feet.walking = walk_blend > 0.5
 		feet.phase = gait_phase
 
+func reset_motion() -> void:
+	heading = 0.0
+	rotation.y = 0.0
+	grade_blend = 0.0
+	walk_blend = 0.0
+	load_blend = 0.0
+	fatigue_blend = 0.0
+	pole_blend = 0.0
+	gait_phase = 0.0
+	if feet != null:
+		feet.reset_contacts()
+	if pole_mod != null:
+		pole_mod.reset_contacts()
+	set_motion(Vector3.ZERO, 0.0, 0.0, 0.0, 0.0)
+
 func exclude_body(rid: RID) -> void:
 	excluded_body = rid
 	if feet != null:

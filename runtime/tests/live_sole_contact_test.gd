@@ -20,6 +20,7 @@ func run_live() -> void:
 	)
 	var points: Array = JSON.parse_string(FileAccess.get_file_as_string("res://terrain/trail_points.json"))
 	var space: PhysicsDirectSpaceState3D = course.get_world_3d().direct_space_state
+	var guard_events := 0
 	for lane in range(3):
 		current_lane = lane
 		stance_tracks.clear()
@@ -61,6 +62,9 @@ func run_live() -> void:
 		active.walking = false
 		event.pressed = false
 		Input.parse_input_event(event)
+		guard_events += int(course.hiker.feet.guard_activations)
+		if course.hiker.feet.max_guard_fall > 0.035:
+			failures += 1
 		print("Live segment ", index, " waypoint=", waypoint,
 			" guard_activations=", course.hiker.feet.guard_activations,
 			" max_guard_change_m=", snappedf(course.hiker.feet.max_guard_change, 0.001),
@@ -80,6 +84,8 @@ func run_live() -> void:
 		failures += 1
 	report_drift(course.hiker.feet.stance_lock_enabled)
 	print("Worst penetration sample: ", worst_contact)
+	if course.hiker.feet.sole_guard_enabled and guard_events == 0:
+		failures += 1
 	if course.hiker.feet.stance_lock_enabled and course.hiker.feet.sole_guard_enabled and (max_penetration > 0.05 or max_contact_gap > 0.15):
 		failures += 1
 	print("Live contact test failures: ", failures)

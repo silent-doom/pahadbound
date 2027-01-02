@@ -51,7 +51,8 @@ func run_profile() -> void:
 		await process_frame
 	print("Profile: warmup complete")
 	var args := OS.get_cmdline_user_args()
-	var route_mode := args.has("--route")
+	var repeat_stones := args.has("--repeat-stones")
+	var route_mode := args.has("--route") or repeat_stones
 	var start_waypoint := 0
 	var label := ""
 	for arg in args:
@@ -73,11 +74,11 @@ func run_profile() -> void:
 		push_error("Start waypoint is outside the route.")
 		quit(1)
 		return
-	if start_waypoint > 0:
+	if start_waypoint > 0 or repeat_stones:
 		var p: Vector3 = points[start_waypoint]
-		var hit: Dictionary = course.get_world_3d().direct_space_state.intersect_ray(
-			PhysicsRayQueryParameters3D.create(p + Vector3.UP * 150.0, p + Vector3.DOWN * 150.0)
-		)
+		var query := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 150.0, p + Vector3.DOWN * 150.0)
+		query.exclude = [course.player.get_rid()]
+		var hit: Dictionary = course.get_world_3d().direct_space_state.intersect_ray(query)
 		if hit.is_empty():
 			push_error("Start waypoint has no ground.")
 			quit(1)
@@ -91,6 +92,7 @@ func run_profile() -> void:
 	course.hiker.feet.guard_activations = 0
 	course.hiker.feet.max_guard_change = 0.0
 	var waypoint := start_waypoint + 1
+	var repetitions := 0
 	key_forward(true)
 	var previous := Time.get_ticks_usec()
 	var start_position: Vector3 = course.player.global_position
@@ -103,6 +105,24 @@ func run_profile() -> void:
 			position.y = 0.0
 			while waypoint < points.size() - 1 and position.distance_to(points[waypoint]) < 1.2:
 				waypoint += 1
+			if repeat_stones and waypoint >= start_waypoint + 7:
+				var p: Vector3 = points[start_waypoint]
+				var query := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 150.0, p + Vector3.DOWN * 150.0)
+				query.exclude = [course.player.get_rid()]
+				var hit: Dictionary = course.get_world_3d().direct_space_state.intersect_ray(query)
+				if hit.is_empty():
+					push_error("Repeated section has no ground.")
+					quit(1)
+					return
+				course.player.global_position = hit.position + Vector3.UP * 0.04
+				course.player.velocity = Vector3.ZERO
+				course.horizontal_velocity = Vector3.ZERO
+				course.step_presentation.reset()
+				if course.player.has_meta("trail_step_hold"):
+					course.player.remove_meta("trail_step_hold")
+				waypoint = start_waypoint + 1
+				position = p
+				repetitions += 1
 			var direction: Vector3 = (points[waypoint] - position).normalized()
 			if direction.length_squared() > 0.0:
 				course.camera_yaw = atan2(-direction.x, -direction.z)
@@ -124,6 +144,8 @@ func run_profile() -> void:
 		"route_distance_m": snappedf(course.distance - start_distance, 0.01),
 		"route_mode": route_mode,
 		"start_waypoint": start_waypoint,
+		"repeat_stones": repeat_stones,
+		"repetitions": repetitions,
 		"sole_guard_enabled": course.hiker.feet.sole_guard_enabled,
 		"guard_activations": course.hiker.feet.guard_activations,
 		"max_guard_change_m": snappedf(course.hiker.feet.max_guard_change, 0.001),

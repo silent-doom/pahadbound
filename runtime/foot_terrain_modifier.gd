@@ -67,6 +67,12 @@ func _process_modification_with_delta(_delta: float) -> void:
 		max_guard_fall = maxf(max_guard_fall, -change)
 		_previous_guard[side] = lift
 
+func reset_contacts() -> void:
+	_stance_anchors.clear()
+	_previous_guard = {"L": 0.0, "R": 0.0}
+	walking = false
+	phase = 0.0
+
 func sample_leg(sk: Skeleton3D, side: String, strike: float, toe_off: float) -> Dictionary:
 	var thigh := sk.find_bone("DEF-thigh." + side)
 	var shin := sk.find_bone("DEF-shin." + side)
