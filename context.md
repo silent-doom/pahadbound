@@ -191,3 +191,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 13:23 IST — Codex
 - Tuned fresh and fatigued walking pace, fixed repeated step lifts and smoothed the visible step transition. Added credited photo-derived Triund slate detail and assigned corridor photo-guided scenery to Antigravity. Captured the updated game view.
+
+## 2027-01-02 13:29 IST — Codex
+- Added foot contact validation and bounded mid-stance ankle correction. Synthetic test measured peak drift of 8.9 cm versus 31.4 cm without correction. Step-edge hover remains a limitation.

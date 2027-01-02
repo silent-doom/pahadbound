@@ -5,6 +5,9 @@ var excluded_body := RID()
 var phase := 0.0
 var walking := false
 var enabled := true
+var stance_lock_enabled := true
+# World-space ankle anchors for the middle of each stance.
+var _stance_anchors := {}
 
 func _process_modification_with_delta(_delta: float) -> void:
 	if not enabled:
@@ -52,6 +55,21 @@ func sample_leg(sk: Skeleton3D, side: String, strike: float, toe_off: float) -> 
 		return {}
 	var foot_pose := sk.get_bone_global_pose(foot)
 	var ankle_world := sk.to_global(foot_pose.origin)
+	if walking and stance_lock_enabled:
+		var elapsed := fposmod(phase - strike, 1.0)
+		var stance_length := fposmod(toe_off - strike, 1.0)
+		if elapsed < stance_length:
+			if not _stance_anchors.has(side):
+				_stance_anchors[side] = Vector2(ankle_world.x, ankle_world.z)
+			var anchor: Vector2 = _stance_anchors[side]
+			var shift := anchor - Vector2(ankle_world.x, ankle_world.z)
+			var weight := smoothstep(0.0, 0.08, elapsed) * (1.0 - smoothstep(stance_length - 0.10, stance_length, elapsed))
+			shift = shift.limit_length(0.22) * weight
+			ankle_world += Vector3(shift.x, 0.0, shift.y)
+		else:
+			_stance_anchors.erase(side)
+	else:
+		_stance_anchors.erase(side)
 	var query := PhysicsRayQueryParameters3D.create(ankle_world + Vector3.UP * 0.45, ankle_world - Vector3.UP * 0.8)
 	if excluded_body.is_valid():
 		query.exclude = [excluded_body]

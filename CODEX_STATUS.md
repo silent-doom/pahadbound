@@ -3,9 +3,8 @@
 ## Active assignments
 
 1. **Photo-guided scenery integration** — Review and integrate evidence-backed Antigravity assets when ready. Keep the existing collision contract and verify the visual result.
-2. **Foot contact validation** — Add a reproducible test that measures sole clearance and stance drift across level, uphill and stepped surfaces. Document tolerances and any failures. Improve the runtime only where measurements justify it.
-3. **Traversal performance** — Measure physics and rendering frame times on the MacBook Air during a representative Triund traversal. Record hardware, settings, sample size and frame-time percentiles. Reduce the largest measured bottleneck if needed.
-4. **Course acceptance** — Exercise ascent, descent, cross-slope walking, load, rest and pole toggles together. Record limitations and regressions in the existing status files.
+2. **Traversal performance** — Measure physics and rendering frame times on the MacBook Air during a representative Triund traversal. Record hardware, settings, sample size and frame-time percentiles. Reduce the largest measured bottleneck if needed.
+3. **Course acceptance** — Exercise ascent, descent, cross-slope walking, load, rest and pole toggles together. Record limitations and regressions in the existing status files.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -45,3 +44,7 @@ Implemented a bounded fatigue pace curve in C++, GDScript and the research model
 Step handling now samples the tread and holds the capsule at its height while crossing the edge. The isolated step test exposed four lifts on one tread before the fix and now records one. A separate presentation offset settles the visible hiker and camera over time. The collision body still moves immediately. The presentation test checks 30 and 60 Hz consistency.
 
 Added a restrained slate detail texture derived from a credited CC BY-SA 2.0 Triund photograph. The source viewpoint lies west of the playable slice. This does not reconstruct exact terrain from photographs. Additional photo-guided scenery work is assigned to Antigravity.
+
+## 2027-01-02 13:29 IST — Foot contact validation
+
+Added a reproducible 60 Hz synthetic level, 15% ramp and 15 cm step test. Across 488 mid-stance samples, estimated maximum horizontal ankle drift fell from 0.314 m without correction to 0.089 m with bounded world-space stance correction. Maximum estimated penetration was 0.000 m and hover reached 0.297 m near the synthetic step. The test uses an ankle-based sole estimate and manually positions the root, so it does not establish exact mesh contact or eliminate step-edge hover. Run with `-- --no-lock` for the baseline.
