@@ -2,9 +2,9 @@
 
 ## Active assignments
 
-1. **Course acceptance** — Exercise ascent, descent, cross-slope walking, load, rest and pole toggles together. Record limitations and regressions in the existing status files.
-2. **Longer traversal profiling** — Extend the short graphical sample across the course and isolate bottlenecks if frame times warrant it.
-3. **Scenery integration** — Review the next evidence-backed Antigravity asset when ready and verify it in the course.
+1. **Scenery visual review** — Review the next Antigravity foliage refinement and verify it in the course. Keep vegetation within the measured rendering budget.
+2. **Step-edge foot contact** — Investigate the remaining ankle-estimate hover near stepped surfaces using actual skinned sole samples.
+3. **Longer route profiling** — Extend the waypoint walk beyond the first 20 m and isolate bottlenecks if frame times warrant it.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -52,3 +52,11 @@ Added a reproducible 60 Hz synthetic level, 15% ramp and 15 cm step test. Across
 ## 2027-01-02 13:38 IST — Terrain v4 and graphical profile
 
 Integrated the photo-guided v4 visual export. The terrain position buffer is byte-identical to v3 visual and collision geometry. Verified the rendered view in Godot. The ten-second walking sample on Apple M4, 1280×720, GL Compatibility, VSync on recorded 999 frames over 7.26 m, frame interval p50 10.93 ms / p95 12.15 ms / p99 21.73 ms, and Godot physics monitor p95 0.73 ms. This short sample covers the start area only. Frame intervals include synchronization and scheduling. GPU time was not isolated. Run `Godot --path runtime --rendering-method gl_compatibility --resolution 1280x720 --script res://profile_traversal.gd` to repeat.
+
+## 2027-01-02 13:48 IST — Course acceptance and route profile
+
+Added keyboard-driven ascent, descent, cross-grade, load, poles and rest checks. Rest now recovers fatigue during passive sliding. A waypoint test found a retaining wall blocking the first bend. Wall placement now checks the entire trail centreline and keeps the footprint clear. Step probing also checks the actual contact face for narrow stones. The first-bend test now reaches waypoint 11 after 14.33 m. Cross-grade progress varies substantially on the steep side.
+
+A 30-second graphical waypoint walk on Apple M4 at 1280×720, GL Compatibility and VSync on covered 19.26 m through waypoint 14. Process-frame interval p95 was 12.68 ms and p99 was 22.16 ms; Godot physics monitor p95 was 0.90 ms. This covers the first bend only. Run `Godot --path runtime --rendering-method gl_compatibility --resolution 1280x720 --script res://profile_traversal.gd -- --route` to repeat.
+
+Integrated the v2 rhododendron meshes using 50 terrain-anchored instances and preserved v1 ground cover. Placement is inferred from nearby photos. The current close-up foliage is visibly faceted and requires refinement.

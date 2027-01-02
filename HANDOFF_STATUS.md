@@ -1141,3 +1141,27 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Photo-guided Triund scenery"*),
 ## 2027-01-02 13:38 IST — Codex integration of photo-guided terrain
 
 Synced v4 visual GLB and updated the terrain sync script. Verified its 40,401-position terrain buffer matches v3 visual and collision byte for byte. Captured and inspected the graphical view. The palette is photo-guided procedural color; the existing separate photo-derived slate detail remains active. Assigned rhododendron understory to Antigravity.
+
+
+---
+
+## 37. 2027-01-02 13:41 IST — Photo-Guided *Rhododendron arboreum* Understory Shrubs (`triund_shrub_v2`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Triund rhododendron understory"*), preserving `triund_shrub.glb` (`v1`), terrain exports, and leaving `runtime/` and `core/` untouched for Codex:
+
+- **Photo Evidence Review (`research/vegetation.md`, Section 5):**
+  - Cross-checked geotagged Wikimedia Commons photos (`76.0 m`, `131.5 m`, `151.3 m`, and `211.2 m` west along footpath: `File:Triund_trek_route_(8680899352).jpg`, `8680897302.jpg`, `8679784957.jpg`, `8680894554.jpg`, *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**) against upper summit meadow references (`22356802630.jpg`, `130.4 m`, *Ashish Gupta*, **CC BY 2.0**).
+  - Documented the scale gap between `v1` ankle-high *Cotoneaster* cushions (`0.19–0.33 m`) and `4.06–10.74 m` canopy trees: `1.0–2.2 m` sprawling multi-stemmed *Rhododendron* understory clumps densely border steep wooded approach embankments (`18–42°`) before giving way to open rocky turf above `~2,825 m` ASL.
+- **Lightweight Versioned Blender / GLB Export (`assets/vegetation/build_triund_shrub_v2.py`):**
+  - Exported `assets/vegetation/triund_shrub_v2.blend`, `assets/vegetation/triund_shrub_v2.glb` (`134 KB`, `2,052` tris / `1,236` verts total, `+Y` up, metres `1:1`), `assets/vegetation/triund_shrub_v2.manifest.json`, and 2-panel comparison `assets/vegetation/triund_shrub_v1_vs_v2.png` (`ScaleRef_Hiker_175cm`, `v1` cushions, `v2` understory clumps + closeup):
+    - `Triund_Rhodo_Understory_01`: `1.370 m` tall × `1.675 × 1.712 m`, `684` tris, `-0.180 m` buried root collar.
+    - `Triund_Rhodo_Understory_02`: `1.765 m` tall × `2.528 × 2.574 m`, `800` tris, `-0.220 m` buried root collar.
+    - `Triund_Rhodo_Understory_03`: `0.990 m` tall × `1.512 × 1.476 m`, `568` tris, `-0.160 m` buried root collar.
+- **Placement Recommendation & Uncertainty (For Codex):**
+  - **Primary wooded approach (`Z_world < 20 m`, `1.5–10.0 m` off trail, `normal.y ∈ [0.74, 0.95]`):** Place **`35–55` clumps** in loose multi-bush pockets (`>= 2.2 m` min spacing; keep tight inner hairpins clear).
+  - **Transition zone (`20–28 m` Z):** Taper to sparse `Understory_03` (`0–8` bushes); keep `Z > 28 m` crest meadow open.
+  - **Limitations:** Exact stem counts inside the final `346 m` corridor (`76–211 m` east of the 2013 photos) and seasonal April blossom density vs green monsoon foliage remain photo-anchored regional inferences; faceted rosette cushions omit leaf alpha cards.
+
+## 2027-01-02 13:48 IST — Codex integration of rhododendron
+
+Integrated v2 as 45 wooded-approach clumps and 5 transition clumps using deterministic terrain rays, slope limits and trail clearance. The smoke test verifies the instance budget. Graphical inspection confirms placement, with faceted foliage still apparent at close range. Requested a focused foliage refinement from Antigravity.

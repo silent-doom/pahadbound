@@ -3,6 +3,7 @@ extends SceneTree
 # Graphical benchmark. Run with Godot without --headless.
 const WARMUP_FRAMES := 90
 const SAMPLE_SECONDS := 10.0
+const ROUTE_SECONDS := 30.0
 var frame_ms: Array[float] = []
 var physics_ms: Array[float] = []
 
@@ -34,7 +35,8 @@ func stats(values: Array[float]) -> Dictionary:
 
 func run_profile() -> void:
 	OS.low_processor_usage_mode = false
-	create_timer(25.0).timeout.connect(func():
+	Engine.max_fps = 120
+	create_timer(55.0).timeout.connect(func():
 		push_error("Graphical benchmark timed out before collecting all frames.")
 		quit(1)
 	)
@@ -46,14 +48,30 @@ func run_profile() -> void:
 	root.add_child(course)
 	print("Profile: course loaded")
 	for i in range(WARMUP_FRAMES):
-		await RenderingServer.frame_post_draw
+		await process_frame
 	print("Profile: warmup complete")
 	key_forward(true)
 	var previous := Time.get_ticks_usec()
 	var start_position: Vector3 = course.player.global_position
+	var route_mode := OS.get_cmdline_user_args().has("--route")
+	var points: Array = []
+	if route_mode:
+		var data = JSON.parse_string(FileAccess.get_file_as_string("res://terrain/trail_points.json"))
+		for point in data:
+			points.append(Vector3(float(point[0]), 0.0, float(point[1])))
+	var waypoint := 1
 	var sample_start := Time.get_ticks_usec()
-	while float(Time.get_ticks_usec() - sample_start) < SAMPLE_SECONDS * 1000000.0:
-		await RenderingServer.frame_post_draw
+	var duration := ROUTE_SECONDS if route_mode else SAMPLE_SECONDS
+	while float(Time.get_ticks_usec() - sample_start) < duration * 1000000.0:
+		if route_mode and waypoint < points.size():
+			var position: Vector3 = course.player.global_position
+			position.y = 0.0
+			while waypoint < points.size() - 1 and position.distance_to(points[waypoint]) < 1.2:
+				waypoint += 1
+			var direction: Vector3 = (points[waypoint] - position).normalized()
+			if direction.length_squared() > 0.0:
+				course.camera_yaw = atan2(-direction.x, -direction.z)
+		await process_frame
 		var now := Time.get_ticks_usec()
 		frame_ms.append(float(now - previous) / 1000.0)
 		previous = now
@@ -68,11 +86,15 @@ func run_profile() -> void:
 		"vsync": DisplayServer.window_get_vsync_mode(),
 		"frames": frame_ms.size(),
 		"distance_m": snappedf(start_position.distance_to(course.player.global_position), 0.01),
+		"route_distance_m": snappedf(course.distance, 0.01),
+		"route_mode": route_mode,
+		"waypoint": waypoint if route_mode else 0,
 		"frame_interval_ms": stats(frame_ms),
 		"physics_monitor_ms": stats(physics_ms),
-		"notes": "Frame interval includes rendering, synchronization and scheduling. Physics monitor is Godot's reported last physics process time, sampled per rendered frame."
+		"notes": "Process-frame interval includes rendering, synchronization and scheduling. Physics monitor is Godot's reported last physics process time, sampled per process frame."
 	}
-	var path := ProjectSettings.globalize_path("res://").path_join("../research/traversal_profile.json").simplify_path()
+	var report_name := "traversal_route_profile.json" if route_mode else "traversal_profile.json"
+	var path := ProjectSettings.globalize_path("res://").path_join("../research").path_join(report_name).simplify_path()
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		push_error("Could not write profile.")

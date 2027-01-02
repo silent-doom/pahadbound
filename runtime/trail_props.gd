@@ -23,9 +23,9 @@ func _physics_process(_dt: float) -> void:
 	var specs := [
 		[4, -0.82, "Triund_Prop_FallenLog_01", 0.25, true, Vector3(2.4, 0.22, 0.34), -0.09],
 		[6, 1.35, "Triund_Prop_TrailSignpost_01", -0.35, false, Vector3(0.28, 1.65, 0.28), -0.03],
-		[8, 1.15, "Triund_Prop_RetainingWall_Curved_02", PI, false, Vector3(2.55, 0.72, 0.65), -0.06],
+		[8, 2.10, "Triund_Prop_RetainingWall_Curved_02", PI * 0.5, false, Vector3(2.55, 0.72, 0.65), -0.06],
 		[10, 1.55, "Triund_Prop_SlateCairn_01", 0.40, false, Vector3(0.65, 0.78, 0.65), -0.03],
-		[12, 1.25, "Triund_Prop_RetainingWall_01", 0.0, false, Vector3(2.40, 0.72, 0.58), -0.07],
+		[12, 2.10, "Triund_Prop_RetainingWall_01", PI * 0.5, false, Vector3(2.40, 0.72, 0.58), -0.07],
 	]
 	for spec in specs:
 		var idx: int = spec[0]
@@ -44,6 +44,23 @@ func _physics_process(_dt: float) -> void:
 		var dir2 := (b - a).normalized()
 		var left2 := Vector2(-dir2.y, dir2.x)
 		var p := a + left2 * float(spec[1])
+		if mesh_prefix.contains("RetainingWall"):
+			# A bend can bring a neighbouring trail leg close to the offset.
+			# Keep the complete wall footprint clear of every centreline segment.
+			var found := false
+			for offset in [2.1, -2.1, 3.0, -3.0, 4.0, -4.0, 5.0, -5.0]:
+				var candidate := a + left2 * float(offset)
+				var clear := true
+				for along in [-1.3, 0.0, 1.3]:
+					if trail_distance(candidate + dir2 * float(along), points) < 1.15:
+						clear = false
+						break
+				if clear:
+					p = candidate
+					found = true
+					break
+			if not found:
+				continue
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, 150, p.y), Vector3(p.x, -150, p.y)))
 		if hit.is_empty() or not hit["collider"].has_meta("terrain_surface"):
 			continue
@@ -69,3 +86,11 @@ func _physics_process(_dt: float) -> void:
 		collider.position.y = box_sz.y * 0.5
 		body.add_child(collider)
 		add_child(body)
+
+func trail_distance(point: Vector2, points: Array) -> float:
+	var nearest := INF
+	for i in range(points.size() - 1):
+		var a := Vector2(points[i][0], points[i][1])
+		var b := Vector2(points[i + 1][0], points[i + 1][1])
+		nearest = minf(nearest, point.distance_to(Geometry2D.get_closest_point_to_segment(point, a, b)))
+	return nearest

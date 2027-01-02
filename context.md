@@ -203,3 +203,12 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 13:38 IST — Codex
 - Integrated v4 photo-guided terrain with unchanged collision and captured the game view. Added a repeatable graphical walking benchmark and recorded M4 frame and physics timings. Assigned rhododendron understory to Antigravity.
+
+
+## 2027-01-02 13:41 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Triund rhododendron understory*: reviewed `2013-04-22` geotagged trail photos (`76–211 m` west, `CC BY-SA 2.0`) vs summit clearing (`130.4 m`, `CC BY 2.0`) in [research/vegetation.md](research/vegetation.md) (Section 5), bridging the scale gap between `0.19–0.33 m` `v1` *Cotoneaster* cushions and `4–10.7 m` trees.
+- Built [triund_shrub_v2.glb](assets/vegetation/triund_shrub_v2.glb) (`2,052` tris total, `134 KB`, `+Y` up, metres: `Triund_Rhodo_Understory_01..03` heights `0.99–1.765 m`, `-0.16..-0.22 m` buried root collars, dark mossy stems + olive rosettes + sparse crimson trusses) via [build_triund_shrub_v2.py](assets/vegetation/build_triund_shrub_v2.py), verified in [triund_shrub_v1_vs_v2.png](assets/vegetation/triund_shrub_v1_vs_v2.png), and logged Section 37 in `HANDOFF_STATUS.md` (`v1`, `runtime/`, and `core/` untouched).
+- Limitation: clump frequency (`35–55` on wooded approach `Z < 20 m`) and April bloom coverage are inferred from nearby (`76–211 m`) trail photos rather than a corridor quadrat census.
+
+## 2027-01-02 13:48 IST — Codex
+- Integrated 50 photo-guided rhododendron clumps. Fixed a retaining wall blocking the first bend and refined narrow-stone step probing. Course acceptance and a 30-second graphical route profile passed. Assigned close-up foliage refinement to Antigravity.

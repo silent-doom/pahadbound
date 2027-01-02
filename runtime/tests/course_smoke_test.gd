@@ -27,6 +27,7 @@ func run_checks() -> void:
 		if child is MultiMeshInstance3D and child.multimesh != null:
 			grass_instances += child.multimesh.instance_count
 	check(grass_instances > 0, "Grass scatter should place instances")
+	check(course.shrubs.rhodo_count >= 20 and course.shrubs.rhodo_count <= 50, "Rhododendron scatter should remain within its placement budget")
 	var step_count := 0
 	for child in course.steps.get_children():
 		if child is StaticBody3D:
@@ -63,5 +64,5 @@ func run_checks() -> void:
 		await physics_frame
 	check(rad_to_deg(course.player.floor_max_angle) > 47.0, "Grounded poles should widen walkable slope limit")
 
-	print("Course smoke test failures: ", failures, " | trunks: ", trunks, " | grass: ", grass_instances, " | trail stones: ", step_count, " | props: ", prop_count)
+	print("Course smoke test failures: ", failures, " | trunks: ", trunks, " | rhododendron: ", course.shrubs.rhodo_count, " | grass: ", grass_instances, " | trail stones: ", step_count, " | props: ", prop_count)
 	quit(1 if failures else 0)

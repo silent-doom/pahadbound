@@ -35,6 +35,24 @@ static func try_step(body: CharacterBody3D, motion: Vector3) -> float:
 	var landing := body.get_world_3d().direct_space_state.intersect_ray(ray)
 	if landing.is_empty():
 		return 0.0
+	# The forward probe can overshoot a narrow stone. Sample just inside the
+	# actual contact face as well, using its top when it is a walkable tread.
+	var support_offset := probe
+	var contact := obstacle.get_position()
+	var inward := Vector3(-obstacle.get_normal().x, 0.0, -obstacle.get_normal().z).normalized()
+	if inward.length_squared() > 0.0:
+		var contact_xz := contact + inward * 0.035
+		var contact_base := Vector3(contact_xz.x, body.global_position.y, contact_xz.z)
+		var contact_ray := PhysicsRayQueryParameters3D.create(
+			contact_base + Vector3.UP * (MAX_STEP + 0.04),
+			contact_base + Vector3.DOWN * 0.04
+		)
+		contact_ray.exclude = [body.get_rid()]
+		var top := body.get_world_3d().direct_space_state.intersect_ray(contact_ray)
+		if not top.is_empty() and top["collider"] == collider and (top["normal"] as Vector3).y >= cos(body.floor_max_angle):
+			if (top["position"] as Vector3).y > (landing["position"] as Vector3).y:
+				landing = top
+				support_offset = contact_base - body.global_position
 	var normal: Vector3 = landing["normal"]
 	if normal.y < cos(body.floor_max_angle):
 		return 0.0
@@ -45,6 +63,7 @@ static func try_step(body: CharacterBody3D, motion: Vector3) -> float:
 		body.set_meta(HOLD_KEY, {
 			"height": body.global_position.y,
 			"direction": motion.normalized(),
+			"support_offset": support_offset,
 			"remaining": HOLD_SECONDS
 		})
 		return rise
@@ -58,11 +77,11 @@ static func settle_step(body: CharacterBody3D, dt: float) -> void:
 	var hold: Dictionary = body.get_meta(HOLD_KEY)
 	hold.remaining = float(hold.remaining) - maxf(dt, 0.0)
 	var target_y: float = hold.height
-	var direction: Vector3 = hold.direction
 	var center := body.global_position
+	var support: Vector3 = center + (hold.support_offset as Vector3)
 	var query := PhysicsRayQueryParameters3D.create(
-		center + direction * 0.24 + Vector3.UP * 0.06,
-		center + direction * 0.24 + Vector3.DOWN * (MAX_STEP + 0.06)
+		support + Vector3.UP * 0.06,
+		support + Vector3.DOWN * (MAX_STEP + 0.06)
 	)
 	query.exclude = [body.get_rid()]
 	var space := body.get_world_3d().direct_space_state

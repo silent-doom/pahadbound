@@ -215,7 +215,7 @@ func _physics_process(dt: float) -> void:
 	var delta_pos := player.global_position - before
 	var horizontal_distance := Vector2(delta_pos.x, delta_pos.z).length()
 	var actual_velocity := Vector3(delta_pos.x, 0, delta_pos.z) / maxf(dt, 0.000001)
-	fatigue = effort.next_fatigue(fatigue, dt, horizontal_distance > 0.0001, last_grade, load_kg, body_kg, use_poles, active_support)
+	fatigue = effort.next_fatigue(fatigue, dt, direction.length_squared() > 0.0 and horizontal_distance > 0.0001, last_grade, load_kg, body_kg, use_poles, active_support)
 	if step_rise > 0.02:
 		fatigue = clampf(fatigue + effort.step_fatigue_pulse(step_rise, load_kg, body_kg, use_poles, active_support), 0.0, 1.0)
 	var visual_offset := step_presentation.advance(dt, step_rise, delta_pos.y)

@@ -2,14 +2,14 @@
 
 Codex owns runtime, core and integration. Antigravity with Gemini owns Blender assets and reference research. Completed results belong in HANDOFF_STATUS.md.
 
-## Current assignment — Triund rhododendron understory
+## Current assignment — Rhododendron close-up foliage
 
-Prepare one small, photo-guided shrub improvement for the wooded approach. Preserve the existing terrain and vegetation exports.
+The integrated v2 shrubs read as large faceted cushions in captures/latest.png. Refine one versioned shrub for close trail viewing.
 
-1. Review the geotagged references in research/visual_audit.md and verify which views support rhododendron presence and density near the playable corridor. Record source links, licenses and uncertainty.
-2. Create a lightweight versioned Blender shrub asset and repeatable script with a restrained natural shape, foliage variation and appropriate scale. Avoid duplicating whole photographs or people.
-3. Export a metre-scale Y-up GLB, manifest with bounds and triangle counts, and a comparison preview. Suggest placement zones and density with explicit limits on geographic certainty.
-4. Record results in HANDOFF_STATUS.md and context.md. Leave runtime and core untouched for Codex integration.
+1. Review the current game capture and licensed Triund references. Record what the photographs support about leaf shape, whorls, bark and bloom density.
+2. Create a lightweight version with recognizable individual leaf silhouettes and varied orientation. Preserve metre scale, root placement and the v2 baseline. Keep flowers sparse and avoid copying people or whole photographs.
+3. Export a Y-up GLB, editable Blender source, repeatable script, manifest with triangle counts and a close-up comparison. Include a practical per-instance rendering budget.
+4. Record results and limitations in HANDOFF_STATUS.md and context.md. Leave runtime and core untouched for Codex.
 
 ## Coordination
 

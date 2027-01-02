@@ -1,0 +1,88 @@
+{
+  "species": "Rhododendron arboreum (understory thicket growth form)",
+  "version": "v2",
+  "unit": "metres",
+  "up_axis": "+Y (glTF export_yup=True)",
+  "blend_file": "assets/vegetation/triund_shrub_v2.blend",
+  "glb_file": "assets/vegetation/triund_shrub_v2.glb",
+  "preview_image": "assets/vegetation/triund_shrub_v1_vs_v2.png",
+  "total_vertices": 1236,
+  "total_triangles": 2052,
+  "variations": [
+    {
+      "name": "Triund_Rhodo_Understory_01",
+      "mesh_name": "Triund_Rhodo_Understory_01_Mesh",
+      "vertex_count": 412,
+      "triangle_count": 684,
+      "glb_bounds_min_m": [
+        -0.833,
+        -0.18,
+        -0.873
+      ],
+      "glb_bounds_max_m": [
+        0.842,
+        1.37,
+        0.839
+      ],
+      "dimensions_m": [
+        1.675,
+        1.55,
+        1.712
+      ],
+      "height_above_ground_m": 1.37,
+      "root_skirt_depth_m": 0.18
+    },
+    {
+      "name": "Triund_Rhodo_Understory_02",
+      "mesh_name": "Triund_Rhodo_Understory_02_Mesh",
+      "vertex_count": 482,
+      "triangle_count": 800,
+      "glb_bounds_min_m": [
+        -1.199,
+        -0.22,
+        -1.315
+      ],
+      "glb_bounds_max_m": [
+        1.329,
+        1.765,
+        1.259
+      ],
+      "dimensions_m": [
+        2.528,
+        1.985,
+        2.574
+      ],
+      "height_above_ground_m": 1.765,
+      "root_skirt_depth_m": 0.22
+    },
+    {
+      "name": "Triund_Rhodo_Understory_03",
+      "mesh_name": "Triund_Rhodo_Understory_03_Mesh",
+      "vertex_count": 342,
+      "triangle_count": 568,
+      "glb_bounds_min_m": [
+        -0.803,
+        -0.16,
+        -0.694
+      ],
+      "glb_bounds_max_m": [
+        0.708,
+        0.99,
+        0.782
+      ],
+      "dimensions_m": [
+        1.512,
+        1.15,
+        1.476
+      ],
+      "height_above_ground_m": 0.99,
+      "root_skirt_depth_m": 0.16
+    }
+  ],
+  "placement_recommendation": {
+    "primary_zone": "Lower/mid wooded approach flanks (Z_world < 20 m, trail distance 1.5-10.0 m, slope 18-42 deg / normal.y in [0.74, 0.95])",
+    "transition_zone": "Z_world in [20, 28 m]: Understory_03 only, sparse along rock shelves; Z_world > 28 m open meadow clearing.",
+    "recommended_count": "35-55 instances clustered in loose pockets (min spacing 2.2-3.0 m), complementing v1 Cotoneaster cushions.",
+    "uncertainty_note": "Photographically supported by 2013-04-22 geotagged refs 76-211 m west of corridor (CC BY-SA 2.0); exact stem count inside upper 346 m and non-April bloom coverage remain inferred."
+  }
+}
