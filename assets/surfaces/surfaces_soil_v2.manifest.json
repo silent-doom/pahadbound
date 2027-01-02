@@ -1,0 +1,40 @@
+{
+  "name": "Triund Compacted Trail Soil & Gravel Lag Pack (soil_v2)",
+  "license": "Project-original procedural assets (CC0-compatible)",
+  "resolution_px": [
+    512,
+    512
+  ],
+  "tile_world_scale_m": 2.0,
+  "recommended_godot_repeats_on_200m_terrain": 100.0,
+  "normal_convention": "OpenGL tangent-space (+X right, +Y up, +Z out)",
+  "surfaces": {
+    "soil_v2": {
+      "albedo": {
+        "file": "assets/surfaces/soil_v2_albedo.png",
+        "color_space": "sRGB",
+        "bytes": 198700,
+        "mean_srgb": [
+          0.369,
+          0.303,
+          0.232
+        ]
+      },
+      "normal": {
+        "file": "assets/surfaces/soil_v2_normal.png",
+        "color_space": "Linear (OpenGL +X right, +Y up, +Z out)",
+        "bytes": 270763
+      },
+      "roughness": {
+        "file": "assets/surfaces/soil_v2_roughness.png",
+        "color_space": "Linear grayscale",
+        "bytes": 44856,
+        "range": [
+          0.755,
+          0.951
+        ]
+      }
+    }
+  },
+  "notes": "Preserves soil_*, turf_*, turf_v2_*, turf_v3_*, slate_* unchanged. Calibrated to runtime/terrain_detail.gdshader soil reference_luma=0.11."
+}

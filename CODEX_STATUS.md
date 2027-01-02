@@ -2,10 +2,16 @@
 
 ## Active assignments
 
-1. **Foot clearance onset** — Investigate the largest sole-guard rise at waypoint 135 while preserving stone clearance.
+1. **Foot pose continuity** — Review the visual foot motion at the waypoint 135 guard event.
 2. **Trail transitions** — Verify the next tread and verge delivery when available.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 16:15 IST — Applied foot correction measurement
+
+The waypoint 135 profile measured a peak 80 mm applied foot-bone lift at one update. At the largest guard rise, the post-correction foot moved down 68 mm relative to the previous modifier update. This includes animation and root motion and does not alone establish visible jitter.
+
+The live sole test measured 37 mm maximum penetration with the guard versus 77 mm without it. The guard therefore remains enabled. Added an 85 mm applied-lift test bound. All 25 checks passed.
 
 ## 2027-01-02 16:10 IST — Sole guard event context
 

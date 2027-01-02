@@ -47,3 +47,25 @@
 
 - **Representative procedural textures, not field photogrammetry:** Without site-calibrated albedo/macro photographs or field reflectometry at `32.262° N, 76.353° E`, exact hue saturation, gravel size distributions, and slate moisture patina are tuned artistically to harmonize with `triund_terrain_albedo.png` and our regional geological/botanical references.
 - **Periodic repetition control:** Low-frequency amplitude (`grid_res <= 4`) is intentionally damped around each material's mean so repeating the `2.0 m` tile `100×` avoids glaring patchwork blocks; macroscopic variation still depends on blending against `triund_terrain_albedo.png` or dual-octave rotated UV sampling in `terrain_detail.gdshader`.
+
+---
+
+## 4. Trail Tread & Verge Transition Audit (`soil_v2` & `triund_ridge_terrain_v7`)
+
+Follow-up inspection of waypoint 90 & 135 route captures and `captures/latest.png` alongside `soil_albedo.png`, `triund_terrain_albedo_v6.png`, `runtime/terrain_detail.gdshader`, and licensed Triund footpath photographs:
+
+### A. Reference Sources & Licenses
+- **`trail_8679784957.jpg`** (`~151.3 m` W), **`trail_8680894554.jpg`** (`~211.2 m` W), **`Triund_trek_route_(8680899352).jpg`** (`~76.0 m` W) — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0** (`assets/references/triund/ATTRIBUTION.md`).
+- **`Triund_Hill_Trek.jpg`** (`~450 m` W, *Tanvi.sharmaaa*, `2019-06-09`, **CC BY 4.0**) and **`Accident_prone_areas_on_Triund_trail_(22357534708).jpg`** (`~950 m` SW, *Ashish Gupta*, `2015-10-24`, **CC BY 2.0**).
+- **OSM Way `way/56688112` & `way/537044551`** (`surface=dirt`, `highway=path`, **ODbL 1.0**).
+
+### B. Observed Trail Wear vs. Inferred Detail
+- **Directly Observed in Footpath Photos:**
+  1. **Gravel-studded compacted tread:** Active center footpath (`~0.7–1.2 m` wide) mixes matte compacted brown-taupe dust (`sRGB ~0.35–0.47`) with frequent angular grey-slate and quartz gravel chips (`2–8 cm`) pressed flush into boot-scuffed ruts — rather than `soil_albedo.png` (`v1`)'s uniform cloudy brown noise or `v6`'s smooth airbrushed cream path center.
+  2. **Ragged, interlocked tread-to-grass verges:** Path edges never follow a uniform smooth feather band (`smoothstep(0.82, 1.32)`): coarse spilled slate scree tongues, scuffed dirt pockets, and encroaching tussock grass/roots interlock irregularly across a `0.6–1.9 m` verge strip.
+- **Inferred Surface Calibrations (`Uncertainty`):**
+  - Exact clast count (`220` angular chips on `512 × 512` `soil_v2`), normal strength (`6.6`), roughness bounds (`[0.68, 0.96]`), `terrain_detail.gdshader` `reference_luma = 0.11` luminance contrast spread, ragged edge perturbation amplitude (`±0.42 m`), and strict `off_trail_warm_soil_leak = 0.0` shader boundary compliance are inferred procedural calibrations rather than field photogrammetry (`no photo projections`).
+
+### C. Versioned Exports & Geometry Parity
+- **Close-Up Dirt & Gravel `soil_v2` (`assets/surfaces/soil_v2_{albedo,normal,roughness}.png`, `512 × 512`):** Same memory/texel budget as `soil` (`v1` preserved untouched).
+- **Macro Terrain `v7` (`assets/terrain/triund_terrain_albedo_v7.png` + `triund_ridge_terrain_v7.glb`):** Preserves `v6` (`v3`–`v5`) `40,401`-vertex / `40,000`-quad mesh, `triund_ridge_collision_v3.glb`, `v6` meadow terracette slopes, and `off_trail_warm_soil_leak = 0.0` while sharpening tread gravel and ragged dirt-gravel-grass verges.

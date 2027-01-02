@@ -405,12 +405,62 @@ def generate_turf_v3() -> Dict[str, object]:
     return save_surface_maps("turf_v3", albedo, height, normal_strength=7.4, roughness_float=roughness)
 
 
+def generate_soil_v2() -> Dict[str, object]:
+    """Generate compacted Triund trail tread with angular slate/quartz gravel lag & boot-scuffed ruts."""
+    base_fbm = periodic_fbm(TEX_SIZE, ((3, 0.16), (7, 0.24), (16, 0.28), (32, 0.20), (64, 0.12)), seed_base=1409)
+    fine_grain = periodic_fbm(TEX_SIZE, ((32, 0.30), (64, 0.35), (128, 0.35)), seed_base=1427)
+    rut_u = periodic_fbm(TEX_SIZE, ((2, 0.45), (5, 0.35), (12, 0.20)), seed_base=1447)
+    grit_h, grit_mask = periodic_angular_grit(TEX_SIZE, count=220, seed=1471)
+
+    # Exposed slate/quartz clasts along boot-compacted hollows + dusty silt accumulation
+    dust_fill = np.clip((fine_grain - 0.18) * 1.25, 0.25, 0.95)
+    visible_grit = np.clip(grit_mask * (0.45 + 0.55 * dust_fill), 0.0, 1.0)
+    height = np.clip(0.42 * base_fbm + 0.16 * rut_u + 0.16 * fine_grain + 0.36 * grit_h, 0.0, 1.0)
+
+    # Spans linear luminance [0.068..0.155] around terrain_detail.gdshader reference_luma=0.11
+    loam_dark = np.array([0.29, 0.23, 0.17], dtype=np.float32)
+    loam_mid = np.array([0.45, 0.37, 0.28], dtype=np.float32)
+    loam_dust = np.array([0.51, 0.43, 0.33], dtype=np.float32)
+    gravel_slate = np.array([0.41, 0.41, 0.39], dtype=np.float32)
+    gravel_pale = np.array([0.54, 0.52, 0.48], dtype=np.float32)
+
+    mix_t = np.clip((0.65 * base_fbm + 0.35 * rut_u - 0.18) * 1.5, 0.0, 1.0)[..., None]
+    albedo = loam_dark * (1.0 - mix_t) + loam_mid * mix_t
+    dry_crest = np.clip((height - 0.54) * 2.2, 0.0, 1.0)[..., None]
+    albedo = albedo * (1.0 - 0.45 * dry_crest) + loam_dust * (0.45 * dry_crest)
+    albedo = albedo * (0.86 + 0.28 * fine_grain[..., None])
+
+    gravel_mix = np.where((fine_grain > 0.56)[..., None], gravel_pale, gravel_slate)
+    albedo = albedo * (1.0 - 0.78 * visible_grit[..., None]) + gravel_mix * (0.78 * visible_grit[..., None])
+
+    roughness = 0.90 + 0.06 * (1.0 - base_fbm) - 0.18 * visible_grit
+    roughness = np.clip(roughness, 0.68, 0.96)
+
+    return save_surface_maps("soil_v2", albedo, height, normal_strength=6.6, roughness_float=roughness)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate Triund ground surface PBR textures.")
-    parser.add_argument("--variant", choices=("v1", "v2", "v3"), default="v1")
+    parser.add_argument("--variant", choices=("v1", "v2", "v3", "soil_v2"), default="v1")
     args = parser.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    if args.variant == "soil_v2":
+        soil_v2 = generate_soil_v2()
+        manifest_soil_v2 = {
+            "name": "Triund Compacted Trail Soil & Gravel Lag Pack (soil_v2)",
+            "license": "Project-original procedural assets (CC0-compatible)",
+            "resolution_px": [TEX_SIZE, TEX_SIZE],
+            "tile_world_scale_m": TILE_WORLD_M,
+            "recommended_godot_repeats_on_200m_terrain": 100.0,
+            "normal_convention": "OpenGL tangent-space (+X right, +Y up, +Z out)",
+            "surfaces": {"soil_v2": soil_v2},
+            "notes": "Preserves soil_*, turf_*, turf_v2_*, turf_v3_*, slate_* unchanged. Calibrated to runtime/terrain_detail.gdshader soil reference_luma=0.11.",
+        }
+        s_path = OUT_DIR / "surfaces_soil_v2.manifest.json"
+        s_path.write_text(json.dumps(manifest_soil_v2, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(manifest_soil_v2, indent=2))
+        return
     if args.variant == "v3":
         turf_v3 = generate_turf_v3()
         manifest_v3 = {

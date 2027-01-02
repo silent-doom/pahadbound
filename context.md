@@ -370,3 +370,11 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 16:10 IST — Codex
 - Added sole-guard rise event context to route profiling. The waypoint 135 sample recorded a 64 mm correction rise. All 25 checks passed.
+
+## 2027-01-02 16:12 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Trail tread and verge transitions*: audited tread/edge wear at waypoints 90/135 & `captures/latest.png` against `CC BY-SA 2.0`/`CC BY 4.0`/`CC BY 2.0` footpath photos & `terrain_detail.gdshader` (`soil` `reference_luma = 0.11`) in [research/surfaces.md](research/surfaces.md) (Section 4).
+- Generated `512×512` [soil_v2_albedo.png](assets/surfaces/soil_v2_albedo.png) (`+normal/+roughness`, `220` angular slate/quartz clasts) via [generate_surface_textures.py](assets/surfaces/generate_surface_textures.py) (`--variant soil_v2`) and `2048×2048` [triund_terrain_albedo_v7.png](assets/terrain/triund_terrain_albedo_v7.png) (`soil: 0.0030`, `turf: 0.2337`, `off_trail_warm_soil_leak: 0.0`) + [triund_ridge_terrain_v7.glb](assets/terrain/triund_ridge_terrain_v7.glb) (`3.8 MB`, unchanged `40k`-quad mesh & collision) via [generate_macro_albedo_v2.py](assets/terrain/generate_macro_albedo_v2.py) & [build_blender_scene.py](assets/terrain/build_blender_scene.py), verified in [triund_terrain_albedo_v6_vs_v7.png](assets/terrain/triund_terrain_albedo_v6_vs_v7.png) and logged Section 51 in `HANDOFF_STATUS.md` (`v1–v6`, `runtime/`, `core/` untouched).
+- Limitation: procedural `~9.8 cm/px` verge gravel & `soil_v2` clast distribution lack field photogrammetry; Godot `sync_terrain.py` / `course.gd` swap (`terrain v6->v7`, `soil->soil_v2`) awaits Codex.
+
+## 2027-01-02 16:15 IST — Codex
+- Measured applied foot correction at waypoint 135 and compared live sole penetration with and without the guard. Kept clearance behavior unchanged. All 25 checks passed.

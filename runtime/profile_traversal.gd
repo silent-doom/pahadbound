@@ -94,6 +94,8 @@ func run_profile() -> void:
 	course.hiker.feet.max_guard_rise = 0.0
 	course.hiker.feet.max_guard_fall = 0.0
 	course.hiker.feet.max_guard_rise_event = {}
+	course.hiker.feet.max_guard_foot_lift = 0.0
+	course.hiker.feet.max_guard_foot_event = {}
 	var waypoint := start_waypoint + 1
 	var repetitions := 0
 	key_forward(true)
@@ -155,6 +157,8 @@ func run_profile() -> void:
 		"max_guard_rise_m": snappedf(course.hiker.feet.max_guard_rise, 0.001),
 		"max_guard_fall_m": snappedf(course.hiker.feet.max_guard_fall, 0.001),
 		"max_guard_rise_event": course.hiker.feet.max_guard_rise_event,
+		"max_guard_foot_lift_m": snappedf(course.hiker.feet.max_guard_foot_lift, 0.001),
+		"max_guard_foot_event": course.hiker.feet.max_guard_foot_event,
 		"waypoint": waypoint if route_mode else 0,
 		"frame_interval_ms": stats(frame_ms),
 		"physics_monitor_ms": stats(physics_ms),

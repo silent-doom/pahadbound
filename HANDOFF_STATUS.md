@@ -1475,3 +1475,19 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail-side grassland surface re
 ## 2027-01-02 16:05 IST — Codex integration of grassland v6
 
 Integrated terrain v6 and turf v3. Reviewed the graphical route view at waypoint 90. All 25 checks passed, including terrain alignment and embedded rock geometry.
+
+---
+
+## 51. 2027-01-02 16:12 IST — Compacted Tread Gravel Lag & Ragged Grass Verge Transitions (`triund_ridge_terrain_v7` & `soil_v2`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail tread and verge transitions"*), preserving `triund_ridge_terrain*.glb` (`v1`–`v6`), `soil_*.png` (`v1`), `turf_*.png` (`v1`–`v3`), `triund_ridge_collision_v3.glb`, and leaving `runtime/` and `core/` untouched for Codex integration:
+
+- **Tread & Verge Audit (`research/surfaces.md`, Section 4):**
+  - Reviewed waypoint 90/135 route captures and `captures/latest.png` alongside `soil_albedo.png`, `triund_terrain_albedo_v6.png`, `runtime/terrain_detail.gdshader`, and licensed Triund footpath refs (`trail_8679784957.jpg`, `trail_8680894554.jpg`, `8680899352` — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**; `Triund_Hill_Trek.jpg` — **CC BY 4.0**; `Accident_prone_areas_on_Triund_trail_(22357534708).jpg` — **CC BY 2.0**; OSM **ODbL 1.0**).
+  - Separated **observed** wear (gravel-studded compacted brown-taupe tread with angular `2–8 cm` slate clasts and ragged, interlocked dirt-gravel-grass edges) from **inferred** calibrations (`220` angular clasts in `soil_v2`, `reference_luma = 0.11` grain tuning, `±0.5 m` edge irregularity, `off_trail_warm_soil_leak = 0.0`; `no photo projections`).
+- **Versioned Macro Terrain `v7` + Close-Up `soil_v2` Exports:**
+  - `assets/terrain/generate_macro_albedo_v2.py --palette v7` + `build_blender_scene.py --variant v7`: Preserves `v6` (`v3`–`v5`) `40,401`-vertex / `40,000`-quad mesh, `triund_ridge_collision_v3.glb`, and `v6` meadow terracettes, while upgrading compacted tread grit contrast and ragged gravel-earth-grass verges into **`2048 × 2048` `assets/terrain/triund_terrain_albedo_v7.png`** (`2.0 MB`), **`triund_ridge_terrain_v7.blend`** (`5.3 MB`), **`triund_ridge_terrain_v7.glb`** (`3.8 MB`), `triund_ridge_terrain_v7.manifest.json`, `triund_terrain_albedo_v7.stats.json` (**`soil: 0.0030`**, **`turf: 0.2337`**, **`off_trail_warm_soil_leak: 0.0`**), and verified close comparison `assets/terrain/triund_terrain_albedo_v6_vs_v7.png`.
+  - `assets/surfaces/generate_surface_textures.py --variant soil_v2`: Generates **`512 × 512` `assets/surfaces/soil_v2_{albedo,normal,roughness}.png`** (`194 KB` / `264 KB` / `44 KB`) and `surfaces_soil_v2.manifest.json` tuned to `terrain_detail.gdshader`'s `reference_luma = 0.11` with `normal_strength = 6.6` (`0` added triangles or draw calls).
+- **Codex Integration Guidance & Limitations:**
+  - Update `runtime/sync_terrain.py` (`triund_ridge_terrain_v6.glb -> triund_ridge_terrain_v7.glb`, plus copy `soil_v2_*.png`) and `runtime/course.gd` (`texture_surface := "soil_v2" if surface == "soil" else ...`) — mesh vertices, `trail_distance.png`, and `triund_ridge_collision_v3.glb` stay `100%` unchanged.
+  - **Limitations:** Verge pebble scatter (`9.77 cm/texel` macro albedo) and close-up `soil_v2` gravel lag remain procedural calibrations rather than sub-centimetre trail photogrammetry.

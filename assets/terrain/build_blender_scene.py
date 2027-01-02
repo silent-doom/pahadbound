@@ -23,7 +23,7 @@ TERRAIN_DIR = Path("/Users/faizanchoudhary/Documents/the_trekking_game/assets/te
 def parse_args() -> argparse.Namespace:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description="Build Triund Ridge terrain Blender scene.")
-    parser.add_argument("--variant", choices=("v1", "v2", "v3", "v4", "v5", "v6"), default="v1")
+    parser.add_argument("--variant", choices=("v1", "v2", "v3", "v4", "v5", "v6", "v7"), default="v1")
     return parser.parse_args(argv)
 
 
@@ -52,11 +52,12 @@ def variant_paths(variant: str) -> dict:
             "comparison": TERRAIN_DIR / "triund_terrain_albedo_v1_vs_v2.png",
             "manifest": TERRAIN_DIR / "triund_ridge_terrain_v2.manifest.json",
         }
-    if variant in ("v4", "v5", "v6"):
+    if variant in ("v4", "v5", "v6", "v7"):
         cmp_name = {
             "v4": "triund_terrain_albedo_v3_vs_v4.png",
             "v5": "triund_terrain_albedo_v4_vs_v5.png",
             "v6": "triund_terrain_albedo_v5_vs_v6.png",
+            "v7": "triund_terrain_albedo_v6_vs_v7.png",
         }[variant]
         return {
             "mesh_data": TERRAIN_DIR / "triund_mesh_data_v3.json",
@@ -423,7 +424,12 @@ def render_v1_vs_variant_comparison(terrain_obj, mat_var, col_lights, comparison
     cam_data.clip_end = 500.0
     cam_cmp = bpy.data.objects.new("Camera_GameMatch", cam_data)
     link_only_to_collection(cam_cmp, col_lights)
-    if variant in ("v5", "v6"):
+    if variant == "v7":
+        # Focused tread & verge close-up directly framing centerline waypoint ~87..105 bend & verges
+        cam_data.lens = 38.0
+        cam_cmp.location = (104.5, -101.0, 22.8)
+        direction = Vector((96.0, -86.0, 18.6)) - cam_cmp.location
+    elif variant in ("v5", "v6"):
         # Open upper meadow dome view across waypoint 90 -> 135 ridge slope
         cam_cmp.location = (114.0, -104.0, 26.5)
         direction = Vector((102.0, -76.0, 21.0)) - cam_cmp.location
@@ -453,6 +459,7 @@ def render_v1_vs_variant_comparison(terrain_obj, mat_var, col_lights, comparison
         terrain_obj.hide_render = False
     else:
         baseline_albedo = {
+            "v7": "triund_terrain_albedo_v6.png",
             "v6": "triund_terrain_albedo_v5.png",
             "v5": "triund_terrain_albedo_v4.png",
             "v4": "triund_terrain_albedo_v3.png",
@@ -543,7 +550,7 @@ def main() -> None:
     scene.render.filepath = str(paths["preview_trail"])
     bpy.ops.render.render(write_still=True)
 
-    if args.variant in ("v2", "v3", "v4", "v5", "v6"):
+    if args.variant in ("v2", "v3", "v4", "v5", "v6", "v7"):
         render_v1_vs_variant_comparison(terrain_obj, mat_terrain, col_lights, paths["comparison"], args.variant)
         manifest = {
             "asset_name": f"Triund Ridge Approach Playable Terrain ({args.variant})",

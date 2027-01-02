@@ -12,6 +12,9 @@ var max_guard_change := 0.0
 var max_guard_rise := 0.0
 var max_guard_fall := 0.0
 var max_guard_rise_event := {}
+var max_guard_foot_lift := 0.0
+var max_guard_foot_event := {}
+var _previous_foot_y := {}
 var _previous_guard := {"L": 0.0, "R": 0.0}
 # World-space ankle anchors for the middle of each stance.
 var _stance_anchors := {}
@@ -64,17 +67,22 @@ func _process_modification_with_delta(_delta: float) -> void:
 			guard_activations += 1
 		var change := lift - float(_previous_guard[side])
 		max_guard_change = maxf(max_guard_change, absf(change))
+		var foot_index := sk.find_bone("DEF-foot." + side)
+		var foot_y := sk.to_global(sk.get_bone_global_pose(foot_index).origin).y if foot_index >= 0 else 0.0
 		if change > max_guard_rise:
 			max_guard_rise = change
 			var pos := sk.global_position
 			max_guard_rise_event = {"side": side, "phase": snappedf(phase, 0.001),
 				"position": [snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01)],
-				"previous_m": snappedf(float(_previous_guard[side]), 0.001), "lift_m": snappedf(lift, 0.001)}
+				"previous_m": snappedf(float(_previous_guard[side]), 0.001), "lift_m": snappedf(lift, 0.001),
+				"foot_delta_y_m": snappedf(foot_y - float(_previous_foot_y.get(side, foot_y)), 0.001)}
+		_previous_foot_y[side] = foot_y
 		max_guard_fall = maxf(max_guard_fall, -change)
 		_previous_guard[side] = lift
 
 func reset_contacts() -> void:
 	_stance_anchors.clear()
+	_previous_foot_y.clear()
 	_previous_guard = {"L": 0.0, "R": 0.0}
 	walking = false
 	phase = 0.0
@@ -279,4 +287,13 @@ func clear_stone_penetration(sk: Skeleton3D, leg: Dictionary, previous: float, d
 	solve_leg(sk, adjusted, false)
 	var after := sk.get_bone_global_pose(foot).basis.orthonormalized()
 	rotate_bone_basis(sk, foot, pose.basis.orthonormalized() * after.inverse())
+	var foot_before := sk.to_global(pose.origin)
+	var foot_after := sk.to_global(sk.get_bone_global_pose(foot).origin)
+	var actual_lift := foot_after.y - foot_before.y
+	if actual_lift > max_guard_foot_lift:
+		max_guard_foot_lift = actual_lift
+		var pos := sk.global_position
+		max_guard_foot_event = {"side": leg.side, "phase": snappedf(phase, 0.001),
+			"position": [snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01)],
+			"requested_m": snappedf(lift, 0.001), "actual_m": snappedf(actual_lift, 0.001)}
 	return minf(lift, 0.08)
