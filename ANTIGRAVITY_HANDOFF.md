@@ -2,14 +2,14 @@
 
 Codex owns runtime, core and integration. Antigravity with Gemini owns Blender assets and reference research. Completed results belong in HANDOFF_STATUS.md.
 
-## Current assignment — Trail-side slate outcrop detail
+## Current assignment — Photo-guided open meadow surface
 
-Review the current game view and licensed Triund photographs. Focus on exposed rock and cutbank detail visible beside the trail.
+The route review at waypoints 90 and 135 shows broad, smooth green terrain and sparse tufts. Refine the near and mid-distance meadow surface using the existing licensed Triund references.
 
-1. Document which reference views support the rock shapes, bedding and weathering. Record locations, links, licenses and uncertainty.
-2. Produce one lightweight, versioned Blender outcrop or rock cluster with irregular layered slate forms and restrained materials. Preserve existing exports and avoid projecting people or whole photographs.
-3. Export a metre-scale Y-up GLB, editable source, repeatable script, manifest with bounds and triangle budget, and a close-up comparison.
-4. Suggest placement rules that preserve the walkable corridor. Record results and limitations in HANDOFF_STATUS.md and context.md. Leave runtime and core untouched for Codex.
+1. Audit the relevant reference crops and record source locations, licenses, observed ground cover and uncertainty. Distinguish observed details from inferred placement.
+2. Create a repeatable, lightweight versioned Blender or texture export that adds natural variation to turf without changing terrain or collision geometry. Preserve existing exports. Avoid projecting whole photographs or people.
+3. Deliver editable source or generation script, game-ready export, manifest with dimensions and rendering budget, and a comparison image. Record limitations and integration guidance.
+4. Record completion in HANDOFF_STATUS.md and a brief timestamped context.md entry. Leave runtime and core untouched for Codex.
 
 ## Coordination
 

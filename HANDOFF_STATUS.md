@@ -1186,6 +1186,31 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Rhododendron close-up foliage"*
   - **Drop-In Compatibility:** Preserves `v2` origin (`Y=0` ground plane), `-0.16..-0.22 m` root collars, and horizontal/vertical metre scale bounds, requiring only name/path update from `Triund_Rhodo_Understory_01..03` (`triund_shrub_v2.glb`) to `Triund_Rhodo_Leafy_01..03` (`triund_shrub_v3.glb`).
 - **Limitations:** Individual leaf blades (`4` tris each, broadened slightly at `20–30 cm` to read cleanly at game scale without exceeding `~2.1k` tris) are solid-shaded low-poly double-sided meshes without leaf-vein normal/roughness maps or wind vertex-sway attributes.
 
+
+---
+
+## 39. 2027-01-02 14:04 IST — Trail-Side Layered Kangra Slate Outcrops (`triund_slate_outcrops_v2`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail-side slate outcrop detail"*), preserving `triund_slate_rocks.glb` (`v1`), `triund_trail_steps.glb`, and all `runtime/` / `core/` files untouched for Codex integration:
+
+- **Capture & Photo Reference Audit (`research/geology.md`, Section 5):**
+  - Reviewed `captures/latest.png` (showing small `0.54–1.14 m` single `v1` slate blocks sparsely seated on smooth terrain slopes) alongside close crops of geotagged Wikimedia Commons trail photos (`assets/references/triund/trail_8679784957.jpg` at `151.3 m` W, `trail_8680894554.jpg` at `211.2 m` W, `Triund_trek_route_(8680899352).jpg` at `76.0 m` W — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**; plus `Triund_Hill_Trek.jpg` **CC BY 4.0** and `22357534708.jpg` **CC BY 2.0**; zero photo projection or people copied).
+  - Documented dipping imbricated slate/phyllite plates (`~6–20 cm` beds tilting `~20°–33°`), cross-jointed ledges (`1.1–1.9 m` wide), recessed soil/scree seams, and muted alpine weathering (`cool dusty ash`, `charcoal dark`, `ochre/rust vertical fractures`, `damp olive lichen`).
+- **Lightweight Versioned Blender / GLB Export (`assets/rocks/build_triund_slate_outcrops_v2.py`):**
+  - Exported `assets/rocks/triund_slate_outcrops_v2.blend` (`113 KB`), `assets/rocks/triund_slate_outcrops_v2.glb` (`83 KB`, `952` tris / `534` verts total, `+Y` up, metres `1:1`), `assets/rocks/triund_slate_outcrops_v2.manifest.json`, and 2-panel comparison `assets/rocks/triund_slate_outcrops_v1_vs_v2.png` (`1.3 MB`, side-by-side vs `1.75 m` hiker ref & `v1 Triund_Slate_03` + steep-bank close-up):
+    - `Triund_Outcrop_Cutbank_01`: `366` tris / `205` verts (`10` cleaved plates + buried earth collar), `1.736 × 1.196 × 1.077 m` (`+0.658 m` exposed, `-0.538 m` embedded base depth).
+    - `Triund_Outcrop_LedgeButtress_02`: `390` tris / `217` verts (`10` plates), `1.834 × 1.519 × 1.253 m` (`+0.927 m` exposed, `-0.592 m` embedded base depth).
+    - `Triund_Outcrop_TalusShelf_03`: `196` tris / `112` verts (`6` thin plates), `1.147 × 0.750 × 0.875 m` (`+0.354 m` exposed, `-0.396 m` embedded base depth).
+  - **Triangle Budget:** **`196–390` tris per instance** (`~9,520` total scene tris at `30` cutbank instances across the `346 m` course, zero alpha-cutout cost).
+- **Placement Guidance Preserving the Walkable Corridor (For Codex):**
+  - **Corridor clearance:** Keep `>= 1.65 m` trail centerline clearance for `Cutbank_01` and `LedgeButtress_02`; allow `>= 1.25 m` clearance for low `TalusShelf_03` on bank edges so the `~1.0–1.5 m` footbed stays clear.
+  - **Slope & orientation:** Target steep cutbanks (`normal.y ∈ [0.54, 0.88]`), align back collar (`+Z_yup`) uphill into the contour (`±20°` strike jitter), sink `Y=0` `~0.06–0.14 m` into the slope normal, keep `>= 3.2 m` spacing between major ribs, and add static convex collision on outcrops near the trail.
+- **Limitations:** Regional foliation dip (`~20°–33°`), exact cutbank positions along these `346.3 m`, and solid flat-shaded bedrock facets without photo-projected rock normal maps remain photo-supported regional inferences rather than a field structural log.
+
 ## 2027-01-02 13:58 IST — Codex integration of leafy rhododendron
 
 Synced v3 and switched the existing terrain-anchored clumps to the individual-leaf meshes. Verified 50 instances, the graphical view and trail-follow tests. The 30-second M4 route sample recorded p95 process-frame time of 13.18 ms. Leaves remain low-poly without wind or vein maps.
+
+## 2027-01-02 14:06 IST — Codex integration of slate outcrops
+
+Integrated v2 as 30 terrain-anchored instances with convex collision and a minimum 1.75 m centreline clearance. Outcrop acceptance and the full 330.98 m automated route passed. Static route review identified smooth open meadow surfaces and distant slopes as the next visual priorities.

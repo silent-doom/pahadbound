@@ -225,5 +225,14 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 - Built [triund_shrub_v3.glb](assets/vegetation/triund_shrub_v3.glb) (`5,220` tris total / `1,332–2,116` tris per instance, `240 KB`, `+Y` up, metres: `Triund_Rhodo_Leafy_01..03` heights `0.954–1.667 m`, `-0.16..-0.22 m` buried root collars, `168–272` V-folded double-sided opaque blades per clump, `~78.3k` tris at `45` instances with zero alpha-cutout overdraw) via [build_triund_shrub_v3.py](assets/vegetation/build_triund_shrub_v3.py), verified in [triund_shrub_v2_vs_v3.png](assets/vegetation/triund_shrub_v2_vs_v3.png), and logged Section 38 in `HANDOFF_STATUS.md` (`v1`/`v2`, `runtime/`, and `core/` untouched).
 - Limitation: low-poly solid-shaded leaf blades (`4` tris each) omit leaf-vein normal/roughness maps and wind sway attributes; runtime Godot integration/LOD swap awaits Codex.
 
+
+## 2027-01-02 14:04 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Trail-side slate outcrop detail*: documented trailside cutbank bedding, cross-joints, and weathering from `captures/latest.png` and licensed Triund photos (`76–211 m` west, `CC BY-SA 2.0` / `CC BY 4.0` / `CC BY 2.0`) in [research/geology.md](research/geology.md) (Section 5).
+- Built [triund_slate_outcrops_v2.glb](assets/rocks/triund_slate_outcrops_v2.glb) (`83 KB`, `952` tris total / `196–390` tris per instance, `+Y` up, metres: `Triund_Outcrop_Cutbank_01`, `LedgeButtress_02`, `TalusShelf_03` with `20°–33°` dipping strata, soil collars, `-0.396..-0.592 m` buried bases, `~9,520` tris at `30` cutbank instances) via [build_triund_slate_outcrops_v2.py](assets/rocks/build_triund_slate_outcrops_v2.py), verified in [triund_slate_outcrops_v1_vs_v2.png](assets/rocks/triund_slate_outcrops_v1_vs_v2.png), and logged Section 39 + corridor clearance rules in `HANDOFF_STATUS.md` (`v1`, `runtime/`, and `core/` untouched).
+- Limitation: regional foliation dip and exact cutbank rib coordinates are photo-anchored inferences without field structural logs or rock normal maps; Godot cutbank scatter integration awaits Codex.
+
 ## 2027-01-02 13:58 IST — Codex
 - Integrated v3 individual-leaf rhododendron, verified the game view and measured a 30-second M4 route sample. Assigned a photo-guided slate outcrop study to Antigravity.
+
+## 2027-01-02 14:06 IST — Codex
+- Integrated layered slate outcrops with collision and verified the full route. Added multi-waypoint graphical review; open meadow surfaces remain too smooth. Assigned a photo-guided turf study to Antigravity.

@@ -2,8 +2,8 @@
 
 ## Active assignments
 
-1. **Visual acceptance** — Review terrain, vegetation, lighting and character scale from several points along the trail. Prioritize the most visible mismatch against licensed references.
-2. **Route performance** — Profile additional sections if visual changes increase sustained frame times.
+1. **Route performance** — Profile additional sections after slate outcrop integration and investigate sustained frame times.
+2. **Visual acceptance** — Revisit the open meadow and distant backdrop after the next photo-guided surface study. Keep measured terrain and inferred detail distinct.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -73,3 +73,9 @@ The full waypoint test reached waypoint 173 after 330.98 m. It exposed a terrain
 ## 2027-01-02 13:58 IST — Individual-leaf foliage integration
 
 Replaced the rhododendron clump meshes with v3 individual leaf geometry and captured the graphical view. The 50-instance placement budget is unchanged. The 30-second M4 route sample recorded process-frame p95 13.18 ms and physics monitor p95 1.02 ms, compared with 12.68 ms and 0.90 ms in the earlier v2 sample. These are single runs, so the difference is not a controlled performance comparison. The foliage remains low-poly and lacks wind and leaf-vein maps.
+
+## 2027-01-02 14:06 IST — Slate outcrop integration and route review
+
+Integrated the three v2 layered outcrop variants as 30 deterministic terrain-anchored instances with convex collision and at least 1.75 m centreline clearance. The new outcrop test reports 30 bodies and zero failures. The full automated route reached waypoint 173 after 330.98 m.
+
+Added graphical route review captures at five waypoints. Inspection at 40, 90 and 135 shows that the open meadow still reads as a smooth green surface with sparse tufts, while distant slopes lack fine detail. These captures are static viewpoints and do not establish motion quality. Photo-guided surface refinement remains open. Repeat with graphical Godot using `--script res://capture_route_review.gd -- --output=/private/tmp/pahadbound-route-review`.

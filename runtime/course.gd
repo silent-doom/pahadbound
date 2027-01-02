@@ -43,6 +43,7 @@ var original_material: Material
 var shrubs: Node3D
 var grass: Node3D
 var rocks: Node3D
+var outcrops: Node3D
 var trees: Node3D
 var steps: Node3D
 var props: Node3D
@@ -88,6 +89,8 @@ func _ready() -> void:
 	add_child(grass)
 	rocks = RockScatter.new()
 	add_child(rocks)
+	outcrops = preload("res://outcrop_scatter.gd").new()
+	add_child(outcrops)
 	trees = TreeScatter.new()
 	add_child(trees)
 	steps = TrailSteps.new()
@@ -282,6 +285,11 @@ func _input(event: InputEvent) -> void:
 			KEY_N:
 				if is_instance_valid(rocks):
 					rocks.visible = not rocks.visible
+					if is_instance_valid(outcrops):
+						outcrops.visible = rocks.visible
+						for body in outcrops.get_children():
+							if body is StaticBody3D:
+								body.collision_layer = 1 if rocks.visible else 0
 					for child in rocks.get_children():
 						if child is StaticBody3D:
 							child.collision_layer = 1 if rocks.visible else 0
