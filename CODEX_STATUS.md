@@ -2,10 +2,16 @@
 
 ## Active assignments
 
-1. **Boulder clearance** — Audit the large slate boulder near waypoint 135 for route obstruction and camera clearance.
-2. **Route profiling** — Repeat the waypoint 90 sample to assess frame-time variability.
+1. **Fatigue pacing** — Measure live movement at low and high fatigue on matched slopes.
+2. **Terrain collision** — Audit visual and collision surface offsets at sampled trail waypoints.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 15:52 IST — Boulder route and repeated profiling
+
+Added a focused traversal check from waypoint 130 to 145. It completed with no camera clearance violations. This checks the centreline route and does not establish clearance around every boulder. All 21 checks passed.
+
+A second 30-second graphical sample from waypoint 90 recorded frame interval p95 18.03 ms and physics monitor p95 0.82 ms on M4 at 1280×720. The first sample recorded 21.48 ms p95. The cause of the variation remains unisolated.
 
 ## 2027-01-02 15:45 IST — Backdrop integration and later route review
 

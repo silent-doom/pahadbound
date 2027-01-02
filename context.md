@@ -333,3 +333,11 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 15:45 IST — Codex
 - Integrated backdrop v4 and reviewed five route viewpoints. All 20 checks passed. Profiled waypoints 90 and 135. Assigned slate boulder surfaces to Antigravity.
+
+## 2027-01-02 15:52 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Trail-side slate boulder surfaces*: audited flat grey `v1` boulders in `captures/latest.png` & waypoint-135 view against `CC BY-SA 2.0`/`CC BY 4.0` Triund references and IUGS slate geology in [research/geology.md](research/geology.md) (Section 7).
+- Exported textured [triund_slate_rocks_v2.glb](assets/rocks/triund_slate_rocks_v2.glb) (`1.3 MB`, `MATCH_GEOM: True` across all 4 prototypes `Triund_Slate_01..04`: `168` verts / `300` tris total, `12 -> 8` GLTF primitives, exact `create_convex_shape()` compatibility) via [build_triund_slate_rocks_v2.py](assets/rocks/build_triund_slate_rocks_v2.py), packing `triund_boulder_slate_v2_{albedo,normal,roughness}.png` (`512×512`) + `triund_boulder_soil_v2_*` (`256×256`), verified in [triund_slate_rocks_v1_vs_v2.png](assets/rocks/triund_slate_rocks_v1_vs_v2.png), and logged Section 49 in `HANDOFF_STATUS.md` (`v1`, `runtime/`, `core/` untouched).
+- Limitation: procedural Kangra slate texture & `v1` low-poly silhouettes lack field photogrammetry; Godot preload swap (`v1 -> v2`) in `rock_scatter.gd` / `sync_terrain.py` awaits Codex.
+
+## 2027-01-02 15:52 IST — Codex
+- Added a focused waypoint 130–145 traversal and camera check. All 21 checks passed. Repeated the waypoint 90 profile at 18.03 ms p95 versus 21.48 ms previously.
