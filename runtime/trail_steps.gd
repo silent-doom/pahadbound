@@ -87,18 +87,56 @@ func _physics_process(_dt: float) -> void:
 		multi.transform_format = MultiMesh.TRANSFORM_3D
 		multi.mesh = mesh
 		multi.instance_count = placements[i].size()
-		var shape := mesh.create_convex_shape()
+		var shapes := convex_parts(mesh)
 		for j in range(placements[i].size()):
 			var transform: Transform3D = placements[i][j]
 			multi.set_instance_transform(j, transform)
-			if shape != null:
+			if not shapes.is_empty():
 				var body := StaticBody3D.new()
 				body.transform = transform
 				body.set_meta("trail_step", true)
-				var collision := CollisionShape3D.new()
-				collision.shape = shape
-				body.add_child(collision)
+				body.set_meta("trail_step_variant", names[i])
+				for shape in shapes:
+					var collision := CollisionShape3D.new()
+					collision.shape = shape
+					body.add_child(collision)
 				add_child(body)
 		var instance := MultiMeshInstance3D.new()
 		instance.multimesh = multi
 		add_child(instance)
+
+# Build one convex collider per connected stone. A single hull bridges the
+# gaps in wash cobbles and creates invisible footholds between them.
+func convex_parts(mesh: Mesh) -> Array[Shape3D]:
+	var faces := mesh.get_faces()
+	var adjacent := {}
+	for i in range(0, faces.size(), 3):
+		for j in range(3):
+			var key := Vector3i((faces[i + j] * 100000.0).round())
+			if not adjacent.has(key):
+				adjacent[key] = []
+			adjacent[key].append(i)
+	var visited := {}
+	var shapes: Array[Shape3D] = []
+	for i in range(0, faces.size(), 3):
+		if visited.has(i):
+			continue
+		var pending := [i]
+		var points := {}
+		while not pending.is_empty():
+			var face: int = pending.pop_back()
+			if visited.has(face):
+				continue
+			visited[face] = true
+			for j in range(3):
+				var vertex := faces[face + j]
+				var key := Vector3i((vertex * 100000.0).round())
+				points[key] = vertex
+				for neighbor in adjacent[key]:
+					if not visited.has(neighbor):
+						pending.append(neighbor)
+		if points.size() >= 4:
+			var shape := ConvexPolygonShape3D.new()
+			shape.points = PackedVector3Array(points.values())
+			shapes.append(shape)
+	return shapes

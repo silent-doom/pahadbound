@@ -84,7 +84,8 @@ func measure(hiker: Node3D, world: Node3D) -> void:
 			if -clearance > max_penetration:
 				max_penetration = -clearance
 				worst_contact = {"position": p, "side": side, "phase": hiker.gait_phase,
-					"segment": current_lane, "step": hit.collider.has_meta("trail_step")}
+					"segment": current_lane, "step": hit.collider.has_meta("trail_step"),
+					"variant": hit.collider.get_meta("trail_step_variant", "terrain")}
 			if clearance < closest:
 				closest = clearance
 				closest_on_step = hit.collider.has_meta("trail_step")

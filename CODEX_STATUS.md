@@ -2,8 +2,8 @@
 
 ## Active assignments
 
-1. **Stone-edge contact** — Continue investigating the 36 mm live penetration using the placed step collision and visible geometry.
-2. **Visual acceptance** — Review trail stone materials and hiker contact at close range.
+1. **Visual acceptance** — Review hiker hands and pole grip after the current Antigravity delivery.
+2. **Stone guard performance** — Profile close stone traversal and check for visible foot corrections in motion.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -133,3 +133,11 @@ Integrated v3 outcrop materials. The three meshes retain their v2 position sets 
 At waypoint 135, one 30-second M4 profile recorded p95 frame interval 15.04 ms and physics monitor 0.88 ms. A single run does not isolate the material cost.
 
 A bounded toe probe reduced live penetration by only 1 mm and slightly increased the first segment's p95 gap. A foot tilt experiment did not improve peak penetration. Both were discarded.
+
+## 2027-01-02 15:05 IST — Stone collision and sole clearance
+
+The original single convex hull bridged gaps between wash cobbles. A surface audit of 3,200 collision hits found 128 with no visible triangle beneath and 42 mm p95 hull height above the visible surface. Separate convex shapes per connected stone reduced the audit to zero unsupported hits and 16 mm p95 height difference, with a 29 mm maximum.
+
+Added a bounded skinned-sole clearance correction near stones. On the live route, peak penetration with the new collision fell from 77 mm without the guard to 37 mm with it. Maximum gap was 59 mm in both runs. The result remains approximate and the guard samples a small set of boot vertices. All 16 acceptance checks passed, including the full route.
+
+A 30-second graphical start-route sample recorded 13.36 ms p95 frame interval and 0.74 ms physics monitor on the M4. This single sample does not isolate the guard cost.

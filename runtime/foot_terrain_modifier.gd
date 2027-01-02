@@ -6,8 +6,11 @@ var phase := 0.0
 var walking := false
 var enabled := true
 var stance_lock_enabled := true
+var sole_guard_enabled := true
 # World-space ankle anchors for the middle of each stance.
 var _stance_anchors := {}
+var _sole_samples := {}
+var _sole_samples_ready := false
 
 func _process_modification_with_delta(_delta: float) -> void:
 	if not enabled:
@@ -46,6 +49,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 	for leg in legs:
 		if not leg.is_empty():
 			solve_leg(sk, leg)
+			if sole_guard_enabled and leg.near_step:
+				clear_stone_penetration(sk, leg)
 
 func sample_leg(sk: Skeleton3D, side: String, strike: float, toe_off: float) -> Dictionary:
 	var thigh := sk.find_bone("DEF-thigh." + side)
@@ -77,6 +82,7 @@ func sample_leg(sk: Skeleton3D, side: String, strike: float, toe_off: float) -> 
 	if hit.is_empty():
 		return {}
 	var ground: Vector3 = hit["position"]
+	var near_step: bool = hit.collider.has_meta("trail_step")
 	var normal: Vector3 = hit["normal"]
 	if normal.y < 0.55:
 		return {}
@@ -112,14 +118,15 @@ func sample_leg(sk: Skeleton3D, side: String, strike: float, toe_off: float) -> 
 			toe_ray.exclude = [excluded_body]
 		var toe_hit := sk.get_world_3d().direct_space_state.intersect_ray(toe_ray)
 		if not toe_hit.is_empty():
+			near_step = near_step or toe_hit.collider.has_meta("trail_step")
 			var toe_ground: Vector3 = toe_hit["position"]
 			var toe_lift := toe_ground.y + 0.015 - toe_world.y
 			if toe_lift > 0.0:
 				correction = maxf(correction, minf(toe_lift, 0.22))
 	var target := sk.to_local(ankle_world + Vector3.UP * correction)
-	return {"thigh": thigh, "shin": shin, "foot": foot, "target": target, "normal": normal, "stance": stance}
+	return {"thigh": thigh, "shin": shin, "foot": foot, "target": target, "normal": normal, "stance": stance, "side": side, "near_step": near_step}
 
-func solve_leg(sk: Skeleton3D, leg: Dictionary) -> void:
+func solve_leg(sk: Skeleton3D, leg: Dictionary, apply_tilt: bool = true) -> void:
 	var thigh: int = leg.thigh
 	var shin: int = leg.shin
 	var foot: int = leg.foot
@@ -146,6 +153,8 @@ func solve_leg(sk: Skeleton3D, leg: Dictionary) -> void:
 	knee = sk.get_bone_global_pose(shin).origin
 	ankle = sk.get_bone_global_pose(foot).origin
 	rotate_bone_toward(sk, shin, ankle - knee, target - knee)
+	if not apply_tilt:
+		return
 	# Tilt the foot toward the surface, retaining its animated heel and toe motion.
 	var local_normal := (sk.global_basis.inverse() * normal).normalized()
 	var tilt := Quaternion(Vector3.UP, local_normal)
@@ -172,3 +181,72 @@ func rotate_bone_basis(sk: Skeleton3D, bone: int, delta_basis: Basis) -> void:
 		parent_basis = sk.get_bone_global_pose(parent).basis.orthonormalized()
 	var local_basis := parent_basis.inverse() * delta_basis * global_pose.basis.orthonormalized()
 	sk.set_bone_pose_rotation(bone, local_basis.orthonormalized().get_rotation_quaternion())
+
+# Sample a small set of actual skinned sole vertices only near a stone.
+func prepare_sole_samples(sk: Skeleton3D) -> void:
+	_sole_samples_ready = true
+	var model := sk.get_parent().get_parent()
+	var boots := model.find_child("Hiker_Boots", true, false) as MeshInstance3D
+	if boots == null or boots.skin == null:
+		return
+	var arrays := boots.mesh.surface_get_arrays(0)
+	var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var bins := {}
+	for i in range(positions.size()):
+		var p := positions[i]
+		if p.y > 0.025:
+			continue
+		var side := "L" if p.x > 0.0 else "R"
+		# Bin the heel, midfoot and toe on each side of the sole.
+		var longitudinal := clampi(int(floor((p.z + 0.16) / 0.09)), 0, 2)
+		var lateral := 0 if absf(p.x) < 0.13 else 1
+		var key := side + str(longitudinal) + str(lateral)
+		if not bins.has(key) or p.y < (positions[int(bins[key])]).y:
+			bins[key] = i
+	for key in bins:
+		var i: int = bins[key]
+		var p := positions[i]
+		var influences := []
+		for k in range(4):
+			var weight := weights[i * 4 + k]
+			if weight <= 0.0:
+				continue
+			var bind := bones[i * 4 + k]
+			var bone := sk.find_bone(boots.skin.get_bind_name(bind))
+			if bone >= 0:
+				influences.append({"bone": bone, "point": boots.skin.get_bind_pose(bind) * p, "weight": weight})
+		var side := "L" if p.x > 0.0 else "R"
+		if not _sole_samples.has(side):
+			_sole_samples[side] = []
+		_sole_samples[side].append(influences)
+
+func clear_stone_penetration(sk: Skeleton3D, leg: Dictionary) -> void:
+	if not _sole_samples_ready:
+		prepare_sole_samples(sk)
+	if not _sole_samples.has(leg.side):
+		return
+	var lift := 0.0
+	var space := sk.get_world_3d().direct_space_state
+	for influences in _sole_samples[leg.side]:
+		var p := Vector3.ZERO
+		for influence in influences:
+			p += (sk.get_bone_global_pose(influence.bone) * (influence.point as Vector3)) * float(influence.weight)
+		p = sk.to_global(p)
+		var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.20, p - Vector3.UP * 0.15)
+		if excluded_body.is_valid():
+			ray.exclude = [excluded_body]
+		var hit := space.intersect_ray(ray)
+		if not hit.is_empty() and hit.collider.has_meta("trail_step"):
+			lift = maxf(lift, (hit.position as Vector3).y - p.y)
+	if lift <= 0.002:
+		return
+	var foot: int = leg.foot
+	var pose := sk.get_bone_global_pose(foot)
+	var target := sk.to_local(sk.to_global(pose.origin) + Vector3.UP * minf(lift, 0.08))
+	var adjusted := leg.duplicate()
+	adjusted.target = target
+	solve_leg(sk, adjusted, false)
+	var after := sk.get_bone_global_pose(foot).basis.orthonormalized()
+	rotate_bone_basis(sk, foot, pose.basis.orthonormalized() * after.inverse())

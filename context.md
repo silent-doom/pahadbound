@@ -287,3 +287,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 14:57 IST — Codex
 - Integrated textured slate outcrops and added a graphical close-up review mode. All 15 checks passed. Assigned hiker hand refinement to Antigravity.
+
+## 2027-01-02 15:05 IST — Codex
+- Split trail-stone collision hulls by connected stone and added a bounded sole clearance guard. Live peak penetration fell from 77 to 37 mm with the new collision. All 16 checks passed.

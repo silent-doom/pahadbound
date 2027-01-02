@@ -11,6 +11,7 @@ func run_live() -> void:
 		await physics_frame
 	prepare(course.hiker)
 	course.hiker.feet.stance_lock_enabled = not OS.get_cmdline_user_args().has("--no-lock")
+	course.hiker.feet.sole_guard_enabled = not OS.get_cmdline_user_args().has("--no-sole-guard")
 	excluded_body = course.player.get_rid()
 	var active := {"walking": false}
 	course.hiker.feet.modification_processed.connect(func():
@@ -71,7 +72,7 @@ func run_live() -> void:
 		failures += 1
 	report_drift(course.hiker.feet.stance_lock_enabled)
 	print("Worst penetration sample: ", worst_contact)
-	if course.hiker.feet.stance_lock_enabled and (max_penetration > 0.05 or max_contact_gap > 0.15):
+	if course.hiker.feet.stance_lock_enabled and course.hiker.feet.sole_guard_enabled and (max_penetration > 0.05 or max_contact_gap > 0.15):
 		failures += 1
 	print("Live contact test failures: ", failures)
 	quit(1 if failures else 0)
