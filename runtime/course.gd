@@ -26,6 +26,7 @@ var fatigue := 0.0
 var load_kg := 8.0
 var use_poles := false
 var slipping := false
+var last_step_rise := 0.0
 var horizontal_velocity := Vector3.ZERO
 var elapsed := 0.0
 var distance := 0.0
@@ -222,6 +223,7 @@ func _physics_process(dt: float) -> void:
 		player.velocity.y -= 9.81 * dt
 	var before := player.global_position
 	var step_rise := StepClimb.try_step(player, horizontal * dt)
+	last_step_rise = step_rise
 	player.move_and_slide()
 	StepClimb.settle_step(player, dt)
 	var delta_pos := player.global_position - before

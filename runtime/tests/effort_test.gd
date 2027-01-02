@@ -11,6 +11,15 @@ func _initialize() -> void:
 	var tired: float = effort.speed(0.0, 8.0, 75.0, 1.0)
 	if not (tired < fresh and tired / fresh > 0.75 and tired / fresh < 0.80):
 		failures += 1
+	for grade in [-0.3, 0.0, 0.3]:
+		for load in [0.0, 8.0, 16.0]:
+			var fresh_speed: float = effort.speed(grade, load, 75.0, 0.0)
+			var previous := fresh_speed
+			for tick in range(1, 11):
+				var pace: float = effort.speed(grade, load, 75.0, tick / 10.0)
+				if pace >= previous or pace < fresh_speed * 0.75:
+					failures += 1
+				previous = pace
 	for i in range(grades.size()):
 		if absf(effort.speed(grades[i], 8, 75, 0.3) - speeds[i]) >= 0.00000001:
 			failures += 1

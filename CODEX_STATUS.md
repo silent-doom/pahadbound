@@ -2,8 +2,8 @@
 
 ## Active assignments
 
-1. **Live step acceptance** — Measure camera and capsule motion over actual placed stone steps on the course, including descent.
-2. **Visual acceptance** — Review distant backdrop detail against the next photo-guided study. Keep measured terrain and inferred detail distinct.
+1. **Camera clearance in motion** — Check for abrupt camera changes near real outcrops and tight bends during traversal.
+2. **Visual acceptance** — Review distant backdrop detail after the photo-guided study. Keep measured terrain and inferred detail distinct.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -93,3 +93,9 @@ A repeat at waypoint 135 recorded process-frame p95 18.86 ms and physics monitor
 Integrated v5 terrain, v2 turf PBR and 1,100 multi-tuft mats on the open ridge. Verified v4/v5 position buffers have identical hashes and retained collision v3. The meadow acceptance test checks placement count, zone and 1.9 m trail clearance. The full 330.98 m automated route and smoke test passed. Graphical waypoint review confirmed more visible ground cover, though distant slopes still look smooth.
 
 A 30-second waypoint 135 sample on Apple M4, 1280×720 GL Compatibility with VSync on recorded process-frame p95 14.12 ms and physics monitor p95 0.58 ms. Previous runs varied substantially, so this does not establish the incremental cost. Mats are static procedural placements and are not exact surveyed ground cover.
+
+## 2027-01-02 14:21 IST — Live stone-step presentation
+
+A new test traverses actual placed stones in both directions across 12 trials. It exposed a visible drop of up to 74 mm on a requested lift when the collision solver undid part of that lift. Presentation now compensates for actual vertical displacement. The same test recorded a maximum 2.2 mm visible and camera jump on lift and 9.8 mm visible jump across 12 stone exits. It observed no downward body displacement larger than 60 mm. The synthetic descent test remains in place.
+
+Step, camera clearance, effort and full-route tests passed. The effort test now checks bounded, decreasing speed at eleven fatigue levels across three grades and loads. Camera collision changes during free orbit and manual play remain unverified.

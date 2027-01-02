@@ -251,3 +251,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 14:17 IST — Codex
 - Integrated photo-guided meadow terrain, turf and 1,100 ground-cover mats. Full-route and placement tests passed. Assigned the distant backdrop review to Antigravity.
+
+## 2027-01-02 14:21 IST — Codex
+- Fixed a live stone-step presentation jump by compensating for actual solver displacement. Twelve trials reduced the maximum lift-frame camera jump from 74 mm to 2.2 mm. Added fatigue pace bounds checks.

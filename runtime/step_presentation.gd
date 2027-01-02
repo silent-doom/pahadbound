@@ -8,7 +8,9 @@ var offset := 0.0
 func advance(dt: float, rise: float, vertical_displacement: float) -> float:
 	offset *= exp(-SETTLE_RATE * maxf(dt, 0.0))
 	if rise > 0.0:
-		offset -= rise + 0.002
+		# Sliding can undo some of the requested lift in the same tick.
+		# Cancel the actual displacement to keep the visible body continuous.
+		offset -= vertical_displacement
 	elif vertical_displacement < -0.06:
 		# A snapped descent off a tread can also be abrupt.
 		offset -= vertical_displacement

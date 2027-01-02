@@ -14,6 +14,11 @@ func _initialize() -> void:
 	if absf(smooth.offset) > 0.001:
 		failures += 1
 	smooth.reset()
+	# The collision solver can undo part of a requested step lift.
+	offset = smooth.advance(1.0 / 60.0, 0.08, 0.01)
+	if absf(offset + 0.01) > 0.0001:
+		failures += 1
+	smooth.reset()
 	offset = smooth.advance(1.0 / 60.0, 0.0, -0.18)
 	if absf(offset - 0.18) > 0.0001:
 		failures += 1
