@@ -12,9 +12,12 @@ func capture() -> void:
 		return
 	var output := "user://stone_motion.png"
 	var start_waypoint := 0
+	var feet_closeup := false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--output="):
 			output = arg.trim_prefix("--output=")
+		elif arg == "--feet":
+			feet_closeup = true
 		elif arg.begins_with("--start-waypoint="):
 			start_waypoint = int(arg.trim_prefix("--start-waypoint="))
 	var course = load("res://course.tscn").instantiate()
@@ -61,10 +64,11 @@ func capture() -> void:
 		await physics_frame
 		if course.hiker.feet.guard_activations > 0:
 			started = true
-		if started and tick % 3 == 0:
+		if started and tick % (2 if feet_closeup else 3) == 0:
 			await process_frame
-			var focus: Vector3 = course.player.global_position + Vector3.UP * 0.65
-			course.camera.global_position = focus + Vector3(2.0, 0.9, 1.2)
+			var focus: Vector3 = course.player.global_position + Vector3.UP * (0.20 if feet_closeup else 0.65)
+			course.camera.fov = 40.0 if feet_closeup else 75.0
+			course.camera.global_position = focus + (Vector3(1.3, 0.6, 0.8) if feet_closeup else Vector3(2.0, 0.9, 1.2))
 			course.camera.look_at(focus)
 			await RenderingServer.frame_post_draw
 			var frame := root.get_texture().get_image()

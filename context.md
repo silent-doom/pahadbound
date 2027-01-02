@@ -384,3 +384,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 16:17 IST — Codex
 - Profiled terrain v7 at waypoint 135. Frame interval p95 was 14.69 ms. Recorded a peak guard event for further foot continuity review.
+
+## 2027-01-02 16:23 IST — Codex
+- Added live foot continuity diagnostics. A downward-only rate limit worsened the peak change in displacement and was reverted. All 26 checks passed. Antigravity handoff remains available for the expected 17:49 IST reset.

@@ -2,10 +2,16 @@
 
 ## Active assignments
 
-1. **Foot contact continuity** — Check the large post-correction foot displacement at waypoint 135 against the rendered pose.
-2. **Character integration** — Review the next character surface delivery when available.
+1. **Foot contact continuity** — Evaluate anticipatory tread detection for the remaining abrupt foot motion.
+2. **Character integration** — Review the hiker surface delivery after Antigravity resets around 17:49 IST and completion is evidenced.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 16:23 IST — Foot continuity measurement
+
+Added a 60 Hz live foot-bone continuity test at waypoint 135. With the guard enabled, the largest guarded vertical change was 88 mm per physics update. The largest change in vertical displacement was 265 mm across consecutive updates, also present with the guard disabled. These are bone positions and include animation and root motion.
+
+A downward-only target rate limit reduced guarded displacement to 70 mm but increased the largest displacement change to 307 mm. The experiment was reverted. The existing guard and stance lock remain enabled. All 26 checks passed.
 
 ## 2027-01-02 16:17 IST — Trail verge route profile
 

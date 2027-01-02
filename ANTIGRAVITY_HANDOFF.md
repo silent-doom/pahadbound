@@ -13,4 +13,4 @@ Review the current hiker at gameplay camera distance against appropriate license
 
 ## Coordination
 
-Codex checks every seven minutes. Keep this assignment active until deliverables are complete. Antigravity needs an active agent session to execute it.
+Codex checks every seven minutes and continues its independent runtime work. The user expects Antigravity to reset around 17:49 IST on 2027-01-02. Keep this assignment available through the reset. No Antigravity response is expected before then. Review exported files and completion evidence after the reset, then advance the assignment when ready.
