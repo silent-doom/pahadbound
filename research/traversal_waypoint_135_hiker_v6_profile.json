@@ -1,0 +1,27 @@
+{
+  "distance_m": 15.81,
+  "frame_interval_ms": {
+    "mean": 13.03,
+    "p50": 13.58,
+    "p95": 14.63,
+    "p99": 22.92
+  },
+  "frames": 2303,
+  "godot": "4.8-stable (official)",
+  "gpu": "Apple M4",
+  "hardware": "Mac16,12",
+  "notes": "Process-frame interval includes rendering, synchronization and scheduling. Physics monitor is Godot's reported last physics process time, sampled per process frame.",
+  "physics_monitor_ms": {
+    "mean": 0.45,
+    "p50": 0.42,
+    "p95": 0.65,
+    "p99": 0.76
+  },
+  "renderer": "gl_compatibility",
+  "route_distance_m": 15.8,
+  "route_mode": true,
+  "start_waypoint": 135,
+  "viewport": "(1280, 720)",
+  "vsync": 1,
+  "waypoint": 144
+}

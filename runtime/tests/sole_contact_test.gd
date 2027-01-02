@@ -10,6 +10,9 @@ var max_contact_gap := 0.0
 var current_lane := 0
 var gaps := [[], [], []]
 var vertices := {"L": [], "R": []}
+var excluded_body := RID()
+var step_samples := 0
+var worst_contact := {}
 
 func _initialize() -> void:
 	call_deferred("run_tests")
@@ -58,19 +61,30 @@ func measure(hiker: Node3D, world: Node3D) -> void:
 		if elapsed < 0.10 or elapsed > fposmod(off - strike, 1.0) - 0.12:
 			continue
 		var closest := INF
+		var closest_on_step := false
 		for influences in vertices[side]:
 			var p := Vector3.ZERO
 			for influence in influences:
 				p += (sk.get_bone_global_pose(influence.bone) * (influence.point as Vector3)) * float(influence.weight)
 			p = sk.to_global(p)
-			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.5, p + Vector3.DOWN * 0.7))
+			var query := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.5, p + Vector3.DOWN * 0.7)
+			if excluded_body.is_valid():
+				query.exclude = [excluded_body]
+			var hit := space.intersect_ray(query)
 			if hit.is_empty():
 				failures += 1
 				continue
 			var clearance := p.y - (hit.position as Vector3).y
-			max_penetration = maxf(max_penetration, -clearance)
-			closest = minf(closest, clearance)
+			if -clearance > max_penetration:
+				max_penetration = -clearance
+				worst_contact = {"position": p, "side": side, "phase": hiker.gait_phase,
+					"segment": current_lane, "step": hit.collider.has_meta("trail_step")}
+			if clearance < closest:
+				closest = clearance
+				closest_on_step = hit.collider.has_meta("trail_step")
 		if closest < INF:
+			if closest_on_step:
+				step_samples += 1
 			max_contact_gap = maxf(max_contact_gap, closest)
 			gaps[current_lane].append(maxf(closest, 0.0))
 			samples += 1

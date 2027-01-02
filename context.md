@@ -252,6 +252,12 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 - Built [triund_dhauladhar_backdrop_v3.glb](assets/backdrop/triund_dhauladhar_backdrop_v3.glb) (`3.8 MB`, exact `15,840` tris / `7,920` upward quads preserving `v2` vertex positions and seam overlap) via `prepare_backdrop_data.py --variant v3` & `build_dhauladhar_backdrop.py --variant v3`, applying radial-power `r^0.55` UVs (`~6.5×` near/mid flank sharpness) + `2048×2048` [dhauladhar_backdrop_albedo_v3.png](assets/backdrop/dhauladhar_backdrop_albedo_v3.png) (`3.5 MB`) with DEM couloir snow channels, dark conifer/oak dappling, and scree ribs; verified in [triund_dhauladhar_backdrop_v2_vs_v3.png](assets/backdrop/triund_dhauladhar_backdrop_v2_vs_v3.png) and Section 41 of `HANDOFF_STATUS.md` (`v1`/`v2`, `runtime/`, and `core/` untouched).
 - Limitation: `~60–123 m` DEM silhouettes keep `<100 m` crag skylines rounded, and snow/forest patterns are May-calibrated procedural approximations; Godot sync awaits Codex.
 
+
+## 2027-01-02 14:35 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Near-trail character and terrain visual scale*: audited `captures/latest.png` (`399730e`), `waypoint_040..170.png`, and `v5` hiker views against `trail_8679784957.jpg` / `8680894554.jpg` (`CC BY-SA 2.0`) in [research/character_gear.md](research/character_gear.md) (Section 5).
+- Built rigged [hiker_character_v6.glb](assets/characters/hiker_character_v6.glb) (`1.2 MB`, `23,626` tris / `13,183` verts, preserving exact `53` bones, all `8` animations, and `sole_min_z = 0.0004 m`) via [build_hiker_v6.py](assets/characters/build_hiker_v6.py): smoothed occipital nape hairline eliminating rear sawtooth edge, fitted jacket collar/shoulders, snugged flush hip belt + shock-corded pack pocket, and merged `5 mm` chevron lug outsoles (`boot_sole_study_v1`) directly into skinned `Hiker_Boots`; verified in [hiker_comparison_v5_vs_v6.png](assets/characters/hiker_comparison_v5_vs_v6.png) and Section 42 of `HANDOFF_STATUS.md` (`v1–v5`, `runtime/`, and `core/` untouched).
+- Limitation: solid PBR garment materials omit textile weave/wrinkle simulation and `Mannequin` fists remain unchanged for pole-socket compatibility; Godot sync awaits Codex.
+
 ## 2027-01-02 14:14 IST — Codex
 - Repeated the waypoint 135 benchmark. Frame intervals varied across runs, while the repeat physics p95 was 0.82 ms. Queued a live stone-step camera check.
 
@@ -266,3 +272,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 14:35 IST — Codex
 - Smoothed outward camera recovery after obstacles. Real-route orbit testing reduced the maximum outward jump from 1.22 m to 67 mm with zero clearance violations. Profiled the integrated backdrop.
+
+## 2027-01-02 14:44 IST — Codex
+- Integrated hiker v6 and measured live skinned boot contact across three trail sections. Assigned close-up slate material refinement to Antigravity.

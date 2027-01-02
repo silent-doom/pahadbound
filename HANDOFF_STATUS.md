@@ -1261,6 +1261,27 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Distant Dhauladhar visual revie
   - Replace `triund_dhauladhar_backdrop_v2.glb` with `assets/backdrop/triund_dhauladhar_backdrop_v3.glb` at `(0, 0, 0)` (no collision, `Camera3D.far >= 45000 m`).
   - **Limitations:** Underlying mesh remains `~60–123 m` DEM postings (`15,840` tris, so sharp ridge profiles `< 100 m` remain smooth along skyline silhouettes); snow couloir extents (`> 3,980 m` threshold) and canopy mottling reflect calibrated May-like procedural approximations rather than seasonal satellite ortho-imagery.
 
+
+---
+
+## 42. 2027-01-02 14:35 IST — Near-Trail Hiker Appearance & Proportions (`hiker_character_v6`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Near-trail character and terrain visual scale"*), preserving `hiker_character.glb`..`hiker_character_v5_fatigued_gait.glb`, `boot_sole_study_v1.glb`, all `53` bones, all `8` animations, and leaving `runtime/` and `core/` untouched for Codex:
+
+- **Visual Audit & Reference Review (`research/character_gear.md`, Section 5):**
+  - Inspected `captures/latest.png` (commit `399730e`), `/private/tmp/pahadbound-route-review/waypoint_040.png`..`170.png`, `hiker_review_views_v5.png`, and `hiker_preview_angles_v5.png` against licensed Triund trekker references (`assets/references/triund/trail_8679784957.jpg` at `151.3 m` W, `trail_8680894554.jpg` at `211.2 m` W — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**) and `Decathlon / Reccy` Himalayan gear benchmarks.
+  - Identified three prominent rear-3/4 trail-camera defects on `v5`: (1) jagged triangular sawtooth edge on `Hiker_Hair` mid-occiput exposing a tall bald scalp nape beside `Hiker_Jacket`'s wide hollow collar (`Ø 16–22 cm`); (2) un-treaded flat `0 mm` `Hiker_Boots` bottoms with oversized black heel wedges; and (3) `~3–4 cm` laterally protruding `Hiker_Backpack` hip-belt wings and a flat rectangular dark rear pocket slab.
+- **Versioned `v6` Rigged Blender & GLB Export (`assets/characters/build_hiker_v6.py`):**
+  - Exported `assets/characters/hiker_character_v6.blend` (`1.4 MB`), `assets/characters/hiker_character_v6.glb` (`1.2 MB`, `+Y` up, metres `1:1`), `assets/characters/hiker_character_v6.manifest.json`, and 3-panel comparison `assets/characters/hiker_comparison_v5_vs_v6.png` (`1.9 MB`, full-body rear-3/4 game angle, close-up hairline/collar, and close-up boots):
+    - **Smoothed nape hairline (`Hiker_Hair`, `652` tris):** Rebuilt from `mpfb2_base_hm08.obj` dropping cleanly to `1.53 m` behind ears with 4× boundary loop smoothing (`0` sawtooth teeth).
+    - **Tailored collar & shell (`Hiker_Jacket`, `1,172` tris):** Narrowed collar opening cleanly around the neck (`Ø 13.6–17.8 cm`), softened shoulder slope, and shifted to muted alpine slate-blue (`0.095, 0.162, 0.205`).
+    - **Flush pack & hip belt (`Hiker_Backpack`, `1,100` tris):** Snugged iliac belt (`±0.146 m`) tight onto waist with zero floating wings, slimmer beveled stash pocket, and criss-cross shock cords.
+    - **Integrated `5 mm` lugged outsoles (`Hiker_Boots`, `1,384` tris):** Built `boot_sole_study_v1` chevron lugs, EVA midsole welt, recessed arch shank, `90°` undercut heel brake, `+11.5 mm` toe rocker, lace bars, and heel pull-tab loop directly into skinned boots (`DEF-foot`, `DEF-toe`, `DEF-shin`), **preserving exact `sole_min_z_rest_m = 0.0004 m` (`sole_below_foot_bone = 0.0988 m`)**.
+  - **Verified Rig, Clips & Rendering Budget:** `53` bones preserved (`A_TPose`, `Idle_Loop`, `Idle_Fatigued_Loop`, `Walk_Loop`, `Walk_Uphill_Loop`, `Walk_Downhill_Loop`, `Walk_Loaded_Loop`, `Walk_Fatigued_Loop` — exact 8 clips), `1` instance, **`23,626` triangles / `13,183` vertices** (`+1,048` tris over `v5`), `alpha_cutout_required: false`, `+Y` up bounds `[-0.9304, 0.0004, -0.3189]` to `[0.9304, 1.76, 0.184]` m.
+- **Codex Integration Guidance & Limitations:**
+  - Replace `runtime/characters/hiker_character.glb` (`v5_fatigued_gait`) with `assets/characters/hiker_character_v6.glb` — all clip names, `Skeleton3D` bone names, `DEF-hand.L/R` pole sockets, `TerrainFeet` (`0.099 m`), and `hiker_gait_contacts_v5.json` remain `100%` drop-in compatible.
+  - **Limitations:** Garment materials remain solid PBR color zones without fabric weave maps or cloth simulation, and `Mannequin` hands remain `v5` clenched fists (`DEF-hand` sockets preserved).
+
 ## 2027-01-02 14:17 IST — Codex integration of open meadow
 
 Integrated v5 visual terrain, v2 turf PBR and 1,100 meadow mats. Verified identical terrain position buffers, unchanged collision, placement clearance, full-route traversal and graphical review. Waypoint 135 graphical profile recorded p95 14.12 ms process-frame and 0.58 ms physics monitor in one run.
@@ -1268,3 +1289,7 @@ Integrated v5 visual terrain, v2 turf PBR and 1,100 meadow mats. Verified identi
 ## 2027-01-02 14:27 IST — Codex integration of Dhauladhar v3
 
 Integrated the backdrop at the world origin. Position buffers match v2, and graphical review and full-route traversal passed. Snow and canopy coloration remain inferred.
+
+## 2027-01-02 14:44 IST — Codex integration of hiker v6
+
+Integrated v6 with the existing rig and clips. Graphical review, full-route traversal and contact tests passed. The live test measured 36 mm peak penetration on a stone and 64 mm maximum gap across 1,591 samples. A waypoint 135 profile recorded 14.63 ms p95 frame interval in one run.

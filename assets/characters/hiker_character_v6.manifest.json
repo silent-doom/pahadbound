@@ -1,0 +1,86 @@
+{
+  "asset_name": "Triund Hiker v6 (Hairline, Fitted Collar/Belt, Slimmed Hands & 5mm Lugged Boots)",
+  "variant": "v6",
+  "unit": "metres",
+  "up_axis": "+Y (glTF export_yup=True)",
+  "source_blend": "assets/characters/hiker_character_v5_fatigued_gait.blend",
+  "blend_file": "assets/characters/hiker_character_v6.blend",
+  "glb_file": "assets/characters/hiker_character_v6.glb",
+  "comparison_image": "assets/characters/hiker_comparison_v5_vs_v6.png",
+  "skeleton_bones": 53,
+  "exported_clips": [
+    "A_TPose",
+    "Idle_Fatigued_Loop",
+    "Idle_Loop",
+    "Walk_Downhill_Loop",
+    "Walk_Fatigued_Loop",
+    "Walk_Loaded_Loop",
+    "Walk_Loop",
+    "Walk_Uphill_Loop"
+  ],
+  "sole_min_z_rest_m": 0.0004,
+  "bounds_rest_blender_z_up_m": {
+    "min": [
+      -0.9304,
+      -0.184,
+      0.0004
+    ],
+    "max": [
+      0.9304,
+      0.3189,
+      1.76
+    ]
+  },
+  "bounds_gltf_y_up_m": {
+    "min": [
+      -0.9304,
+      0.0004,
+      -0.3189
+    ],
+    "max": [
+      0.9304,
+      1.76,
+      0.184
+    ]
+  },
+  "rendering_budget": {
+    "instance_count": 1,
+    "total_vertices": 13183,
+    "total_triangles": 23626,
+    "alpha_cutout_required": false,
+    "per_mesh_breakdown": {
+      "Hiker_Backpack": {
+        "vertices": 590,
+        "triangles": 1100
+      },
+      "Hiker_Boots": {
+        "vertices": 808,
+        "triangles": 1384
+      },
+      "Hiker_Eyes": {
+        "vertices": 96,
+        "triangles": 172
+      },
+      "Hiker_Hair": {
+        "vertices": 373,
+        "triangles": 652
+      },
+      "Hiker_Head": {
+        "vertices": 4248,
+        "triangles": 8448
+      },
+      "Hiker_Jacket": {
+        "vertices": 596,
+        "triangles": 1172
+      },
+      "Hiker_Trousers": {
+        "vertices": 422,
+        "triangles": 828
+      },
+      "Mannequin": {
+        "vertices": 6050,
+        "triangles": 9870
+      }
+    }
+  }
+}

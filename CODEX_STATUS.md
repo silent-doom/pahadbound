@@ -2,8 +2,8 @@
 
 ## Active assignments
 
-1. **Live foot contact** — Measure skinned boot contact during actual traversal over placed stones, including the limits of the synthetic test.
-2. **Visual acceptance** — Review the hiker after the current Antigravity character delivery. Preserve the rig and compare animation performance.
+1. **Live stance drift** — Measure horizontal boot movement during stance on the actual route and compare with the synthetic baseline.
+2. **Visual acceptance** — Review near-trail slate materials after the next Antigravity delivery.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -111,3 +111,9 @@ An orbit test at five real trail locations exposed up to 1.22 m of outward camer
 Inward changes still reached 430 mm in one frame where clearance required it. Rapid sideways orbit can still change camera direction abruptly. Camera, live step and collision tests passed.
 
 The 30-second waypoint 135 backdrop profile recorded process-frame p95 20.54 ms and physics monitor p95 0.89 ms. Earlier samples varied, so this single run cannot isolate backdrop cost.
+
+## 2027-01-02 14:44 IST — Live contact and v6 hiker integration
+
+Integrated the v6 hiker and retained the existing rig, animation and pole interfaces. The synthetic skinned-sole test recorded 8 mm peak penetration and 108 mm maximum gap. A new live-course test measured 1,591 mid-stance samples across three sections, including 121 samples over placed stones. Maximum penetration was 36 mm on a stone and maximum gap was 64 mm. Segment p95 gaps were 34, 32 and 49 mm. The test samples the lowest rest-pose boot vertices and does not measure every part of the sole.
+
+A toe-corner probe experiment reduced peak penetration slightly but increased maximum gap to 237 mm, so it was discarded. Live step, camera, effort and full-route tests passed. Graphical review verified the v6 appearance. The 30-second waypoint 135 sample recorded p95 frame interval 14.63 ms and physics monitor 0.65 ms on the M4. Single runs cannot isolate the character's cost.

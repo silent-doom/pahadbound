@@ -67,3 +67,23 @@ Direct vertex inspection of `Hiker_Boots_Mesh` in `assets/characters/hiker_chara
 ### C. Contact Contract Preservation & Limitations
 - **Preserved Contract:** `boot_sole_study_v1.glb` maintains **`Z_min = 0.0004 m`** across all primary weight-bearing forefoot (`Y ∈ [-0.135, -0.055 m]`) and heel (`Y ∈ [+0.015, +0.070 m]`) lug crowns, matching `hiker_gait_contacts_v5.json` (`sole_below_foot_bone = 0.0988 m`) within `0.0 mm`.
 - **Mesh Boundaries / Assumptions:** Exported as a standalone paired high-detail outsole study (`assets/characters/boot_sole_study_v1.glb`, `+Y` up, metres) leaving `hiker_character_v5_fatigued_gait.*` (`53`-bone rig, animations) untouched; fine rubber micro-siping (`< 2 mm`) and outsole elastomer deformation under body load are represented visually via faceted geometry rather than dynamic soft-body rubber contact in Jolt.
+
+
+---
+
+## 5. Near-Trail Character Visual Scale & Silhouette Refinement (`v5` -> `v6`)
+
+Visual audit of `captures/latest.png` (commit `399730e`, rear-3/4 trail camera), `/private/tmp/pahadbound-route-review/waypoint_040.png`..`170.png`, `assets/characters/hiker_review_views_v5.png`, and `assets/characters/hiker_preview_angles_v5.png` against licensed Triund trekker references (`assets/references/triund/trail_8679784957.jpg` at `151.3 m` W and `trail_8680894554.jpg` at `211.2 m` W, *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**) plus our verified `boot_sole_study_v1.glb` outsole spec:
+
+### A. Reference Observations vs. `v5` Hiker Mismatches
+1. **Sawtooth Occipital Hairline & Wide Collar Tube (Primary Rear-View Defect):** In `captures/latest.png` and `hiker_preview_angles_v5.png`, `Hiker_Hair` stops abruptly across the mid-occiput with a jagged triangular sawtooth boundary cut from MakeHuman's diagonal scalp mesh (`hm08`), exposing a bare tan plastic nape while `Hiker_Jacket`'s wide neck pipe (`Ø 16–22 cm`) creates a dark hollow gap around the `~10 cm` neck.
+2. **Flat Un-Treaded Blocky Boots (`v5` `Hiker_Boots` vs `boot_sole_study_v1`):** `v5` still carried flat `0 mm` brown sole plates and bulky triangular black heel caps (`captures/latest.png`, `waypoint_090.png`) rather than the `5.0 mm` Vibram-benchmarked chevron lugs, `+11.5 mm` toe rocker, recessed arch shank, and `90°` heel brake verified in Section 4.
+3. **Protruding Hip-Belt Wings, Blocky Pack Pocket & Oversized Hands (`v5` `Hiker_Backpack`, `Mannequin`):** In `hiker_review_views_v5.png` and `hiker_preview_angles_v5.png`, the iliac hip belt flares `~3–4 cm` laterally past the hips like rigid handlebars, the dark front pocket forms a flat vertical slab, and Quaternius mannequin fists (`DEF-hand.*`) read bulky relative to realistic mountain hikers in `8679784957.jpg`.
+
+### B. `v6` Improvements & Explicit Uncertainty
+- **Targeted `v6` Changes (`assets/characters/build_hiker_v6.py` -> `hiker_character_v6.glb`):**
+  1. Integrates **`boot_sole_study_v1` lugged outsoles + EVA midsole welt + laced tongue/ankle cuff** directly into skinned `Hiker_Boots` (`DEF-foot`, `DEF-toe`, `DEF-shin`), preserving exact **`Z_min = 0.0004 m`** (`sole_below_foot_bone = 0.0988 m`).
+  2. Rebuilds **`Hiker_Hair`** with a smoothed boundary loop (`bmesh.ops.smooth_vert` on occipital margin + lower nape taper) eliminating the sawtooth rear edge, and narrows **`Hiker_Jacket`** stand collar (`Ø 13.6–17.8 cm`) + muted alpine slate-blue shell (`0.095, 0.162, 0.205`).
+  3. Snugs **`Hiker_Backpack`** iliac belt flush around pelvis (`±0.146 m`, zero floating horns), refines the front stash pocket & criss-cross shock-cord retaining loops, and keeps **`Mannequin`** hands (`DEF-hand.L/R`) intact for trekking-pole sockets.
+- **Preserved Contract:** Keeps the exact `53`-bone Quaternius `Rig`, all `8` clips (`A_TPose`, `Idle_Loop`, `Idle_Fatigued_Loop`, `Walk_Loop`, `Walk_Uphill_Loop`, `Walk_Downhill_Loop`, `Walk_Loaded_Loop`, `Walk_Fatigued_Loop`), and `hiker_gait_contacts_v5.json` untouched.
+- **Explicit Uncertainty:** Body height (`1.75 m`), garment cut, muted palette, and tread geometry are representative Himalayan trekking approximations informed by `8679784957.jpg`, `8680894554.jpg`, and `Decathlon / Reccy` gear guides rather than a photometric scan of an individual hiker.
