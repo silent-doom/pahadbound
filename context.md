@@ -298,3 +298,11 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 15:10 IST — Codex
 - Integrated hiker v7 and verified the graphical pole preview and all 16 checks. Assigned trail-step materials to Antigravity.
+
+## 2027-01-02 15:16 IST (Antigravity)
+- Completed `ANTIGRAVITY_HANDOFF.md` *Trail-step surface materials*: documented CC BY-SA 2.0 attributions (`trail_8679784957.jpg`, `trail_8680894554.jpg`, `triund_slate_photo_detail.png`) and separated observed boot-burnished slate / sandy crevice dust / lamination wear from inferred PBR calibrations in [research/trail_erosion.md](research/trail_erosion.md) (Section 6).
+- Exported textured [triund_trail_steps_v2.glb](assets/rocks/triund_trail_steps_v2.glb) (`1.1 MB`, exact `v1` geometry & collision parity: `257` verts / `478` tris across `Slab_01`, `SteppedOutcrop_02`, `TrailEdge_Curb_03`, `TrailWash_Cobble_04`, `12 -> 8` GLTF primitives) via [build_triund_trail_steps_v2.py](assets/rocks/build_triund_trail_steps_v2.py), packing seamless project-original `triund_step_slate_v2_{albedo,normal,roughness}.png` (`512×512`) + `triund_step_soil_v2_*` (`256×256`), verified in [triund_trail_steps_v1_vs_v2.png](assets/rocks/triund_trail_steps_v1_vs_v2.png), and updated `provenance_and_acceptance.md` + `HANDOFF_STATUS.md` (Section 45; `v1`, `runtime/`, `core/` untouched).
+- Limitation: box-projected UVs and procedural lamination/dust maps lack field photogrammetry; Godot preload swap (`v1 -> v2`) awaits Codex.
+
+## 2027-01-02 15:20 IST — Codex
+- Integrated textured trail steps and smoothed sole-guard release. Captured a graphical stone-motion contact sheet. All 16 checks passed. Assigned retaining wall materials to Antigravity.

@@ -7,6 +7,11 @@ var walking := false
 var enabled := true
 var stance_lock_enabled := true
 var sole_guard_enabled := true
+var guard_activations := 0
+var max_guard_change := 0.0
+var max_guard_rise := 0.0
+var max_guard_fall := 0.0
+var _previous_guard := {"L": 0.0, "R": 0.0}
 # World-space ankle anchors for the middle of each stance.
 var _stance_anchors := {}
 var _sole_samples := {}
@@ -46,11 +51,21 @@ func _process_modification_with_delta(_delta: float) -> void:
 		if parent >= 0:
 			parent_basis = sk.get_bone_global_pose(parent).basis.orthonormalized()
 		sk.set_bone_pose_position(hips, sk.get_bone_pose_position(hips) - parent_basis.inverse() * up * drop)
+	var guard_lifts := {"L": 0.0, "R": 0.0}
 	for leg in legs:
 		if not leg.is_empty():
 			solve_leg(sk, leg)
-			if sole_guard_enabled and leg.near_step:
-				clear_stone_penetration(sk, leg)
+			if sole_guard_enabled and (leg.near_step or float(_previous_guard[leg.side]) > 0.002):
+				guard_lifts[leg.side] = clear_stone_penetration(sk, leg, float(_previous_guard[leg.side]), _delta)
+	for side in ["L", "R"]:
+		var lift: float = guard_lifts[side]
+		if lift > 0.0:
+			guard_activations += 1
+		var change := lift - float(_previous_guard[side])
+		max_guard_change = maxf(max_guard_change, absf(change))
+		max_guard_rise = maxf(max_guard_rise, change)
+		max_guard_fall = maxf(max_guard_fall, -change)
+		_previous_guard[side] = lift
 
 func sample_leg(sk: Skeleton3D, side: String, strike: float, toe_off: float) -> Dictionary:
 	var thigh := sk.find_bone("DEF-thigh." + side)
@@ -222,14 +237,14 @@ func prepare_sole_samples(sk: Skeleton3D) -> void:
 			_sole_samples[side] = []
 		_sole_samples[side].append(influences)
 
-func clear_stone_penetration(sk: Skeleton3D, leg: Dictionary) -> void:
+func clear_stone_penetration(sk: Skeleton3D, leg: Dictionary, previous: float, dt: float) -> float:
 	if not _sole_samples_ready:
 		prepare_sole_samples(sk)
 	if not _sole_samples.has(leg.side):
-		return
+		return 0.0
 	var lift := 0.0
 	var space := sk.get_world_3d().direct_space_state
-	for influences in _sole_samples[leg.side]:
+	for influences in (_sole_samples[leg.side] if leg.near_step else []):
 		var p := Vector3.ZERO
 		for influence in influences:
 			p += (sk.get_bone_global_pose(influence.bone) * (influence.point as Vector3)) * float(influence.weight)
@@ -240,8 +255,10 @@ func clear_stone_penetration(sk: Skeleton3D, leg: Dictionary) -> void:
 		var hit := space.intersect_ray(ray)
 		if not hit.is_empty() and hit.collider.has_meta("trail_step"):
 			lift = maxf(lift, (hit.position as Vector3).y - p.y)
+	# Release gradually after leaving the stone. Required clearance remains immediate.
+	lift = maxf(lift, previous * exp(-18.0 * maxf(dt, 0.0)))
 	if lift <= 0.002:
-		return
+		return 0.0
 	var foot: int = leg.foot
 	var pose := sk.get_bone_global_pose(foot)
 	var target := sk.to_local(sk.to_global(pose.origin) + Vector3.UP * minf(lift, 0.08))
@@ -250,3 +267,4 @@ func clear_stone_penetration(sk: Skeleton3D, leg: Dictionary) -> void:
 	solve_leg(sk, adjusted, false)
 	var after := sk.get_bone_global_pose(foot).basis.orthonormalized()
 	rotate_bone_basis(sk, foot, pose.basis.orthonormalized() * after.inverse())
+	return minf(lift, 0.08)

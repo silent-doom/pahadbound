@@ -2,8 +2,8 @@
 
 ## Active assignments
 
-1. **Stone guard performance** — Profile close stone traversal and check for visible foot corrections in motion.
-2. **Visual acceptance** — Review trail-step materials after the next Antigravity delivery.
+1. **Visual acceptance** — Review the trail retaining wall materials after the current Antigravity delivery.
+2. **Stone contact** — Check guard onset on steep steps and retain the current clearance and gap tests.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -147,3 +147,11 @@ A 30-second graphical start-route sample recorded 13.36 ms p95 frame interval an
 Integrated the v7 hands and preserved the existing rig and pole sockets. Graphical pole preview shows the revised hands in the grip pose. All 16 acceptance checks passed.
 
 The 30-second waypoint 135 M4 sample recorded 14.68 ms p95 frame interval and 0.58 ms physics monitor. The prior v6 sample recorded 14.63 ms and 0.65 ms respectively. These single runs do not establish a performance difference. The hand curl is shared between bare-hand swing and pole grip.
+
+## 2027-01-02 15:20 IST — Trail-step materials and guard motion
+
+Integrated v2 step materials with the existing connected-stone collision. All 16 checks passed. Graphical close-up review verified the slate texture.
+
+The live walk showed up to 48 mm of guard change in one physics tick. Gradual release reduced the largest change to 40 mm, with a maximum 28 mm release. Peak penetration remained 37 mm and maximum gap rose from 59 to 64 mm. The immediate clearance response can still produce a visible lift.
+
+The graphical start-route profiles recorded p95 frame intervals of 13.27 ms with the guard and 13.06 ms without it. Neither sample activated the guard, so they do not measure its active cost. A 16-frame graphical contact sheet captured an actual activation at `captures/stone_motion.png`. Repeat with `--script res://capture_stone_motion.gd -- --output=/private/tmp/stone_motion.png`.

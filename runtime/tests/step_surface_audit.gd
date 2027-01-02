@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Compare the collision hull's upper surface with the rendered stone triangles.
-const Steps = preload("res://terrain/triund_trail_steps.glb")
+const Steps = preload("res://terrain/triund_trail_steps_v2.glb")
 
 func _initialize() -> void:
 	call_deferred("run_audit")

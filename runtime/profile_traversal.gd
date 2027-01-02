@@ -53,7 +53,14 @@ func run_profile() -> void:
 	var args := OS.get_cmdline_user_args()
 	var route_mode := args.has("--route")
 	var start_waypoint := 0
+	var label := ""
 	for arg in args:
+		if arg.begins_with("--label="):
+			label = arg.trim_prefix("--label=")
+			if not label.is_valid_identifier():
+				push_error("Profile label must be an identifier.")
+				quit(1)
+				return
 		if arg.begins_with("--start-waypoint="):
 			start_waypoint = int(arg.trim_prefix("--start-waypoint="))
 			route_mode = true
@@ -80,6 +87,9 @@ func run_profile() -> void:
 		course.horizontal_velocity = Vector3.ZERO
 		for i in range(30):
 			await physics_frame
+	course.hiker.feet.sole_guard_enabled = not args.has("--no-sole-guard")
+	course.hiker.feet.guard_activations = 0
+	course.hiker.feet.max_guard_change = 0.0
 	var waypoint := start_waypoint + 1
 	key_forward(true)
 	var previous := Time.get_ticks_usec()
@@ -114,6 +124,9 @@ func run_profile() -> void:
 		"route_distance_m": snappedf(course.distance - start_distance, 0.01),
 		"route_mode": route_mode,
 		"start_waypoint": start_waypoint,
+		"sole_guard_enabled": course.hiker.feet.sole_guard_enabled,
+		"guard_activations": course.hiker.feet.guard_activations,
+		"max_guard_change_m": snappedf(course.hiker.feet.max_guard_change, 0.001),
 		"waypoint": waypoint if route_mode else 0,
 		"frame_interval_ms": stats(frame_ms),
 		"physics_monitor_ms": stats(physics_ms),
@@ -122,6 +135,8 @@ func run_profile() -> void:
 	var report_name := "traversal_route_profile.json" if route_mode else "traversal_profile.json"
 	if start_waypoint > 0:
 		report_name = "traversal_waypoint_%03d_profile.json" % start_waypoint
+	if not label.is_empty():
+		report_name = "traversal_%s_profile.json" % label
 	var path := ProjectSettings.globalize_path("res://").path_join("../research").path_join(report_name).simplify_path()
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:

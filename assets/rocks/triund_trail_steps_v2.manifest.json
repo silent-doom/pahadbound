@@ -1,0 +1,145 @@
+{
+  "asset_name": "Triund Natural Trail Step, Edge Curb & Erosion Cobble Variants (Textured PBR v2)",
+  "version": "v2",
+  "unit": "metres",
+  "up_axis": "+Y (glTF export_yup=True)",
+  "blend_file": "assets/rocks/triund_trail_steps_v2.blend",
+  "glb_file": "assets/rocks/triund_trail_steps_v2.glb",
+  "preview_image": "assets/rocks/triund_trail_steps_v1_vs_v2.png",
+  "geometry_and_collision_parity_with_v1": true,
+  "scale_bar_in_preview_m": 1.0,
+  "total_vertices": 257,
+  "total_triangles": 478,
+  "rendering_budget": {
+    "total_vertices_all_4_prototypes": 257,
+    "total_triangles_all_4_prototypes": 478,
+    "per_variant_triangles": {
+      "Triund_TrailStep_Slab_01": 62,
+      "Triund_TrailStep_SteppedOutcrop_02": 124,
+      "Triund_TrailEdge_Curb_03": 62,
+      "Triund_TrailWash_Cobble_04": 230
+    },
+    "material_slots_per_mesh": 2,
+    "gltf_primitives_across_4_variants": 8,
+    "alpha_cutout_required": false,
+    "packed_textures": {
+      "step_slate_pbr_512": [
+        "assets/rocks/triund_step_slate_v2_albedo.png",
+        "assets/rocks/triund_step_slate_v2_normal.png",
+        "assets/rocks/triund_step_slate_v2_roughness.png"
+      ],
+      "step_soil_collar_256": [
+        "assets/rocks/triund_step_soil_v2_albedo.png",
+        "assets/rocks/triund_step_soil_v2_normal.png",
+        "assets/rocks/triund_step_soil_v2_roughness.png"
+      ]
+    }
+  },
+  "variants": [
+    {
+      "name": "Triund_TrailStep_Slab_01",
+      "mesh_name": "Triund_TrailStep_Slab_01_Mesh",
+      "scene_location_m": [
+        -1.55,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 33,
+      "triangle_count": 62,
+      "local_bounds_blender_z_up_m": {
+        "min": [
+          -0.314,
+          -0.233,
+          -0.165
+        ],
+        "max": [
+          0.536,
+          0.28,
+          0.149
+        ]
+      },
+      "height_above_ground_m": 0.149,
+      "buried_skirt_depth_m": 0.165
+    },
+    {
+      "name": "Triund_TrailStep_SteppedOutcrop_02",
+      "mesh_name": "Triund_TrailStep_SteppedOutcrop_02_Mesh",
+      "scene_location_m": [
+        -0.5,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 66,
+      "triangle_count": 124,
+      "local_bounds_blender_z_up_m": {
+        "min": [
+          -0.484,
+          -0.397,
+          -0.18
+        ],
+        "max": [
+          0.6,
+          0.326,
+          0.224
+        ]
+      },
+      "height_above_ground_m": 0.224,
+      "buried_skirt_depth_m": 0.18
+    },
+    {
+      "name": "Triund_TrailEdge_Curb_03",
+      "mesh_name": "Triund_TrailEdge_Curb_03_Mesh",
+      "scene_location_m": [
+        0.55,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 33,
+      "triangle_count": 62,
+      "local_bounds_blender_z_up_m": {
+        "min": [
+          -0.461,
+          -0.255,
+          -0.215
+        ],
+        "max": [
+          0.545,
+          0.262,
+          0.214
+        ]
+      },
+      "height_above_ground_m": 0.214,
+      "buried_skirt_depth_m": 0.215
+    },
+    {
+      "name": "Triund_TrailWash_Cobble_04",
+      "mesh_name": "Triund_TrailWash_Cobble_04_Mesh",
+      "scene_location_m": [
+        1.6,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 125,
+      "triangle_count": 230,
+      "local_bounds_blender_z_up_m": {
+        "min": [
+          -0.453,
+          -0.24,
+          -0.135
+        ],
+        "max": [
+          0.499,
+          0.174,
+          0.095
+        ]
+      },
+      "height_above_ground_m": 0.095,
+      "buried_skirt_depth_m": 0.135
+    }
+  ],
+  "placement_guidance": {
+    "steps": "Place Slab_01 & SteppedOutcrop_02 along steep pitches (grade >= 10%), dist <= 0.35 m from centerline, perpendicular (+/-25 deg) to trail tangent, >= 4.5 m spacing, sink 0.02-0.04 m, convex collider enabled.",
+    "edge_curb": "Place TrailEdge_Curb_03 along the downhill trail shoulder (0.55-0.95 m lateral offset), parallel (+/-20 deg) to tangent, >= 3.0 m spacing.",
+    "erosion_wash": "Place TrailWash_Cobble_04 diagonally (35-55 deg skew across tread) on 7-18% slopes, dist <= 0.25 m, >= 7.5 m spacing."
+  }
+}

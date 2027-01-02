@@ -1339,3 +1339,26 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Hiker hands at trail-camera dis
 ## 2027-01-02 15:10 IST — Codex integration of hiker v7
 
 Integrated the revised hands with the existing rig and pole sockets. Graphical pole preview and all 16 checks passed. Waypoint 135 p95 frame interval was 14.68 ms in one M4 run.
+
+---
+
+## 45. 2027-01-02 15:16 IST — PBR Textured Trail Steps & Wash Cobbles (`triund_trail_steps_v2`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail-step surface materials"*), preserving `triund_trail_steps.blend` / `.glb` / `.manifest.json` (`v1`), `triund_trail_steps_closeup.png`, and leaving `runtime/` and `core/` untouched for Codex integration:
+
+- **Weathering Audit & License Attribution (`research/trail_erosion.md`, Section 6):**
+  - Reviewed `captures/latest.png` alongside local licensed Triund trail photographs (`trail_8679784957.jpg` at `~151.3 m` W, `trail_8680894554.jpg` at `~211.2 m` W — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**) and grayscale high-pass crop `triund_slate_photo_detail.png` (**CC BY-SA 2.0**; `no photo projections or people copied`).
+  - Distinguished **observed** tread wear (boot-burnished charcoal/ash slate crowns, trapped sandy dust in surface depressions/cracks, laminated `1–4 cm` cleavage striations, minimal tread moss compared to steep shaded cutbanks) from **inferred** procedural PBR parameters (`0.78 m` slate tile scale, `0.55 m` soil collar scale, `4.4` normal strength, `[0.62, 0.92]` roughness envelope).
+- **Versioned Textured PBR Export on Preserved `v1` Geometry (`assets/rocks/build_triund_trail_steps_v2.py`):**
+  - Preserved exact `v1` geometry (`MATCH_GEOM: True` across all 4 prototypes: `Triund_TrailStep_Slab_01` `62` tris, `Triund_TrailStep_SteppedOutcrop_02` `124` tris, `Triund_TrailEdge_Curb_03` `62` tris, `Triund_TrailWash_Cobble_04` `230` tris = **`257` verts / `478` tris total**), node/mesh names, local origins (`Z = 0`), bounds, and connected-stone structure.
+  - Applied un-stretched world-metric triplanar UVs (`UVMap`) and consolidated `3` flat `v1` materials down to **`2` packed PBR materials** (`12 -> 8` GLTF primitives across all 4 variants):
+    - `Mat_StepSlate_WornPBR_V2`: `triund_step_slate_v2_{albedo,normal,roughness}.png` (`512 × 512`, `0.78 m` tile).
+    - `Mat_StepSoilCollar_V2`: `triund_step_soil_v2_{albedo,normal,roughness}.png` (`256 × 256`, `0.55 m` tile).
+  - Exported `assets/rocks/triund_trail_steps_v2.blend` (`1.2 MB`), `assets/rocks/triund_trail_steps_v2.glb` (`1.1 MB`, `+Y` up, metres `1:1`), `assets/rocks/triund_trail_steps_v2.manifest.json`, and verified close-up comparison `assets/rocks/triund_trail_steps_v1_vs_v2.png`.
+- **Codex Integration Guidance & Limitations:**
+  - Update `runtime/sync_terrain.py`, `runtime/trail_steps.gd`, and `runtime/tests/step_surface_audit.gd` preload path from `triund_trail_steps.glb` to `assets/rocks/triund_trail_steps_v2.glb` — connected-stone `convex_parts()`, node names (`Triund_Trail*`), local bounds, and `step_surface_audit.gd` clearances stay `100%` identical.
+  - **Limitations:** Box-projected UVs can show faint linear transitions across sharp bevel creases on close inspection, and micro-striation / dust-pocket distributions are procedural calibrations rather than field photogrammetry.
+
+## 2027-01-02 15:20 IST — Codex integration of trail-step v2
+
+Integrated the textured steps with unchanged connected-stone collision. Graphical close-up review and all 16 checks passed. Added gradual sole-guard release and verified live contact.

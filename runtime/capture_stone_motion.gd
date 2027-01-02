@@ -1,0 +1,63 @@
+extends SceneTree
+
+# Capture a contact sheet around the first live sole-guard activation.
+# Run graphical Godot with -- --output=/private/tmp/stone_motion.png.
+func _initialize() -> void:
+	call_deferred("capture")
+
+func capture() -> void:
+	if DisplayServer.get_name() == "headless":
+		push_error("This review needs graphical Godot.")
+		quit(1)
+		return
+	var output := "user://stone_motion.png"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--output="):
+			output = arg.trim_prefix("--output=")
+	var course = load("res://course.tscn").instantiate()
+	root.add_child(course)
+	for i in range(90):
+		await physics_frame
+	course.hud.visible = false
+	var points: Array = JSON.parse_string(FileAccess.get_file_as_string("res://terrain/trail_points.json"))
+	var event := InputEventKey.new()
+	event.keycode = KEY_W
+	event.physical_keycode = KEY_W
+	event.pressed = true
+	Input.parse_input_event(event)
+	var waypoint := 1
+	var sheet := Image.create(1280, 720, false, Image.FORMAT_RGB8)
+	var started := false
+	var count := 0
+	for tick in range(1200):
+		var pos: Vector3 = course.player.global_position
+		pos.y = 0
+		while waypoint < points.size() - 1 and pos.distance_to(Vector3(points[waypoint][0], 0, points[waypoint][1])) < 1.2:
+			waypoint += 1
+		var direction := (Vector3(points[waypoint][0], 0, points[waypoint][1]) - pos).normalized()
+		course.camera_yaw = atan2(-direction.x, -direction.z)
+		await physics_frame
+		if course.hiker.feet.guard_activations > 0:
+			started = true
+		if started and tick % 3 == 0:
+			await process_frame
+			var focus: Vector3 = course.player.global_position + Vector3.UP * 0.65
+			course.camera.global_position = focus + Vector3(2.0, 0.9, 1.2)
+			course.camera.look_at(focus)
+			await RenderingServer.frame_post_draw
+			var frame := root.get_texture().get_image()
+			frame.convert(Image.FORMAT_RGB8)
+			frame.resize(320, 180, Image.INTERPOLATE_LANCZOS)
+			sheet.blit_rect(frame, Rect2i(0, 0, 320, 180), Vector2i((count % 4) * 320, (count / 4) * 180))
+			count += 1
+			if count >= 16:
+				break
+	event.pressed = false
+	Input.parse_input_event(event)
+	if count < 16:
+		push_error("No complete stone contact sequence found.")
+		quit(1)
+		return
+	var result := sheet.save_png(output)
+	print("Stone motion sheet: ", output, " frames=", count, " guard_change_m=", course.hiker.feet.max_guard_change)
+	quit(0 if result == OK else 1)

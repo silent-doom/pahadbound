@@ -23,6 +23,10 @@ func run_live() -> void:
 	for lane in range(3):
 		current_lane = lane
 		stance_tracks.clear()
+		course.hiker.feet.guard_activations = 0
+		course.hiker.feet.max_guard_change = 0.0
+		course.hiker.feet.max_guard_rise = 0.0
+		course.hiker.feet.max_guard_fall = 0.0
 		var index := [0, 90, 135][lane] as int
 		var point := Vector3(points[index][0], 0, points[index][1])
 		var query := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 150, point + Vector3.DOWN * 150)
@@ -57,7 +61,11 @@ func run_live() -> void:
 		active.walking = false
 		event.pressed = false
 		Input.parse_input_event(event)
-		print("Live segment ", index, " waypoint=", waypoint)
+		print("Live segment ", index, " waypoint=", waypoint,
+			" guard_activations=", course.hiker.feet.guard_activations,
+			" max_guard_change_m=", snappedf(course.hiker.feet.max_guard_change, 0.001),
+			" rise_m=", snappedf(course.hiker.feet.max_guard_rise, 0.001),
+			" fall_m=", snappedf(course.hiker.feet.max_guard_fall, 0.001))
 	print("Live skinned contact samples=", samples, " step_samples=", step_samples,
 		" max_penetration=", snappedf(max_penetration, 0.001), " max_gap=", snappedf(max_contact_gap, 0.001))
 	for lane in range(3):
