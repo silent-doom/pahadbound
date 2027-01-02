@@ -34,5 +34,8 @@ func run_tests() -> void:
 	var excluded := CameraCollision.resolve(space, focus, desired, wall.get_rid())
 	check(excluded.distance_to(desired) < 0.001, "Excluded body should not obstruct camera")
 	check(CameraCollision.resolve(space, focus, focus, RID()) == focus, "Zero motion should remain stable")
+	check(absf(CameraCollision.advance_distance(1.0, 5.0, 1.0 / 60.0) - (1.0 + 4.0 / 60.0)) < 0.0001, "Return should be rate limited")
+	check(is_equal_approx(CameraCollision.advance_distance(5.0, 1.0, 1.0 / 60.0), 1.0), "Obstruction must contract immediately")
+	check(is_equal_approx(CameraCollision.advance_distance(1.0, 5.0, 0.0), 1.0), "Zero time must not expand")
 	print("Camera collision test failures: ", failures)
 	quit(1 if failures else 0)

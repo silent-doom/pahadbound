@@ -2,8 +2,8 @@
 
 ## Active assignments
 
-1. **Camera clearance in motion** — Check for abrupt camera changes near real outcrops and tight bends during traversal.
-2. **Route performance** — Profile the integrated backdrop and meadow on the Apple M4. Record variability alongside results.
+1. **Live foot contact** — Measure skinned boot contact during actual traversal over placed stones, including the limits of the synthetic test.
+2. **Visual acceptance** — Review the hiker after the current Antigravity character delivery. Preserve the rig and compare animation performance.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
 
@@ -103,3 +103,11 @@ Step, camera clearance, effort and full-route tests passed. The effort test now 
 ## 2027-01-02 14:27 IST — Dhauladhar backdrop integration
 
 Integrated v3 at the world origin with the existing 45 km camera far plane. Verified identical v2/v3 position buffer hashes, smoke tests and full-route traversal. Graphical review at waypoint 90 shows more distinct snow couloirs and flank variation. The backdrop remains a 15,840-triangle, single-material visual with no collision. Snow and canopy coloration are inferred.
+
+## 2027-01-02 14:35 IST — Camera recovery in motion
+
+An orbit test at five real trail locations exposed up to 1.22 m of outward camera movement in one frame after an obstruction cleared. Rate-limited outward recovery to 4 m/s while keeping inward motion bounded by the current collision sweep. The repeated test recorded a maximum 67 mm outward change at 60 Hz and zero clearance violations. It also drove the real first bend with normal input.
+
+Inward changes still reached 430 mm in one frame where clearance required it. Rapid sideways orbit can still change camera direction abruptly. Camera, live step and collision tests passed.
+
+The 30-second waypoint 135 backdrop profile recorded process-frame p95 20.54 ms and physics monitor p95 0.89 ms. Earlier samples varied, so this single run cannot isolate backdrop cost.

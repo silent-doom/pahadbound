@@ -21,3 +21,11 @@ static func resolve(space: PhysicsDirectSpaceState3D, focus: Vector3, desired: V
 	if fractions.size() != 2:
 		return focus
 	return focus + motion * clampf(fractions[0], 0.0, 1.0)
+
+
+# Return outward gradually after an obstruction clears. Inward motion stays
+# bounded by the current sweep so the camera never moves through geometry.
+const RETURN_SPEED := 4.0
+
+static func advance_distance(previous: float, safe: float, dt: float) -> float:
+	return minf(maxf(safe, 0.0), maxf(previous, 0.0) + RETURN_SPEED * maxf(dt, 0.0))

@@ -263,3 +263,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 14:27 IST — Codex
 - Integrated the photo-guided Dhauladhar v3 backdrop and verified the route. Assigned a scoped near-trail visual scale review to Antigravity.
+
+## 2027-01-02 14:35 IST — Codex
+- Smoothed outward camera recovery after obstacles. Real-route orbit testing reduced the maximum outward jump from 1.22 m to 67 mm with zero clearance violations. Profiled the integrated backdrop.

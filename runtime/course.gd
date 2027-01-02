@@ -38,6 +38,7 @@ var hiker: HikerVisual
 var camera_yaw := 0.0
 var camera_pitch := 0.38
 var camera_distance := 5.5
+var camera_clear_distance := 5.5
 var detail_mesh: MeshInstance3D
 var detail_material: ShaderMaterial
 var original_material: Material
@@ -244,7 +245,10 @@ func _physics_process(dt: float) -> void:
 	var offset := Vector3(0, sin(camera_pitch), cos(camera_pitch)) * camera_distance
 	offset = offset.rotated(Vector3.UP, camera_yaw)
 	var desired := focus + offset
-	desired = CameraCollision.resolve(get_world_3d().direct_space_state, focus, desired, player.get_rid())
+	var safe := CameraCollision.resolve(get_world_3d().direct_space_state, focus, desired, player.get_rid())
+	camera_clear_distance = CameraCollision.advance_distance(camera_clear_distance, safe.distance_to(focus), dt)
+	var camera_direction := (desired - focus).normalized()
+	desired = focus + camera_direction * camera_clear_distance
 	camera.global_position = desired
 	if desired.distance_squared_to(focus) > 0.000001:
 		camera.look_at(focus)
