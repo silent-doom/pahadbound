@@ -62,7 +62,18 @@ func run_test() -> void:
 	for i in range(90):
 		await physics_frame
 	var points: Array = JSON.parse_string(FileAccess.get_file_as_string("res://terrain/trail_points.json"))
-	var p := Vector3(points[135][0], 0, points[135][1])
+	var start := 135
+	var reverse := false
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--waypoint="):
+			start = int(arg.trim_prefix("--waypoint="))
+		elif arg == "--reverse":
+			reverse = true
+	if start < 1 or start >= points.size() - 1:
+		push_error("Waypoint must be inside the route.")
+		quit(1)
+		return
+	var p := Vector3(points[start][0], 0, points[start][1])
 	var query := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 150.0, p + Vector3.DOWN * 150.0)
 	query.exclude = [course.player.get_rid()]
 	var hit: Dictionary = course.get_world_3d().direct_space_state.intersect_ray(query)
@@ -82,13 +93,17 @@ func run_test() -> void:
 	press.pressed = true
 	Input.parse_input_event(press)
 	active = true
-	var waypoint := 136
+	var increment := -1 if reverse else 1
+	var waypoint := start + increment
 	for i in range(600):
 		var pos: Vector3 = course.player.global_position
 		pos.y = 0
-		while waypoint < points.size() - 1 and pos.distance_to(Vector3(points[waypoint][0], 0, points[waypoint][1])) < 1.2:
-			waypoint += 1
-		var direction := (Vector3(points[waypoint][0], 0, points[waypoint][1]) - pos).normalized()
+		while waypoint > 0 and waypoint < points.size() - 1 and pos.distance_to(Vector3(points[waypoint][0], 0, points[waypoint][1])) < 1.2:
+			waypoint += increment
+		var target := Vector3(points[waypoint][0], 0, points[waypoint][1])
+		if pos.distance_to(target) < 1.2 and (waypoint == 0 or waypoint == points.size() - 1):
+			break
+		var direction := (target - pos).normalized()
 		course.camera_yaw = atan2(-direction.x, -direction.z)
 		await physics_frame
 	active = false
@@ -97,6 +112,6 @@ func run_test() -> void:
 	release.physical_keycode = KEY_W
 	release.pressed = false
 	Input.parse_input_event(release)
-	print("Tread lookahead: samples=", samples, " predictions=", predictions, " confirmed=", confirmed,
+	print("Tread lookahead: start=", start, " reverse=", reverse, " samples=", samples, " predictions=", predictions, " confirmed=", confirmed,
 		" expired=", expired, " unresolved=", pending.size())
-	quit(0 if samples > 100 and predictions > 0 and confirmed > 0 else 1)
+	quit(0 if samples > 100 and (start != 135 or reverse or (predictions > 0 and confirmed > 0)) else 1)

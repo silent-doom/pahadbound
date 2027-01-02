@@ -9,7 +9,7 @@ Keep this queue current as work completes. Codex owns runtime, core and tests. A
 
 ## 2027-01-02 16:28 IST — Tread lookahead feasibility
 
-An offline waypoint 135 audit projected foot motion two physics ticks ahead. Three raised-tread predictions were observed and all three were confirmed within three ticks. This is too small a sample to establish reliability. No runtime clearance behavior changed. All 27 checks passed.
+An offline two-tick projection at waypoints 8, 90 and 135 in both directions produced 19 raised-tread predictions, all confirmed within three ticks. Waypoint 90 produced none. These are correlated frame samples using post-IK foot motion, so they do not establish runtime prediction accuracy. No clearance behavior changed.
 
 ## 2027-01-02 16:23 IST — Foot continuity measurement
 

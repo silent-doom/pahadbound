@@ -390,3 +390,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 16:28 IST — Codex
 - Added an offline tread lookahead audit. Three predictions were confirmed in the waypoint 135 sample. All 27 checks passed.
+
+## 2027-01-02 16:28 IST — Codex
+- Extended the offline tread lookahead audit to three waypoints in both directions. All 19 frame predictions were confirmed; the samples are correlated.
