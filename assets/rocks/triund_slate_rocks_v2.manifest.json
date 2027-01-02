@@ -1,0 +1,173 @@
+{
+  "lithology": "Kangra / Himachal Slate (textured boulders v2)",
+  "version": "v2",
+  "unit": "metres",
+  "up_axis": "+Y (glTF export_yup=True)",
+  "blend_file": "assets/rocks/triund_slate_rocks_v2.blend",
+  "glb_file": "assets/rocks/triund_slate_rocks_v2.glb",
+  "preview_image": "assets/rocks/triund_slate_rocks_v1_vs_v2.png",
+  "geometry_and_collision_parity_with_v1": true,
+  "scale_bar_in_preview_m": 1.0,
+  "total_vertices": 168,
+  "total_triangles": 300,
+  "rendering_budget": {
+    "total_vertices_all_4_prototypes": 168,
+    "total_triangles_all_4_prototypes": 300,
+    "per_variant_triangles": {
+      "Triund_Slate_01": 58,
+      "Triund_Slate_02": 82,
+      "Triund_Slate_03": 102,
+      "Triund_Slate_04": 58
+    },
+    "material_slots_per_mesh": 2,
+    "gltf_primitives_across_4_variants": 8,
+    "alpha_cutout_required": false,
+    "packed_textures": {
+      "boulder_slate_pbr_512": [
+        "assets/rocks/triund_boulder_slate_v2_albedo.png",
+        "assets/rocks/triund_boulder_slate_v2_normal.png",
+        "assets/rocks/triund_boulder_slate_v2_roughness.png"
+      ],
+      "boulder_soil_skirt_256": [
+        "assets/rocks/triund_boulder_soil_v2_albedo.png",
+        "assets/rocks/triund_boulder_soil_v2_normal.png",
+        "assets/rocks/triund_boulder_soil_v2_roughness.png"
+      ]
+    }
+  },
+  "variations": [
+    {
+      "name": "Triund_Slate_01",
+      "mesh_name": "Triund_Slate_01_Mesh",
+      "scene_location_m": [
+        -1.72,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 33,
+      "triangle_count": 58,
+      "local_bounds_min_m": [
+        -0.304,
+        -0.265,
+        -0.078
+      ],
+      "local_bounds_max_m": [
+        0.309,
+        0.275,
+        0.163
+      ],
+      "dimensions_m": [
+        0.613,
+        0.54,
+        0.242
+      ],
+      "height_above_ground_m": 0.163,
+      "embedded_base_depth_m": 0.078,
+      "materials_used": [
+        "Mat_Boulder_KangraSlate_V2",
+        "Mat_Boulder_SoilSkirt_V2"
+      ]
+    },
+    {
+      "name": "Triund_Slate_02",
+      "mesh_name": "Triund_Slate_02_Mesh",
+      "scene_location_m": [
+        -0.62,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 45,
+      "triangle_count": 82,
+      "local_bounds_min_m": [
+        -0.361,
+        -0.256,
+        -0.185
+      ],
+      "local_bounds_max_m": [
+        0.383,
+        0.283,
+        0.308
+      ],
+      "dimensions_m": [
+        0.744,
+        0.539,
+        0.493
+      ],
+      "height_above_ground_m": 0.308,
+      "embedded_base_depth_m": 0.185,
+      "materials_used": [
+        "Mat_Boulder_KangraSlate_V2",
+        "Mat_Boulder_SoilSkirt_V2"
+      ]
+    },
+    {
+      "name": "Triund_Slate_03",
+      "mesh_name": "Triund_Slate_03_Mesh",
+      "scene_location_m": [
+        0.64,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 57,
+      "triangle_count": 102,
+      "local_bounds_min_m": [
+        -0.54,
+        -0.427,
+        -0.24
+      ],
+      "local_bounds_max_m": [
+        0.6,
+        0.439,
+        0.423
+      ],
+      "dimensions_m": [
+        1.139,
+        0.866,
+        0.663
+      ],
+      "height_above_ground_m": 0.423,
+      "embedded_base_depth_m": 0.24,
+      "materials_used": [
+        "Mat_Boulder_KangraSlate_V2",
+        "Mat_Boulder_SoilSkirt_V2"
+      ]
+    },
+    {
+      "name": "Triund_Slate_04",
+      "mesh_name": "Triund_Slate_04_Mesh",
+      "scene_location_m": [
+        1.82,
+        0.0,
+        0.0
+      ],
+      "vertex_count": 33,
+      "triangle_count": 58,
+      "local_bounds_min_m": [
+        -0.332,
+        -0.224,
+        -0.181
+      ],
+      "local_bounds_max_m": [
+        0.316,
+        0.293,
+        0.348
+      ],
+      "dimensions_m": [
+        0.648,
+        0.517,
+        0.529
+      ],
+      "height_above_ground_m": 0.348,
+      "embedded_base_depth_m": 0.181,
+      "materials_used": [
+        "Mat_Boulder_KangraSlate_V2",
+        "Mat_Boulder_SoilSkirt_V2"
+      ]
+    }
+  ],
+  "placement_notes": {
+    "target_surface": "Steep exposed slate banks (>32% slope), trailside scree shoulders outside active worn tread (>1.15 m lateral clearance from centerline), and occasional Triund_Slate_01 flat plates embedded flush near rocky trail margins.",
+    "avoid": "Unnatural uniform grid spacing, mid-air overhang on near-vertical drops, and obstructing narrow tread bottlenecks (Triund_Slate_02/03/04 should stay outside the 1.9 m walkable corridor unless paired with collision).",
+    "grounding": "Local origin Z=0.0 sits near the lower collar; embedded base skirts (-0.07 to -0.17 m) prevent floating corners on steep Dhauladhar grades."
+  }
+}

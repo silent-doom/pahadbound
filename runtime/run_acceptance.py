@@ -12,7 +12,7 @@ import time
 ROOT = Path(__file__).resolve().parent
 MAC_GODOT = Path("/Applications/Godot.app/Contents/MacOS/Godot")
 TESTS = (
-    "effort_test", "course_smoke_test", "course_acceptance_test",
+    "effort_test", "live_fatigue_pace_test", "course_smoke_test", "course_acceptance_test",
     "step_climb_test", "step_presentation_test", "live_step_test", "step_surface_audit",
     "camera_collision_test", "camera_motion_test", "camera_controls_test", "foot_contact_test",
     "sole_contact_test", "live_sole_contact_test", "pole_physics_test",

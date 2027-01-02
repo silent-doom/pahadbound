@@ -2,10 +2,16 @@
 
 ## Active assignments
 
-1. **Fatigue pacing** — Measure live movement at low and high fatigue on matched slopes.
-2. **Terrain collision** — Audit visual and collision surface offsets at sampled trail waypoints.
+1. **Terrain collision** — Audit visual and collision surface offsets at sampled trail waypoints.
+2. **Pacing on slopes** — Extend live fatigue pacing checks to matched uphill and downhill segments.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
+
+## 2027-01-02 15:55 IST — Slate boulders and live pace
+
+Integrated slate rocks v2. The large grey boulder at waypoint 135 was a separate rock embedded in the terrain export. Applied the slate texture in world space to all eight embedded rocks without changing collision. Graphical review confirmed the surface change.
+
+The live start-area pace test measured 0.917 m/s fresh and 0.697 m/s tired, a ratio of 0.760. This measures horizontal travel over one short segment. All 22 checks passed.
 
 ## 2027-01-02 15:52 IST — Boulder route and repeated profiling
 

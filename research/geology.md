@@ -82,3 +82,23 @@ Follow-up inspection of `captures/latest.png` (showing `triund_slate_outcrops_v2
 - **Metric Box-Projected UVs + 2 Seamless Packed PBR Materials (`15 -> 6` GLTF primitives):**
   - `Mat_Outcrop_KangraSlate_V3` (`triund_outcrop_slate_v3_{albedo,normal,roughness}.png`, `512 × 512`, `0.65 m` tile scale).
   - `Mat_Outcrop_SoilCollar_V3` (`triund_outcrop_soil_v3_{albedo,normal,roughness}.png`, `256 × 256`, `0.55 m` tile scale).
+
+---
+
+## 7. Scattered Trail-Side Slate Boulders at Walking Distance (`triund_slate_rocks_v2`)
+
+Triggered by waypoint-135 route-review inspection and `captures/latest.png`, which show standalone `triund_slate_rocks.glb` (`v1`) boulders (`Triund_Slate_01`..`04`) appearing flat and bright grey beside textured `triund_slate_outcrops_v3.glb`, `triund_trail_steps_v2.glb`, and `triund_trail_props_v2.glb`.
+
+### A. Reference Licenses & Observed Structure vs. Inferred Surface Detail
+- **Licensed Visual & Lithology References (`assets/references/triund/ATTRIBUTION.md`):**
+  - `trail_8679784957.jpg` (`~151.3 m` W) & `trail_8680894554.jpg` (`~211.2 m` W) — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**; `triund_slate_photo_detail.png` — cropped high-pass slate detail, **CC BY-SA 2.0**.
+  - `Triund_trek_route_(8680899352).jpg` (`~76.0 m` W, **CC BY-SA 2.0**), `Triund_Hill_Trek.jpg` (**CC BY 4.0**), and **IUGS Himachal Slate** lithology (`episodes.org`, `doi:10.18814/epiiugs/2020/020020`).
+- **Observed Rock Structure (`Site Photos & Lithology`):**
+  1. Scattered scree blocks and trailside talus boulders share the exact **tabular Kangra slate cleavage morphology** (`0.5–1.1 m` canted slabs), muted charcoal-to-ash reflectance (`0.25–0.44` sRGB vs `v1`'s `0.47` sRGB `Mat_KangraSlate_WeatheredEdge`), fine `1–4 cm` laminar foliation streaks, pale quartz/mica flecks along fracture planes, and iron-stained crevices with sparse olive crustose lichen.
+  2. Partially embedded hillside boulders accumulate dusty taupe earth collars along buried base skirts (`z < 0.045 m`).
+- **Inferred Surface Detail (`Uncertainty`):**
+  - Exact world-metric PBR tile scale (`0.72 m` slate, `0.55 m` soil collar), normal map depth (`4.6`), sparse lichen coverage (`~8%`), subtle facet-class vertex tinting (`COLOR_0`), and `[0.65, 0.94]` roughness calibration are inferred procedural approximations (`no photo projection or person imagery`).
+
+### B. `v2` Preserved Geometry & Budget (`triund_slate_rocks_v2.glb`)
+- **Geometry & Collision Preserved `1:1`:** Loads `triund_slate_rocks.blend` preserving exact `v1` vertices (`168`), triangles (`300` across `Triund_Slate_01..04`: `58 / 82 / 102 / 58`), node/mesh names, origins (`Z = 0`), local bounds, and `meshes[i].create_convex_shape()` hull compatibility (`runtime/rock_scatter.gd`).
+- **Consolidated PBR Materials (`12 -> 8` GLTF primitives, `0` alpha cutout):** `Mat_Boulder_KangraSlate_V2` (`triund_boulder_slate_v2_{albedo,normal,roughness}.png`, `512 × 512`) and `Mat_Boulder_SoilSkirt_V2` (`triund_boulder_soil_v2_{albedo,normal,roughness}.png`, `256 × 256`).

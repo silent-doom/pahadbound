@@ -10,6 +10,13 @@ func run_test() -> void:
 	root.add_child(course)
 	for i in range(90):
 		await physics_frame
+	var baked_rocks := 0
+	var material_failures := 0
+	for node in course.find_children("Triund_Rock_*", "MeshInstance3D", true, false):
+		baked_rocks += 1
+		var material := (node as MeshInstance3D).material_override as StandardMaterial3D
+		if material == null or material.albedo_texture == null or not material.uv1_world_triplanar:
+			material_failures += 1
 	var points: Array = JSON.parse_string(FileAccess.get_file_as_string("res://terrain/trail_points.json"))
 	var space: PhysicsDirectSpaceState3D = course.get_world_3d().direct_space_state
 	var start := Vector3(points[130][0], 0, points[130][1])
@@ -67,5 +74,6 @@ func run_test() -> void:
 	release.pressed = false
 	Input.parse_input_event(release)
 	print("Boulder clearance: completed=", completed, " waypoint=", waypoint, " nearest_group=", nearest_group,
-		" nearest_origin_m=", snappedf(nearest, 0.01), " camera_violations=", violations)
-	quit(0 if completed and violations == 0 else 1)
+		" nearest_origin_m=", snappedf(nearest, 0.01), " camera_violations=", violations,
+		" baked_rocks=", baked_rocks, " material_failures=", material_failures)
+	quit(0 if completed and violations == 0 and baked_rocks > 0 and material_failures == 0 else 1)

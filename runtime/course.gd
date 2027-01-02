@@ -54,12 +54,15 @@ var props: Node3D
 func _ready() -> void:
 	var backdrop := Backdrop.instantiate()
 	add_child(backdrop)
+	var baked_rock_material := make_baked_rock_material()
 	var visual := Visual.instantiate()
 	add_child(visual)
 	for node in visual.find_children("*", "Node3D", true, false):
 		var spatial := node as Node3D
 		if str(spatial.name).begins_with("Triund_Terrain") and spatial is MeshInstance3D:
 			setup_terrain_detail(spatial as MeshInstance3D)
+		elif str(spatial.name).begins_with("Triund_Rock_") and spatial is MeshInstance3D:
+			(spatial as MeshInstance3D).material_override = baked_rock_material
 		if str(spatial.name).begins_with("ScaleRef_Hiker"):
 			spatial.visible = false
 		elif str(spatial.name).begins_with("Triund_Trail_Centerline"):
@@ -148,6 +151,21 @@ func _ready() -> void:
 	credits.text = "Triund slate detail adapted from Kiran Jonnalagadda, 2013\nhttps://commons.wikimedia.org/wiki/File:Triund_trek_route_(8680894554).jpg\nCC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/\nCropped, filtered and mirrored. Press C to close."
 	credits.visible = false
 	ui.add_child(credits)
+
+# The original terrain export includes separate, untextured boulders.
+# World-space projection keeps the slate grain at a consistent metre scale.
+func make_baked_rock_material() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = preload("res://terrain/triund_slate_rocks_v2_triund_boulder_slate_v2_albedo.png")
+	material.normal_enabled = true
+	material.normal_texture = preload("res://terrain/triund_slate_rocks_v2_triund_boulder_slate_v2_normal.png")
+	material.normal_scale = 0.7
+	material.roughness_texture = preload("res://terrain/triund_slate_rocks_v2_triund_boulder_slate_v2_roughness.png")
+	material.roughness = 1.0
+	material.uv1_triplanar = true
+	material.uv1_world_triplanar = true
+	material.uv1_scale = Vector3.ONE / 0.72
+	return material
 
 func setup_terrain_detail(mesh_node: MeshInstance3D) -> void:
 	if mesh_node.mesh == null or mesh_node.mesh.get_surface_count() == 0:

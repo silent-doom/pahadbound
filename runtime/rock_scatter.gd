@@ -1,6 +1,6 @@
 extends Node3D
 
-const Rocks = preload("res://terrain/triund_slate_rocks.glb")
+const Rocks = preload("res://terrain/triund_slate_rocks_v2.glb")
 
 func _physics_process(_dt: float) -> void:
 	set_physics_process(false)

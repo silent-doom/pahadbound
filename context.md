@@ -341,3 +341,6 @@ Timestamps use Asia/Kolkata. Append a short entry for each feature iteration, in
 
 ## 2027-01-02 15:52 IST — Codex
 - Added a focused waypoint 130–145 traversal and camera check. All 21 checks passed. Repeated the waypoint 90 profile at 18.03 ms p95 versus 21.48 ms previously.
+
+## 2027-01-02 15:55 IST — Codex
+- Integrated textured slate boulders and fixed the separate baked terrain rocks. Added a live fatigue pace check, measuring 0.917 m/s fresh and 0.697 m/s tired on the start segment. All 22 checks passed. Assigned grassland surface review to Antigravity.

@@ -1432,3 +1432,26 @@ Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Distant Dhauladhar surface revi
 ## 2027-01-02 15:45 IST — Codex integration of backdrop v4
 
 Integrated the backdrop and reviewed five graphical route viewpoints. All 20 checks passed. Measured 30-second samples from waypoints 90 and 135, with frame interval p95 of 21.48 and 14.80 ms. The waypoint 90 sample needs repetition.
+
+---
+
+## 49. 2027-01-02 15:52 IST — PBR Textured Trailside Slate Boulders (`triund_slate_rocks_v2`)
+
+Completed `ANTIGRAVITY_HANDOFF.md` assignment (*"Trail-side slate boulder surfaces"*), preserving `triund_slate_rocks.blend` / `.glb` / `.manifest.json` (`v1`), `triund_slate_rocks_closeup.png`, and leaving `runtime/` and `core/` untouched for Codex integration:
+
+- **Reference Audit & License Attribution (`research/geology.md`, Section 7):**
+  - Reviewed waypoint-135 route captures and `captures/latest.png` (showing bright flat grey `v1` boulders beside textured outcrops, retaining walls, and steps) against licensed Triund references (`trail_8679784957.jpg` at `~151.3 m` W, `trail_8680894554.jpg` at `~211.2 m` W, `8680899352` at `~76.0 m` W, `triund_slate_photo_detail.png` — *Kiran Jonnalagadda*, `2013-04-22`, **CC BY-SA 2.0**; `Triund_Hill_Trek.jpg` — **CC BY 4.0**; IUGS Himachal Slate petrography).
+  - Separated **observed** rock structure (tabular Kangra slate morphology, muted `0.25–0.44` sRGB charcoal-ash reflectance, `1–4 cm` laminar cleavage streaks, pale quartz flecks, iron-stained crevices, patchy olive lichen, earthy lower skirts) from **inferred** procedural calibrations (`0.72 m` slate / `0.55 m` soil tile scales, `COLOR_0` facet-class tinting, `4.6` normal depth, `[0.65, 0.94]` roughness; `no photo projections`).
+- **Versioned Textured PBR Export on Preserved `v1` Geometry (`assets/rocks/build_triund_slate_rocks_v2.py`):**
+  - Preserved exact `v1` geometry (`MATCH_GEOM: True` across all 4 prototypes: `Triund_Slate_01` `58` tris, `Triund_Slate_02` `82` tris, `Triund_Slate_03` `102` tris, `Triund_Slate_04` `58` tris = **`168` verts / `300` tris total**), local origins `(Z = 0)`, bounds, and `create_convex_shape()` hull compatibility (`runtime/rock_scatter.gd`).
+  - Consolidated `3` flat `v1` materials down to **`2` packed PBR materials** using metric box UVs + subtle `COLOR_0` facet tinting (`12 -> 8` GLTF primitives across all 4 variants, `0` alpha cutout):
+    - `Mat_Boulder_KangraSlate_V2`: `triund_boulder_slate_v2_{albedo,normal,roughness}.png` (`512 × 512`, `0.72 m` tile).
+    - `Mat_Boulder_SoilSkirt_V2`: `triund_boulder_soil_v2_{albedo,normal,roughness}.png` (`256 × 256`, `0.55 m` tile, `z < 0.045 m`).
+  - Exported `assets/rocks/triund_slate_rocks_v2.blend` (`1.3 MB`), `assets/rocks/triund_slate_rocks_v2.glb` (`1.25 MB`, `+Y` up, metres `1:1`), `assets/rocks/triund_slate_rocks_v2.manifest.json`, and verified close-up comparison `assets/rocks/triund_slate_rocks_v1_vs_v2.png`.
+- **Codex Integration Guidance & Limitations:**
+  - Update `runtime/sync_terrain.py` and `runtime/rock_scatter.gd` preload path from `triund_slate_rocks.glb` to `assets/rocks/triund_slate_rocks_v2.glb` — `Triund_Slate_01` trail-plate detection, `MultiMesh` batching, and `meshes[i].create_convex_shape()` colliders remain `100%` unchanged.
+  - **Limitations:** Box-projected UVs with `COLOR_0` tinting remain procedural IUGS Kangra Slate calibrations rather than field photogrammetry, and `v2` retains the low-poly `v1` facet silhouettes without adding subdivisions.
+
+## 2027-01-02 15:55 IST — Codex integration of slate boulders v2
+
+Integrated the scattered slate rocks and applied world-space slate material to eight separate boulders in the terrain export. Graphical waypoint 135 review confirmed the change. All 22 checks passed, including live fatigue pace and boulder clearance.
