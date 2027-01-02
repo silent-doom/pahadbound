@@ -23,9 +23,11 @@ From the project root, run `python3 runtime/sync_character.py` or `python3 runti
 From the project root, run
 
 ```bash
-godot --headless --path runtime --script res://tests/effort_test.gd
-godot --headless --path runtime --script res://tests/course_smoke_test.gd
-godot --headless --path runtime --script res://tests/step_climb_test.gd
+python3 runtime/run_acceptance.py
 ```
 
-The course check verifies player grounding, vegetation placement and animation blend weights. It does not replace a visual traversal review.
+Set `GODOT` or pass `--godot /path/to/Godot` if the executable is not on PATH. Use `--quick` to skip the full-route traversal. Each check has a 90-second timeout.
+
+For contact comparisons, run `godot --headless --fixed-fps 60 --path runtime --script res://tests/live_sole_contact_test.gd` and repeat with `-- --no-lock`. The reported drift uses the horizontal movement of the sampled boot-sole centroid during mid-stance. Boot rotation can also move this centroid.
+
+The course checks do not replace a visual traversal review.

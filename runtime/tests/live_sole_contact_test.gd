@@ -10,6 +10,7 @@ func run_live() -> void:
 	for i in range(90):
 		await physics_frame
 	prepare(course.hiker)
+	course.hiker.feet.stance_lock_enabled = not OS.get_cmdline_user_args().has("--no-lock")
 	excluded_body = course.player.get_rid()
 	var active := {"walking": false}
 	course.hiker.feet.modification_processed.connect(func():
@@ -20,6 +21,7 @@ func run_live() -> void:
 	var space: PhysicsDirectSpaceState3D = course.get_world_3d().direct_space_state
 	for lane in range(3):
 		current_lane = lane
+		stance_tracks.clear()
 		var index := [0, 90, 135][lane] as int
 		var point := Vector3(points[index][0], 0, points[index][1])
 		var query := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 150, point + Vector3.DOWN * 150)
@@ -67,8 +69,9 @@ func run_live() -> void:
 			snappedf(float(values[int(ceil(values.size() * 0.95)) - 1]), 0.001))
 	if samples < 100 or step_samples == 0:
 		failures += 1
+	report_drift(course.hiker.feet.stance_lock_enabled)
 	print("Worst penetration sample: ", worst_contact)
-	if max_penetration > 0.05 or max_contact_gap > 0.15:
+	if course.hiker.feet.stance_lock_enabled and (max_penetration > 0.05 or max_contact_gap > 0.15):
 		failures += 1
 	print("Live contact test failures: ", failures)
 	quit(1 if failures else 0)

@@ -13,6 +13,8 @@ var vertices := {"L": [], "R": []}
 var excluded_body := RID()
 var step_samples := 0
 var worst_contact := {}
+var stance_tracks := {}
+var stance_drift: Array[float] = []
 
 func _initialize() -> void:
 	call_deferred("run_tests")
@@ -61,12 +63,16 @@ func measure(hiker: Node3D, world: Node3D) -> void:
 		if elapsed < 0.10 or elapsed > fposmod(off - strike, 1.0) - 0.12:
 			continue
 		var closest := INF
+		var centroid := Vector3.ZERO
+		var vertex_count := 0
 		var closest_on_step := false
 		for influences in vertices[side]:
 			var p := Vector3.ZERO
 			for influence in influences:
 				p += (sk.get_bone_global_pose(influence.bone) * (influence.point as Vector3)) * float(influence.weight)
 			p = sk.to_global(p)
+			centroid += p
+			vertex_count += 1
 			var query := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.5, p + Vector3.DOWN * 0.7)
 			if excluded_body.is_valid():
 				query.exclude = [excluded_body]
@@ -82,12 +88,34 @@ func measure(hiker: Node3D, world: Node3D) -> void:
 			if clearance < closest:
 				closest = clearance
 				closest_on_step = hit.collider.has_meta("trail_step")
+		if vertex_count > 0:
+			centroid /= float(vertex_count)
+			var horizontal := Vector2(centroid.x, centroid.z)
+			var frame := Engine.get_physics_frames()
+			var track: Dictionary = stance_tracks.get(side, {})
+			if track.is_empty() or elapsed <= float(track.get("elapsed", 1.0)) or frame - int(track.get("frame", 0)) > 2:
+				track = {"anchor": horizontal}
+			stance_drift.append(horizontal.distance_to(track.anchor))
+			track.elapsed = elapsed
+			track.frame = frame
+			stance_tracks[side] = track
 		if closest < INF:
 			if closest_on_step:
 				step_samples += 1
 			max_contact_gap = maxf(max_contact_gap, closest)
 			gaps[current_lane].append(maxf(closest, 0.0))
 			samples += 1
+
+func report_drift(locked: bool) -> void:
+	stance_drift.sort()
+	if stance_drift.is_empty():
+		failures += 1
+		return
+	if locked and stance_drift[-1] > 0.12:
+		failures += 1
+	print("Stance centroid drift: lock=", locked,
+		" p95=", snappedf(stance_drift[int(ceil(stance_drift.size() * 0.95)) - 1], 0.001),
+		" max=", snappedf(stance_drift[-1], 0.001), " m")
 
 func add_box(world: Node3D, center: Vector3, size: Vector3, angle: float = 0.0) -> void:
 	var body := StaticBody3D.new()
@@ -114,6 +142,8 @@ func run_tests() -> void:
 		var hiker = Hiker.new()
 		hiker.position = Vector3(x, 0, 1.5)
 		world.add_child(hiker)
+		hiker.feet.stance_lock_enabled = not OS.get_cmdline_user_args().has("--no-lock")
+		stance_tracks.clear()
 		if not prepared:
 			prepare(hiker)
 			prepared = true
@@ -148,7 +178,8 @@ func run_tests() -> void:
 		print("Surface ", ["level", "ramp", "step"][lane], " samples=", values.size(),
 			" gap p95=", snappedf(float(values[int(ceil(values.size() * 0.95)) - 1]), 0.001),
 			" m max=", snappedf(float(values[-1]), 0.001), " m")
-	if samples < 300 or max_penetration > 0.02 or max_contact_gap > 0.25:
+	report_drift(not OS.get_cmdline_user_args().has("--no-lock"))
+	if samples < 300 or (not OS.get_cmdline_user_args().has("--no-lock") and (max_penetration > 0.02 or max_contact_gap > 0.25)):
 		failures += 1
 	print("Skinned sole test failures: ", failures)
 	quit(1 if failures else 0)

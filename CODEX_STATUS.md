@@ -2,7 +2,7 @@
 
 ## Active assignments
 
-1. **Live stance drift** — Measure horizontal boot movement during stance on the actual route and compare with the synthetic baseline.
+1. **Stone-edge contact** — Investigate the remaining live boot penetration at stone edges and test corrections against both gap and penetration.
 2. **Visual acceptance** — Review near-trail slate materials after the next Antigravity delivery.
 
 Keep this queue current as work completes. Codex owns runtime, core and tests. Antigravity owns its current asset assignment in ANTIGRAVITY_HANDOFF.md.
@@ -117,3 +117,11 @@ The 30-second waypoint 135 backdrop profile recorded process-frame p95 20.54 ms 
 Integrated the v6 hiker and retained the existing rig, animation and pole interfaces. The synthetic skinned-sole test recorded 8 mm peak penetration and 108 mm maximum gap. A new live-course test measured 1,591 mid-stance samples across three sections, including 121 samples over placed stones. Maximum penetration was 36 mm on a stone and maximum gap was 64 mm. Segment p95 gaps were 34, 32 and 49 mm. The test samples the lowest rest-pose boot vertices and does not measure every part of the sole.
 
 A toe-corner probe experiment reduced peak penetration slightly but increased maximum gap to 237 mm, so it was discarded. Live step, camera, effort and full-route tests passed. Graphical review verified the v6 appearance. The 30-second waypoint 135 sample recorded p95 frame interval 14.63 ms and physics monitor 0.65 ms on the M4. Single runs cannot isolate the character's cost.
+
+## 2027-01-02 14:49 IST — Live stance drift and acceptance runner
+
+Measured horizontal skinned-sole centroid movement during mid-stance. On the real route, locking reduced p95 drift from 46 to 41 mm and maximum drift from 96 to 67 mm. On synthetic surfaces, p95 fell from 131 to 53 mm and maximum from 244 to 75 mm. Centroid movement includes foot rotation, and the two routes are not directly comparable.
+
+An earlier, stronger lock reduced live p95 to 39 mm but increased synthetic penetration to 25 mm, so it was discarded. The original lock remains. Run the live and synthetic sole tests with `-- --no-lock` to reproduce the baseline.
+
+Added a bounded headless acceptance runner. All 15 checks passed, including the full route.
